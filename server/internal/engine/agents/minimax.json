@@ -1,0 +1,8 @@
+{
+  "id": "minimax",
+  "name": "MiniMax Code",
+  "binary": "mcode",
+  "npmPackage": "@minimax-ai/code",
+  "args": ["acp"],
+  "setup": "Install MiniMax Code and run mcode login for mainland China or mcode login --region global for global accounts."
+}
