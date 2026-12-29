@@ -13,6 +13,7 @@ export default defineConfig({
     fs: { allow: [
       searchForWorkspaceRoot(import.meta.dirname),
       resolve(import.meta.dirname, "../server/assets/connector_copy.json.gz"),
+      resolve(import.meta.dirname, "../server/internal/engine/agents"),
     ] },
     port: 5173,
     strictPort: true,

@@ -39,6 +39,11 @@ func (h *Host) backgroundPlan() BackgroundPlan {
 			"qoder": st.Settings.QoderPath, "antigravity": st.Settings.AntigravityPath,
 			"opencode": st.Settings.OpencodePath,
 		}
+		for name := range authenticated {
+			if _, exists := programs[name]; !exists {
+				programs[name] = st.Settings.ACPPaths[name]
+			}
+		}
 		selected := map[string]bool{st.Settings.DefaultEngine: true}
 		bots := make(map[string]bool, len(st.Bots))
 		directories := map[string]struct{}{st.Settings.Workdir: {}}

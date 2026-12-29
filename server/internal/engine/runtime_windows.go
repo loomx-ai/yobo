@@ -118,6 +118,14 @@ func nodeDirectory(executable string) string {
 
 func npmEntry(dir, name string) string {
 	pkg := map[string]string{"npm": "npm", "codex": "@openai/codex", "dsh": "@deepseek-ai/dsh"}[name]
+	if pkg == "" {
+		for _, profile := range externalAgents {
+			if profile.Binary == name {
+				pkg = profile.NPMPackage
+				break
+			}
+		}
+	}
 	if pkg == "" || !executableFile(filepath.Join(dir, name+".cmd")) {
 		return ""
 	}

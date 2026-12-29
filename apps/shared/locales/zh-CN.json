@@ -446,6 +446,7 @@
   "Bot": "Bot",
   "Qoder": "Qoder",
   "OpenCode": "OpenCode",
+  "Managed by the CLI": "由命令行工具管理",
   "Install OpenCode V2 yourself. Yobo does not download it.": "请自行安装 OpenCode V2，Yobo 不会代为下载。",
   "Uses the models configured in OpenCode": "使用 OpenCode 中已配置的模型",
   "This agent has no automatic reviewer. In Automatic mode every request still needs your approval.": "此执行器没有自动审查。“自动”模式下，每个请求仍需要你确认。",

@@ -11,6 +11,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"net/http"
 	"os"
 	"os/exec"
@@ -31,6 +32,13 @@ type Paths struct {
 	QoderPath       string
 	AntigravityPath string
 	OpencodePath    string
+	ACPPaths        map[string]string
+}
+
+func (p Paths) Equal(other Paths) bool {
+	return p.CodexPath == other.CodexPath && p.DeepSeekPath == other.DeepSeekPath &&
+		p.QoderPath == other.QoderPath && p.AntigravityPath == other.AntigravityPath &&
+		p.OpencodePath == other.OpencodePath && maps.Equal(p.ACPPaths, other.ACPPaths)
 }
 
 func (p Paths) path(engine string) string {
@@ -46,7 +54,7 @@ func (p Paths) path(engine string) string {
 	case "opencode":
 		return p.OpencodePath
 	}
-	return ""
+	return p.ACPPaths[engine]
 }
 
 // Supported reports whether the engine has a native adapter. OpenCode has no
@@ -123,6 +131,9 @@ func runtimeExecutable(engine, explicit, searchPath string, applicationDirs []st
 	if explicit != "" {
 		return explicitExecutable(explicit, searchPath)
 	}
+	if profile, ok := externalAgents[engine]; ok {
+		return profile.executable(searchPath)
+	}
 	if engine == "codex" {
 		for _, app := range []string{"ChatGPT.app", "Codex.app"} {
 			for _, dir := range applicationDirs {
@@ -171,7 +182,8 @@ func (m *RuntimeManager) find(parent context.Context, engine, explicit string) R
 	ctx, cancel := context.WithTimeout(parent, 8*time.Second)
 	defer cancel()
 	searchPath := m.Path()
-	if engine == "deepseek" {
+	_, external := externalAgents[engine]
+	if engine == "deepseek" || external {
 		searchPath = deepseekPath(p, searchPath)
 	}
 	cmd := runtimeCommand(ctx, p, "--version")
@@ -212,6 +224,11 @@ func (m *RuntimeManager) find(parent context.Context, engine, explicit string) R
 			LoggedIn bool `json:"logged_in"`
 		}
 		info.Authenticated = err == nil && json.Unmarshal(out, &status) == nil && status.LoggedIn
+	} else if external {
+		info.Version, _, _ = strings.Cut(info.Version, "\n")
+		info.Version = strings.TrimSpace(info.Version)
+		info.AuthMode = "cli"
+		info.Authenticated = true
 	} else if engine == "opencode" {
 		// Only V2 is driven. Anything else is reported, never attempted.
 		info.Version = opencodeVersionNumber.FindString(info.Version)
@@ -287,7 +304,7 @@ func (m *RuntimeManager) detectLocked(settings Paths, coalesce bool) *Detection 
 		close(d.done)
 		return d
 	}
-	if coalesce && m.detection != nil && settings == m.detectPaths && m.detection.keyRevision == m.keyRevision {
+	if coalesce && m.detection != nil && settings.Equal(m.detectPaths) && m.detection.keyRevision == m.keyRevision {
 		return m.detection
 	}
 	if m.detectCancel != nil {

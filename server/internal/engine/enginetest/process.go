@@ -71,7 +71,7 @@ func New(t testing.TB, engine string) Fixture {
 		if engine == "qoder" {
 			script += fmt.Sprintf("if [ \"$1\" != --acp ]; then\nprintf '%%s\\n' \"$@\" > %q\nYOBO_FAKE_QODER_SDK=1 YOBO_FAKE_QODER_TRANSPORT=\"$1\" exec %q -test.run=^TestEngineProcess$ -- %q\nfi\n", logPath+".sdk.args", os.Args[0], logPath+".sdk")
 		}
-		script += fmt.Sprintf("YOBO_FAKE_ACP=1 exec %q -test.run=^TestEngineProcess$ -- %q %q\n", os.Args[0], engine, logPath)
+		script += fmt.Sprintf("printf '%%s\\n' \"$@\" > %q\nYOBO_FAKE_ACP=1 exec %q -test.run=^TestEngineProcess$ -- %q %q\n", logPath+".acp.args", os.Args[0], engine, logPath)
 	}
 	if err := os.WriteFile(path, []byte(script), 0700); err != nil {
 		t.Fatal(err)
@@ -260,6 +260,7 @@ func acpProcess() {
 		return
 	}
 	engine, logPath := os.Args[len(os.Args)-2], os.Args[len(os.Args)-1]
+	profile := decode([]byte(os.Getenv("YOBO_TEST_ACP_PROFILE")))
 	logFile, err := os.OpenFile(logPath, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0600)
 	if err != nil {
 		os.Exit(2)
@@ -342,9 +343,20 @@ func acpProcess() {
 				name = "deepseek-harness-acp"
 			} else if engine == "antigravity" {
 				name = "Antigravity ACP Server"
+			} else if engine != "qoder" {
+				caps := object{"mcpCapabilities": object{"http": true}, "promptCapabilities": object{"image": true}}
+				if profile["Close"] == true {
+					caps["sessionCapabilities"] = object{"close": object{}}
+				}
+				reply(object{"protocolVersion": 1, "agentCapabilities": caps})
+				continue
 			}
 			reply(object{"protocolVersion": 1, "agentInfo": object{"name": name}, "agentCapabilities": object{"sessionCapabilities": object{"close": object{}}, "mcpCapabilities": object{"http": true}, "promptCapabilities": object{"image": true}}})
 		case "session/new":
+			if os.Getenv("YOBO_TEST_ACP_AUTH") == "required" {
+				send(object{"id": m.ID, "error": object{"code": -32000, "message": "Authentication required"}})
+				continue
+			}
 			if filepath.Base(str(p, "cwd")) == "unconfirmed-session" {
 				continue
 			}
@@ -389,6 +401,16 @@ func acpProcess() {
 					object{"modelId": "model-one-high"}, object{"modelId": "model-one-low"},
 					object{"modelId": "model-two-high"}, object{"modelId": "orchestrator"},
 				}}, "configOptions": antigravityConfig(s)})
+			} else if engine != "deepseek" {
+				model := str(profile, "Model")
+				created := object{"sessionId": sid}
+				if profile["Legacy"] == true {
+					created["models"] = object{"currentModelId": "auto", "availableModels": []any{object{"modelId": model, "name": "One"}}}
+				}
+				if profile["Config"] == true {
+					created["configOptions"] = []any{object{"id": "model", "category": "model", "currentValue": "auto", "options": []any{object{"name": "One", "value": model}}}}
+				}
+				reply(created)
 			} else {
 				reply(object{"sessionId": sid, "models": object{"availableModels": []any{object{"modelId": "auto", "name": "Auto"}}}, "configOptions": []any{object{"id": "model", "options": []any{object{"group": "deepseek-official", "options": choices}}}}})
 			}
@@ -415,6 +437,11 @@ func acpProcess() {
 			if engine == "qoder" && str(p, "configId") == "reasoning_effort" {
 				s.effort = str(p, "value")
 				reply(object{"configOptions": qoderConfig(s)})
+				continue
+			}
+			if engine != "deepseek" && str(p, "configId") == "model" {
+				s.model = str(p, "value")
+				reply(object{})
 				continue
 			}
 			var route []string
@@ -469,6 +496,10 @@ func acpProcess() {
 					}
 				}
 				if prompt == "paired" || prompt == "call" {
+					if profile != nil {
+						send(object{"method": "session/update", "params": object{"sessionId": s.id, "update": object{"sessionUpdate": "agent_thought_chunk", "content": object{"type": "text", "text": "private"}}}})
+						send(object{"method": "session/update", "params": object{"sessionId": s.id, "update": object{"sessionUpdate": "usage_update", "used": 100, "size": 2000}}})
+					}
 					notify("unrelated-session", "must-not-leak")
 					notify(s.id, "begin:"+owner+";")
 					call := func(method string, params object) (object, error) {

@@ -26,6 +26,7 @@ func testApp(t *testing.T) *Service {
 		missing := filepath.Join(dir, "not-installed")
 		st.Settings.CodexPath, st.Settings.DeepSeekPath, st.Settings.QoderPath = missing, missing, missing
 		st.Settings.OpencodePath = missing
+		st.Settings.ACPPaths = fixtureACPPaths(missing)
 		return nil
 	})
 	closeErr := s.Close()

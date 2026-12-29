@@ -45,7 +45,7 @@ func probeAntigravity(parent context.Context, searchPath string, info RuntimeInf
 	defer client.Close()
 	server := &acpServer{client: client, engine: info.Engine}
 	var session object
-	if _, err = initializeACP(ctx, client, info.Engine); err == nil {
+	if err = server.initialize(ctx); err == nil {
 		session, err = server.newSession(ctx, dir, []any{})
 	}
 	var authRequired rpcAuthRequiredError

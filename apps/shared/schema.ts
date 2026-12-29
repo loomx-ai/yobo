@@ -859,6 +859,7 @@ export type Settings = {
   qoderPath: string;
   antigravityPath?: string;
   opencodePath: string;
+  acpPaths?: Record<string, string>;
   defaultEngine: string;
 };
 export type Runtime = {

@@ -102,7 +102,7 @@ export function BotModal({
             value={agent}
             disabled={busy || !!device && !destination?.online}
             options={agents.filter(({ engine }) => !device || destination?.engines.includes(engine))
-              .map(({ engine, name }) => ({ value: engine, label: t(name), icon: <AgentIcon engine={engine} size={18} /> }))}
+              .map(({ engine, name }) => ({ value: engine, label: name, icon: <AgentIcon engine={engine} size={18} /> }))}
             onChange={(engine) => {
               if (device) setDeviceAgents({ ...deviceAgents, [device]: engine });
               else if (engine !== b.engine)

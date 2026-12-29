@@ -9,12 +9,16 @@ import (
 
 func init() {
 	name, fixture := strings.CutPrefix(filepath.Base(os.Args[0]), "yobo-fixture-")
-	if !fixture || len(os.Args) < 2 {
+	if !fixture {
 		return
 	}
 	engine := strings.TrimSuffix(name, ".exe")
 	args := os.Args[1:]
-	switch args[0] {
+	first := ""
+	if len(args) > 0 {
+		first = args[0]
+	}
+	switch first {
 	case "--version":
 		if engine == "opencode" {
 			fmt.Println("opencode v2.4.2")
@@ -50,12 +54,13 @@ func init() {
 	case engine == "deepseek" && len(args) > 1 && args[1] == "web":
 		record(".web.args")
 		os.Setenv("YOBO_FAKE_WEB", "1")
-	case engine == "qoder" && args[0] != "--acp":
+	case engine == "qoder" && first != "--acp":
 		record(".sdk.args")
 		os.Args[2] = log + ".sdk"
 		os.Setenv("YOBO_FAKE_QODER_SDK", "1")
 		os.Setenv("YOBO_FAKE_QODER_TRANSPORT", args[0])
 	default:
+		record(".acp.args")
 		os.Args = []string{os.Args[0], "--", engine, log}
 		os.Setenv("YOBO_FAKE_ACP", "1")
 	}

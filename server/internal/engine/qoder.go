@@ -16,7 +16,11 @@ func (a *Host) acpModels(ctx context.Context, engine string, info RuntimeInfo) (
 	defer release()
 	// Like execution setup, retain the session ID when the caller cancels so
 	// cleanup can close it without retiring the shared process unnecessarily.
-	setupCtx, setupCancel := context.WithTimeout(a.ctx, 45*time.Second)
+	setupParent := a.ctx
+	if s.isolated {
+		setupParent = ctx
+	}
+	setupCtx, setupCancel := context.WithTimeout(setupParent, 45*time.Second)
 	defer setupCancel()
 	result, err := s.newSession(setupCtx, s.dir, []any{})
 	if err != nil {
@@ -36,6 +40,9 @@ func (a *Host) acpModels(ctx context.Context, engine string, info RuntimeInfo) (
 	}
 	if engine == "antigravity" {
 		return s.antigravityModels(ctx, sid, result)
+	}
+	if _, ok := externalAgents[engine]; ok {
+		return externalModels(result), nil
 	}
 	options = []ModelOption{}
 	seen := map[string]bool{}

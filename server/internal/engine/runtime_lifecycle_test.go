@@ -75,7 +75,11 @@ func newProbeFixture(t *testing.T, version string, blocked bool) probeFixture {
 }
 
 func (f probeFixture) paths() Paths {
-	return Paths{CodexPath: f.path, DeepSeekPath: f.path, QoderPath: f.path, AntigravityPath: f.path, OpencodePath: f.opencode}
+	paths := Paths{CodexPath: f.path, DeepSeekPath: f.path, QoderPath: f.path, AntigravityPath: f.path, OpencodePath: f.opencode, ACPPaths: map[string]string{}}
+	for name := range externalAgents {
+		paths.ACPPaths[name] = f.path
+	}
+	return paths
 }
 
 func (fixture probeFixture) releaseAndWait(test *testing.T, requests ...*Detection) {

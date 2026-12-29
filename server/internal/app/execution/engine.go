@@ -22,6 +22,7 @@ func runtimePaths(settings settings.Settings) engine.Paths {
 		CodexPath: settings.CodexPath, DeepSeekPath: settings.DeepSeekPath,
 		QoderPath: settings.QoderPath, AntigravityPath: settings.AntigravityPath,
 		OpencodePath: settings.OpencodePath,
+		ACPPaths:     settings.ACPPaths,
 	}
 }
 

@@ -19,10 +19,10 @@ export function mentionedBotIds(draft: MentionDraft): string[] {
   return [...new Set(draft.mentions.map((m) => m.botId))];
 }
 
-export function engineLabel(engine: string, t: (name: (typeof agents)[number]["name"] | "DeepSeek") => string): string {
+export function engineLabel(engine: string, t: (name: "DeepSeek") => string): string {
   if (engine === "deepseek") return t("DeepSeek");
   const agent = agents.find((agent) => agent.engine === engine);
-  return agent ? t(agent.name) : engine;
+  return agent?.name ?? engine;
 }
 
 export function mentionQuery(text: string, caret: number) {

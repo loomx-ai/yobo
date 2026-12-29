@@ -116,7 +116,7 @@ export function BotDetails({
               >
                 <AgentIcon engine={bot.engine} size={17} />
                 <span>
-                  {agent ? t(agent.name) : bot.engine}
+                  {agent?.name ?? bot.engine}
                 </span>
                 <small>{t(runtimeLabels[runtime?.status || "detecting"])}</small>
                 <ChevronRight size={14} />
