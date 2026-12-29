@@ -140,6 +140,9 @@ func (h *Host) Execute(ctx context.Context, in Input) (string, error) {
 	if err != nil {
 		return "", err
 	}
+	if cursorLocal(info) {
+		return h.executeCursorLocal(ctx, info, in)
+	}
 	if _, ok := externalAgents[in.Engine]; ok {
 		return h.executeACP(ctx, in.Engine, info, in)
 	}
