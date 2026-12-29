@@ -1,0 +1,8 @@
+{
+  "id": "cursor",
+  "name": "Cursor CLI",
+  "binary": "cursor-agent",
+  "aliases": ["cursor-agent-local", "agent", "agent-local"],
+  "args": ["acp"],
+  "setup": "Install Cursor CLI and run cursor-agent login, or configure cursor-agent-local for read-only chat."
+}

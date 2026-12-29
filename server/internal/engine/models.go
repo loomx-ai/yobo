@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"os"
 	"slices"
 	"strings"
 	"time"
@@ -146,6 +147,12 @@ func (a *Host) loadModels(ctx context.Context, engine string) ([]ModelOption, er
 	}
 	if engine == "opencode" {
 		return a.opencodeModels(ctx, info)
+	}
+	if cursorLocal(info) {
+		if model := strings.TrimSpace(os.Getenv("CURSOR_MODEL")); model != "" {
+			return []ModelOption{{ID: model, Label: model, IsDefault: true}}, nil
+		}
+		return []ModelOption{}, nil
 	}
 	if engine == "deepseek" {
 		// These are Harness model IDs, not an account access check.
