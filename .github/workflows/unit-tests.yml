@@ -27,7 +27,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15, ubuntu-24.04, windows-latest]
+        os: [macos-latest, ubuntu-24.04, windows-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
@@ -46,6 +46,7 @@ jobs:
           cache-dependency-path: apps/package-lock.json
       - name: Set candidate version
         if: inputs.version
+        shell: bash
         working-directory: apps
         env:
           VERSION: ${{ inputs.version }}
