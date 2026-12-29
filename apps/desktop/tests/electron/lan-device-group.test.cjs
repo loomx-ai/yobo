@@ -175,8 +175,9 @@ esac
 `, { mode: 0o700 });
       const service = await launch(dir);
       services.push(service);
-      const { state: initial } = await request(service, "/state");
+      const { state: initial, runtimes } = await request(service, "/state");
       await request(service, "/settings", { ...initial.settings, language: "en", theme: "light", codexPath: codex,
+        acpPaths: Object.fromEntries(runtimes.map(({ engine }) => [engine, path.join(dir, "not-installed")])),
         antigravityPath: path.join(dir, "no-agy"), opencodePath: path.join(dir, "no-opencode"),
         qoderPath: path.join(dir, "no-qoder"), deepseekPath: path.join(dir, "no-deepseek") }, "PUT");
       if (name !== "C") {
