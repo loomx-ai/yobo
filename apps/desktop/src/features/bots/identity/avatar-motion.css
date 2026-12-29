@@ -1,0 +1,11 @@
+[data-theme="dark"] .bot-avatar[data-color="black"] {
+  fill: #626269;
+}
+
+.avatar-figure {
+  transform-origin: 32px 51px;
+}
+
+.avatar-eyes {
+  transform-origin: 32px 31.8px;
+}

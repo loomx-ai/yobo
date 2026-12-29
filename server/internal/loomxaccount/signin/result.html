@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="{{.Language}}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{.Heading}} · LoomX</title>
+  <link rel="icon" href="data:,">
+  <style nonce="{{.Nonce}}">
+:root {
+  color-scheme: light dark;
+  --ink: light-dark(#171820, #f7f7fa);
+  --muted: light-dark(#59606e, #b5b9c6);
+  font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+* { box-sizing: border-box; }
+body {
+  position: relative;
+  isolation: isolate;
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 66px 24px 104px;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  background: linear-gradient(176deg, light-dark(#e3f0ff,#212e48), light-dark(#f8fbff,#151c2c) 26%,
+    light-dark(#fff,#141823) 54%, light-dark(#f6f7ff,#202039) 78%, light-dark(#dde4ff,#292455));
+}
+.waves {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: -1;
+  width: 100%;
+  height: 50%;
+  pointer-events: none;
+}
+.brand {
+  position: absolute;
+  top: 23px;
+  left: 25px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 710;
+  font-size: 21px;
+  letter-spacing: -.8px;
+}
+.brand svg { width: 29px; height: 29px; }
+main { min-width: 0; width: min(100%, 338px); }
+h1 { margin: 0; font-size: 28px; line-height: 1.3; font-weight: 660; letter-spacing: -.8px; text-wrap: balance; }
+.subtitle { margin: 8px 0 0; font-size: 14px; line-height: 22px; color: var(--muted); text-wrap: balance; }
+@media (max-width: 600px) {
+  body { padding: 74px 22px 104px; }
+  .waves { height: 28%; }
+  .brand { top: 19px; left: 20px; font-size: 19px; gap: 5px; }
+  .brand svg { width: 25px; height: 25px; }
+  h1 { font-size: 26px; }
+}
+.portrait { position: relative; width: 98px; height: 88px; margin: 0 auto 30px; isolation: isolate; }
+.portrait img {
+  position: absolute;
+  width: 136%;
+  top: -25%;
+  left: -18%;
+  transform: rotate(-8deg);
+  filter: drop-shadow(0 7px 7px #7268e721);
+}
+.portrait::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 108% 18% auto;
+  height: 8%;
+  border-radius: 50%;
+  background: light-dark(#6765c147, #06051c8c);
+  filter: blur(5px);
+}
+.sparkles { position: absolute; width: 160px; height: 50px; left: -30px; top: -2px; fill: light-dark(#819af3,#bac7ff); }
+.sparkles use:first-of-type { fill: light-dark(#b795fa,#c7acff); }
+.seal {
+  position: absolute;
+  bottom: -4px;
+  right: -6px;
+  border-radius: 50%;
+  background: #178557;
+  color: white;
+  border: 3px solid light-dark(#fff,#141823);
+  width: 32px;
+  height: 32px;
+  padding: 4px;
+}
+.incomplete { filter: grayscale(.7); }
+@media (prefers-reduced-motion: no-preference) {
+  .seal { animation: arrived .35s cubic-bezier(.18,.78,.3,1.28); }
+  @keyframes arrived { from { transform: scale(.55); opacity: .4; } }
+}
+  </style>
+</head>
+<body>
+  <img class="waves" src="data:image/svg+xml;base64,{{.Waves}}" alt="">
+  <div class="brand"><svg viewBox="78 78 344 344" aria-hidden="true">
+    <linearGradient id="loomx" x1="0" y1="1" x2="1" y2="0">
+      <stop stop-color="#287afe"/><stop offset=".49" stop-color="#789ef8"/><stop offset="1" stop-color="#9856e7"/>
+    </linearGradient>
+    <path id="weave" d="M170 110v280m80-280v280m80-280v280M110 170h280m-280 80h280m-280 80h280" transform="rotate(45 250 250)" stroke="url(#loomx)" stroke-width="32" stroke-linecap="round"/>
+  </svg>LoomX</div>
+  <main>
+    <div class="portrait{{if not .Success}} incomplete{{end}}" aria-hidden="true">
+      <img src="data:image/webp;base64,{{.Mascot}}" alt="">
+      {{if .Success}}
+      <svg class="sparkles" viewBox="0 0 160 50">
+        <symbol id="star" viewBox="0 0 24 24"><path d="M12 0C13.4 9.1 14.8 10.6 24 12c-9.2 1.4-10.6 2.9-12 12C10.6 14.9 9.2 13.4 0 12 9.2 10.6 10.6 9.1 12 0Z"/></symbol>
+        <use href="#star" x="131" width="22" height="22"/>
+        <use href="#star" x="5" y="18" width="16" height="16"/>
+        <use href="#star" x="147" y="34" width="10" height="10"/>
+      </svg>
+      <svg class="seal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4.6 4.6L19 7"/></svg>
+      {{end}}
+    </div>
+    <h1>{{.Heading}}</h1>
+    <p class="subtitle">{{.Message}}</p>
+  </main>
+</body>
+</html>

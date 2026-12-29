@@ -1,0 +1,15 @@
+Usage: make <target>
+
+  help              Show this help
+  install           Install frontend and Go dependencies and the Electron runtime
+  build             Build the backend and frontend
+  dev               Start development mode with frontend hot reload; restart for Go changes
+  start             Build and start the desktop app
+  contracts         Generate API and event contracts
+  test              Check contracts, run Go race tests, and run frontend unit tests
+  test-integration  Run explicitly selected live engine, download, or network checks
+  test-desktop      Run Electron UI and host regression tests
+  verify            Run all offline checks and build for production
+  package           Build and package the desktop app as a directory
+  preview           Build an ad hoc macOS disk image for local testing
+  release-mac       Build signed, notarized macOS artifacts without publishing

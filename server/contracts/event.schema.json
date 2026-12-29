@@ -1,0 +1,68 @@
+{
+  "$ref": "#/definitions/Event",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "definitions": {
+    "Event": {
+      "additionalProperties": false,
+      "properties": {
+        "conversation_id": {
+          "type": "string"
+        },
+        "event_id": {
+          "type": "string"
+        },
+        "objects": {
+          "items": {
+            "$ref": "#/definitions/EventObject"
+          },
+          "type": "array"
+        },
+        "occurred_at": {
+          "type": "string"
+        },
+        "run_id": {
+          "type": "string"
+        },
+        "schema_version": {
+          "type": "integer"
+        },
+        "sequence": {
+          "type": "integer"
+        },
+        "type": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "sequence",
+        "event_id",
+        "schema_version",
+        "type",
+        "conversation_id",
+        "occurred_at"
+      ],
+      "type": "object"
+    },
+    "EventObject": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "version": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind",
+        "id",
+        "version"
+      ],
+      "type": "object"
+    }
+  },
+  "title": "Yobo event envelope"
+}

@@ -1,0 +1,6 @@
+{
+  "ask test what it does": "@test 你是干嘛的",
+  "code partner": "代码伙伴",
+  "mention with fullwidth punctuation": "请问（@代码伙伴）：你好",
+  "repeated mention with fullwidth punctuation": "@test，再问 @test"
+}

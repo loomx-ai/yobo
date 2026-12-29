@@ -1,0 +1,49 @@
+.primary,
+.secondary {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  min-height: 36px;
+  background: var(--button-surface);
+  color: var(--ink);
+}
+.primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+  font-weight: 550;
+}
+.primary:is(:hover, :focus-visible:not(:where([data-pointer-input] *))):not(:disabled) {
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+}
+.secondary:is(:hover, :focus-visible:not(:where([data-pointer-input] *))):not(:disabled) {
+  background: var(--button-hover);
+}
+.primary:disabled,
+.secondary:disabled {
+  opacity: 1;
+  background: var(--disabled-surface);
+  border-color: var(--disabled-surface);
+  color: var(--disabled-ink);
+}
+.text-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--secondary);
+  font-size: 13px;
+  border-radius: 999px;
+  padding: 7px 12px;
+}
+.text-button:is(:hover, :focus-visible:not(:where([data-pointer-input] *))):not(:disabled) {
+  color: var(--ink);
+  background: var(--button-surface);
+}

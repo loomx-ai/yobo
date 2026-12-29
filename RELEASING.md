@@ -1,0 +1,34 @@
+# Desktop builds
+
+Build on the target operating system. From the repository root, run `npm --prefix apps ci --include=dev` and `npm --prefix apps exec --no -- install-electron`. Run `npm --prefix apps run build:desktop`, `npm --prefix apps test` and `npm --prefix apps run test:smoke` to verify a native launch and restart with an isolated profile.
+
+`npm --prefix apps run package` packages the current build as a directory under `release/`. To rebuild and create a local Linux AppImage or Windows NSIS installer, run `npm --prefix apps run dist` on that platform. These commands disable publishing. Keep the whole unpacked directory together, including `resources/yobo-server` on Linux or `resources/yobo-server.exe` on Windows. The installers need separate signing and distribution checks before public release.
+
+## CI preview packages
+
+The **Desktop packages** workflow runs on pushes to `main`, tags beginning with `v`, and manual runs from Actions. Download the macOS arm64 DMG, Windows x64 NSIS installer or Linux x64 AppImage from the run's artifacts within 14 days. Extract the artifact and verify its checksum with `shasum -a 256 -c *.sha256` on macOS, `sha256sum -c *.sha256` on Linux, or compare `Get-FileHash *.exe` with the checksum file on Windows. Run `chmod +x *.AppImage` before launching on Linux.
+
+These are preview builds. macOS uses ad hoc signing and skips notarization. Windows and Linux installers are unsigned. The workflow never publishes a release or uses production credentials. Check the separate **Desktop tests** run for the same commit before sharing a preview.
+
+## macOS builds
+
+### Usage statistics release checks
+
+Only the official macOS release path injects a project token into the packaged service. Supply `YOBO_POSTHOG_PROJECT_TOKEN` locally from the dedicated US production project's capture settings. The public ingestion token is extractable from the app. Never substitute a personal API key or put any token in Git, build logs, shell history or issue reports. Ordinary builds and previews stay disabled even when the variable is present.
+
+1. Run `node apps/scripts/check-telemetry.mjs` for isolated builds with a dummy token and a loopback-only proxy. After the desktop build, also run `node apps/scripts/check-telemetry.mjs --ui` to exercise the notice and opt-out in Electron. Run `cd server && go test -race ./...` and the desktop checks above.
+2. Use separate production and validation projects. Use synthetic data only in validation. Verify UTC, discarded IPs, paused GeoIP, access and private dashboards. Confirm the production project's three-month retention still matches the in-app disclosure and `PRIVACY.md`. Check billing alerts and rehearse deletion handling in validation.
+3. In validation, compare the preview with ingested UUIDs, verify the profile flag and absence of IP and location fields, and check dashboard revisions and cohort windows. Verify an upgrade, explicit opt-out, DNT, sleep, reconnect, stale hosts and offline retry on the intended distribution build. Record mainland connectivity separately from successful ingestion.
+4. Confirm the signed app contains the matching stable desktop and service versions, and that ordinary output directories contain only disabled builds. The packaging script checks token syntax only. Verify project ownership and region independently. Stop distribution if production isolation or privacy checks are incomplete.
+
+### Packaging
+
+Use the public source distribution on an Apple silicon Mac. Run `make install` and `make verify` first. No command here publishes a release.
+
+- `make package` builds a local app directory.
+- `make preview` produces an ad hoc signed DMG and SHA-256 file under `release/` for local testing. It has no Apple notarization or update feed.
+- Before `make release-mac`, set `CSC_NAME` to the full Developer ID Application identity name or fingerprint from `security find-identity -v -p codesigning`, `YOBO_NOTARY_PROFILE` to a configured `notarytool` keychain profile and `YOBO_UPDATE_REPOSITORY` to the public GitHub `owner/repository`. This command sends the app and DMG to Apple for notarization. It validates the tickets before copying the DMG, update ZIP and checksums to `release/`.
+
+Before distributing an official stable build, verify the bundle ID and signing team, check the licenses and connector material, test an upgrade on a separate Mac, and verify the hashes with `shasum -a 256 -c` from the output directory. Keep signing credentials out of Git and pull request workflows.
+
+Official updates use the [Electron update service](https://github.com/electron/update.electronjs.org). Match the `v` tag to the version in `apps/package.json` and attach the signed `Yobo-<version>-mac-arm64.zip` alongside the DMG. Test the feed with two signed versions before enabling public distribution. Forks should use a different bundle ID, signing identity and update feed.

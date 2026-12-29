@@ -1,0 +1,23 @@
+{
+  "run today again": "把今天的运行一遍",
+  "DingTalk private message clarification": "不是群名，是直接私聊他，发送任务链接",
+  "run accepted traditional": "已接收本次執行。原排程不變。",
+  "DingTalk assigned work item": "已指派给小陈：[查看工单]",
+  "DingTalk create work item": "给  建一个任务",
+  "DingTalk create work item with mention": "给 @小陈 建一个任务",
+  "DingTalk mentioned member": "小陈",
+  "DingTalk original group title": "ACS 项目群",
+  "DingTalk quoted work item": "发布失败后需要支持一键回滚",
+  "DingTalk renamed group title": "交付项目群",
+  "DingTalk sender name": "小周",
+  "ambiguous mention request": "{\"requestId\":\"ambiguous\",\"text\":\"@test 你是干嘛的\"}",
+  "create a one-time routine": "现在请为你自己创建并启用一个 Yobo 例行任务，名称 Routine acceptance，只执行一次，UTC 时间 %s，工作目录 %s，无附件，无额外上下文，不带入上次结果，每次通知。每次工作指令如下：%s。显示时区也必须保存为 UTC。所有参数已经明确，不要再次询问或确认。必须调用 routine_save 保存，返回真实回执。现在不要执行工作。",
+  "custom bot instructions": "用中文清晰地回答。需要引用时保留原文。",
+  "delegate a Chinese summary": ") 请委派给 Nomi 读取附件，用 write_file 在当前工作目录创建 brief.md，内容必须包含标题 # Yobo 和一句中文摘要。完成后汇总真实结果。",
+  "legacy default bot instructions": "用中文清晰地回答。理解需求，必要时安排工作，使用实际执行结果回复。",
+  "local organizer role": "整理本地资料",
+  "pause a routine": "请暂停刚才创建的 Routine acceptance 例行任务。先用 routine_list 取得最新版本，再调用 routine_control 的 pause。返回真实状态。",
+  "selected mention request": "{\"requestId\":\"selected\",\"text\":\"你是干嘛的\",\"targetBotId\":\"two\"}",
+  "sign-in failure prefix": "登录失败。请返回 Yobo",
+  "stored selected mention": "@test\n你是干嘛的"
+}

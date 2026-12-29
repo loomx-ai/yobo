@@ -1,0 +1,15 @@
+用法：make <目標>
+
+  help              顯示說明
+  install           安裝前端和 Go 相依套件及 Electron 執行環境
+  build             建置後端和前端
+  dev               啟動開發模式；前端支援熱更新，修改 Go 後需重新啟動
+  start             建置並啟動桌面應用程式
+  contracts         產生 API 和事件契約
+  test              檢查契約，並執行 Go 競爭條件測試和前端單元測試
+  test-integration  執行指定的實際執行器、下載或網路檢查
+  test-desktop      執行 Electron 介面和宿主回歸測試
+  verify            執行所有離線檢查和正式版建置
+  package           建置桌面應用程式並打包為目錄
+  preview           建置本機測試用的 macOS 預覽映像檔
+  release-mac       簽署、公證並封裝 macOS 正式版，不上傳發佈

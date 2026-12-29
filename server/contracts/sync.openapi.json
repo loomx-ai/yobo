@@ -1,0 +1,2259 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Yobo device sync",
+    "version": "1.0.0",
+    "description": "A signed shell request from a device awaiting initial pairing approval returns 403 device_approval_pending. A signed request from a device awaiting fresh host approval after a verified restore can receive 409 device_reapproval_required. The response contains only the error code. Clients discard synchronized content and keep local outgoing items for reconciliation."
+  },
+  "servers": [
+    {
+      "url": "/sync/v1"
+    }
+  ],
+  "paths": {
+    "/group/pake": {
+      "post": {
+        "summary": "Pair desktop environments over LAN HTTPS",
+        "description": "CPace exchanges begin, confirm, request and poll frames. The six-digit code stays local. TLS-bound authenticated encryption protects host and client identities and the pairing result. The host must approve before it returns membership records.",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["phase", "id", "data"],
+                "properties": {
+                  "phase": { "enum": ["begin", "confirm", "request", "poll"] },
+                  "id": { "type": "string", "pattern": "^[a-f0-9]{32}$" },
+                  "data": { "type": "string", "contentEncoding": "base64" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "CPace reply or encrypted reply frame" },
+          "403": { "description": "Invalid, expired, exhausted or used pairing window" },
+          "409": { "description": "The devices already belong to different groups" }
+        }
+      }
+    },
+    "/group/records": {
+      "post": {
+        "summary": "Exchange signed membership records before syncing business data",
+        "security": [{ "DeviceProof": [] }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/GroupExchange" } } }
+        },
+        "responses": {
+          "200": {
+            "description": "Signed roster or the records needed to confirm a revocation",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/GroupExchange" } } }
+          },
+          "403": { "description": "Invalid group or membership proof" }
+        }
+      }
+    },
+    "/descriptor": {
+      "get": {
+        "summary": "Read and verify the environment identity",
+        "description": "A host supporting conversation migration advertises migration: true on its authenticated LAN descriptor.",
+        "security": [],
+        "responses": {
+          "403": {
+            "description": "Access unavailable or revoked"
+          },
+          "409": {
+            "description": "Conflict, data epoch changed, or reset required"
+          },
+          "503": {
+            "description": "Host, relay or identity temporarily unavailable"
+          },
+          "2XX": {
+            "description": "Accepted response",
+            "content": {
+              "application/json": {}
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "challenge",
+            "in": "query",
+            "description": "Random nonce signed by the expected host.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "transport",
+            "in": "query",
+            "description": "Request a second host signature bound to the TLS session.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "tls"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "/migration-requests/{id}": {
+      "parameters": [
+        { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "pattern": "^[a-f0-9]{32}$" } }
+      ],
+      "get": {
+        "summary": "Read the source host's durable migration status",
+        "security": [{ "DeviceProof": [] }],
+        "responses": {
+          "200": { "description": "Migration status and reserved destination address. The result includes dingTalk when the handover includes a DingTalk channel." },
+          "403": { "description": "An active LAN group grant is required" },
+          "404": { "description": "No matching request on this source host" }
+        }
+      },
+      "post": {
+        "summary": "Preflight, start or cancel a conversation migration",
+        "description": "The source validates the complete Bot before reserving ownership. Reusing the same request ID returns its status. Cancellation requires an undecided source.",
+        "security": [{ "DeviceProof": [] }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": {
+            "type": "object",
+            "properties": {
+              "botId": { "type": "string" },
+              "targetEnvironmentId": { "type": "string" },
+              "preflight": { "type": "boolean" },
+              "includeDingTalk": { "type": "boolean", "description": "Confirm transfer of the dedicated DingTalk channel to this destination when preflight reports dingTalk." },
+              "engine": { "type": "string", "description": "Choose an available target Agent when the source Agent is unavailable. The migrated Bot uses that Agent's default model." },
+              "model": { "type": "string", "description": "Choose a target model when the source model is unavailable. A choice other than the current default updates the target's Yobo default on publication." },
+              "cancel": { "type": "boolean" }
+            }
+          } } }
+        },
+        "responses": {
+          "200": { "description": "Preflight, durable status or cancellation result. Preflight includes runtime choices when the target requires a selection. A stale selection returns the updated choices without freezing the source. A preflight with dingTalk requires confirmation before starting the transfer." },
+          "403": { "description": "An active LAN group grant is required" },
+          "409": { "description": "Busy, read-only, unsupported target or conflicting request" }
+        }
+      }
+    },
+    "/migration-transfer/{action}": {
+      "parameters": [
+        { "name": "action", "in": "path", "required": true, "schema": {
+          "enum": ["preflight", "offer", "chunk", "prepare", "publish", "abort"]
+        } }
+      ],
+      "post": {
+        "summary": "Transfer a conversation directly between its source and target hosts",
+        "description": "The authenticated source binds the request to both LAN grants and data epochs. Runtime-aware targets advertise selection support and can return available choices during preflight. Chunks resume at the target's confirmed range. A host-signed preparation receipt binds the available archive and any selected runtime. Publication requires the source's durable signed handover decision.",
+        "security": [{ "DeviceProof": [] }],
+        "responses": {
+          "200": { "description": "Target epoch, transfer offset, preparation receipt or publication status" },
+          "403": { "description": "The source or target membership grant no longer authorizes this migration" },
+          "409": { "description": "Binding, content checksum, destination capacity or ownership conflict" }
+        }
+      }
+    },
+    "/conversations/{id}/migration-alias/{environment}/{original}/{message}": {
+      "parameters": [
+        { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } },
+        { "name": "environment", "in": "path", "required": true, "schema": { "type": "string" } },
+        { "name": "original", "in": "path", "required": true, "schema": { "type": "string" } },
+        { "name": "message", "in": "path", "required": true, "schema": { "type": "string" } }
+      ],
+      "get": {
+        "summary": "Resolve an old qualified message address inside the migrated conversation",
+        "security": [{ "DeviceProof": [] }],
+        "responses": {
+          "200": { "description": "The current message ID" },
+          "403": { "description": "The current conversation is unavailable to this requester" },
+          "404": { "description": "The address was not carried by a migration" }
+        }
+      }
+    },
+    "/pair": {
+      "post": {
+        "summary": "Request access for this device",
+        "security": [
+          {
+            "DeviceProof": []
+          }
+        ],
+        "responses": {
+          "403": {
+            "description": "Access unavailable or revoked"
+          },
+          "409": {
+            "description": "Conflict, data epoch changed, or reset required"
+          },
+          "503": {
+            "description": "Host, relay or identity temporarily unavailable"
+          },
+          "2XX": {
+            "description": "Accepted response",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/https-check": {
+      "post": {
+        "summary": "Confirm the LAN HTTPS connection",
+        "security": [],
+        "responses": {
+          "403": {
+            "description": "Access unavailable or revoked"
+          },
+          "409": {
+            "description": "Conflict, data epoch changed, or reset required"
+          },
+          "503": {
+            "description": "Host, relay or identity temporarily unavailable"
+          },
+          "2XX": {
+            "description": "Accepted response",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/bot-avatars": {
+      "parameters": [
+        { "name": "botId", "in": "query", "description": "Requires configure access. Omit for group Bot creation with create permission.", "schema": { "type": "string" } }
+      ],
+      "get": {
+        "responses": {
+          "200": { "description": "Ready, authenticated Agents on the owning host", "content": { "application/json": { "schema": { "type": "array", "items": { "type": "string" } } } } }
+        }
+      },
+      "post": {
+        "description": "Generate an unsaved avatar on the owning host. Send a 512px WebP data URL in avatar via bot.create or bot.identity.patch to save, or an empty avatar to reset.",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": {
+          "type": "object", "required": ["engine", "prompt"],
+          "properties": { "engine": { "type": "string" }, "prompt": { "type": "string", "maxLength": 500 }, "svg": { "type": "boolean" } }
+        } } } },
+        "responses": {
+          "200": { "description": "PNG or SVG preview", "content": { "application/json": { "schema": { "type": "object", "required": ["image"], "properties": { "image": { "type": "string" } } } } } },
+          "403": { "description": "No access" },
+          "503": { "description": "Agent unavailable or generation failed" }
+        }
+      }
+    },
+    "/shell": {
+      "get": {
+        "summary": "Read a page of authorized Bot summaries",
+        "description": "Desktop group members also receive creation.engines, creation.defaultEngine, and botGroups for the owning device. botGroups is the ordered sidebar group list and includes the ungrouped section. The rename_bot_group environment permission allows bot.group.rename on a custom group ID with a name of 1 to 30 characters after trimming. The response excludes runtime paths and credentials.",
+        "parameters": [
+          {
+            "name": "after",
+            "in": "query",
+            "description": "The nextAfter value from the previous page. Start the list subscription at the first page's cursor.",
+            "schema": { "type": "string", "maxLength": 512 }
+          }
+        ],
+        "security": [
+          {
+            "DeviceProof": []
+          }
+        ],
+        "responses": {
+          "403": {
+            "description": "Access unavailable or revoked"
+          },
+          "409": {
+            "description": "Conflict, data epoch changed, or reset required"
+          },
+          "503": {
+            "description": "Host, relay or identity temporarily unavailable"
+          },
+          "2XX": {
+            "description": "Accepted response",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/devices": {
+      "get": {
+        "summary": "List device requests for an authorized environment manager",
+        "security": [
+          {
+            "DeviceProof": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Device identifiers, approval status, and grants the current manager can edit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["authorizationVersion", "devices"],
+                  "properties": {
+                    "authorizationVersion": { "type": "integer", "minimum": 0 },
+                    "devices": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": ["id", "name", "pending"],
+                        "properties": {
+                          "id": { "type": "string" },
+                          "name": { "type": "string" },
+                          "pending": { "type": "boolean" },
+                          "environmentPermissions": {
+                            "description": "Present when the manager can edit the environment grant. An empty array represents an editable grant with no permissions.",
+                            "type": "array",
+                            "items": { "type": "string", "enum": ["create_bot", "manage_devices"] }
+                          },
+                          "bots": {
+                            "description": "Current grants for each editable Bot. An empty array represents an editable Bot with no permissions.",
+                            "type": "object",
+                            "additionalProperties": { "type": "array", "items": { "type": "string" } }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Device management permission is required"
+          }
+        }
+      }
+    },
+    "/search": {
+      "get": {
+        "summary": "Find messages in authorized conversations",
+        "security": [
+          {
+            "DeviceProof": []
+          }
+        ],
+        "responses": {
+          "403": {
+            "description": "Access unavailable or revoked"
+          },
+          "409": {
+            "description": "Conflict, data epoch changed, or reset required"
+          },
+          "503": {
+            "description": "Host, relay or identity temporarily unavailable"
+          },
+          "2XX": {
+            "description": "Accepted response",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/conversations/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "get": {
+        "summary": "Read recent conversation state",
+        "description": "Connection requests are returned as connectionRequests to devices with view and approve permission for the Bot. DingTalk conversations are listed for the same Bot, including imported history.",
+        "parameters": [
+          {
+            "name": "text_refs",
+            "in": "query",
+            "description": "Set to 1 to return a preview in value.text and a textReference for long messages.",
+            "schema": { "type": "string", "enum": ["1"] }
+          }
+        ],
+        "security": [
+          {
+            "DeviceProof": []
+          }
+        ],
+        "responses": {
+          "403": {
+            "description": "Access unavailable or revoked"
+          },
+          "409": {
+            "description": "Conflict, data epoch changed, or reset required"
+          },
+          "503": {
+            "description": "Host, relay or identity temporarily unavailable"
+          },
+          "2XX": {
+            "description": "Accepted response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "cursor",
+                    "messages"
+                  ],
+                  "properties": {
+                    "cursor": {
+                      "type": "object"
+                    },
+                    "botId": { "type": "string" },
+                    "dingTalkConversations": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": ["id", "created"],
+                        "properties": {
+                          "id": { "type": "string" },
+                          "created": { "type": "string" },
+                          "kind": { "type": "string" },
+                          "name": { "type": "string" },
+                          "sender": { "type": "string" }
+                        }
+                      }
+                    },
+                    "workspaceRef": {
+                      "type": "string"
+                    },
+                    "workspaceLabel": {
+                      "type": "string",
+                      "description": "Directory name shown to devices that may send messages."
+                    },
+                    "executionRevision": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "executionPaused": {
+                      "type": "boolean",
+                      "description": "The owning host requires an environment check before execution."
+                    },
+                    "editBase": {
+                      "$ref": "#/components/schemas/EditBase"
+                    },
+                    "botConfig": {
+                      "$ref": "#/components/schemas/BotConfig"
+                    },
+                    "messages": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "textReference": { "$ref": "#/components/schemas/MessageTextReference" }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/conversations/{id}/models/{engine}": {
+      "get": {
+        "summary": "Read the Bot host's model catalog",
+        "description": "Requires view and configure access to the main conversation. Runtime metadata is limited to Agent status.",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "engine", "in": "path", "required": true, "schema": { "enum": ["codex", "deepseek", "qoder", "antigravity"] } }
+        ],
+        "security": [{ "DeviceProof": [] }],
+        "responses": {
+          "200": {
+            "description": "Models and Agent statuses on the owning host",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["models", "runtimes"],
+                  "properties": {
+                    "models": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": ["id", "label"],
+                        "properties": {
+                          "id": { "type": "string" },
+                          "label": { "type": "string" },
+                          "isDefault": { "type": "boolean" },
+                          "reasoningEfforts": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "reasoningEffort": { "type": "string" },
+                                "description": { "type": "string" },
+                                "nativeModelId": { "type": "string", "description": "Legacy model ID that encodes this thinking strength." }
+                              }
+                            }
+                          },
+                          "defaultReasoningEffort": { "type": "string" },
+                          "fastServiceTier": { "type": "string" },
+                          "serviceTiers": { "type": "array", "items": { "type": "object" } }
+                        }
+                      }
+                    },
+                    "runtimes": { "type": "object", "additionalProperties": { "type": "string" } }
+                  }
+                }
+              }
+            }
+          },
+          "403": { "description": "Access unavailable or revoked" },
+          "503": { "description": "The host's model catalog is temporarily unavailable" }
+        }
+      }
+    },
+    "/lan-notifications": {
+      "get": {
+        "summary": "Read recent attention and failure locations for a paired LAN device",
+        "security": [{"DeviceProof": []}],
+        "responses": {
+          "200": {
+            "description": "Up to 50 recent locations, filtered by the current device and field grants",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "maxItems": 50,
+                  "items": {
+                    "type": "object",
+                    "required": ["conversation", "item"],
+                    "additionalProperties": false,
+                    "properties": {
+                      "conversation": {"type": "string", "pattern": "^[a-f0-9]{32}$"},
+                      "item": {"type": "string", "pattern": "^[a-f0-9]{32}$"}
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {"description": "LAN device access unavailable or revoked"}
+        }
+      }
+    },
+    "/conversations/{id}/notification-items/{item}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {"type": "string"}
+        },
+        {
+          "name": "item",
+          "in": "path",
+          "required": true,
+          "schema": {"type": "string", "pattern": "^[a-f0-9]{32}$"}
+        }
+      ],
+      "get": {
+        "summary": "Read the current state of an item opened from a notification",
+        "security": [{"DeviceProof": []}],
+        "responses": {
+          "200": {
+            "description": "Current outcome in the authorized conversation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["kind", "status"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {"type": "string", "enum": ["approval", "question", "run"]},
+                    "status": {
+                      "type": "string",
+                      "description": "The current approval or run status, or pending, answered, handled, or expired for a question."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {"description": "Device or conversation access unavailable or revoked"},
+          "404": {"description": "Item unavailable within the device's field permissions"},
+          "503": {"description": "Host, relay or identity temporarily unavailable"}
+        }
+      }
+    },
+    "/conversations/{id}/monitored-messages": {
+      "get": {
+        "summary": "Read DingTalk messages matched by this Bot's automatic tasks",
+        "description": "Paired desktop devices only. Returned on demand in reverse receipt order, outside conversation history and offline snapshots.",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "dataEpoch", "in": "query", "required": true, "schema": { "type": "string" } },
+          { "name": "authorizationVersion", "in": "query", "required": true, "schema": { "type": "integer", "minimum": 0 } },
+          { "name": "routine", "in": "query", "schema": { "type": "string" } },
+          { "name": "before", "in": "query", "schema": { "type": "string" } }
+        ],
+        "security": [{ "DeviceProof": [] }],
+        "responses": {
+          "200": {
+            "description": "Matched messages and an optional cursor for older events",
+            "content": { "application/json": { "schema": { "$ref": "./openapi.json#/components/schemas/MonitoredMessagePage" } } }
+          },
+          "400": { "description": "Invalid request" },
+          "403": { "description": "Access unavailable or revoked" },
+          "409": { "description": "Data epoch changed" }
+        }
+      }
+    },
+    "/conversations/{id}/history": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "get": {
+        "summary": "Page through messages or locate a known message",
+        "security": [
+          {
+            "DeviceProof": []
+          }
+        ],
+        "responses": {
+          "403": {
+            "description": "Access unavailable or revoked"
+          },
+          "409": {
+            "description": "Conflict, data epoch changed, or reset required"
+          },
+          "410": {
+            "description": "The paginated history view expired. Restart from the conversation detail's before token."
+          },
+          "429": {
+            "description": "The host cannot reserve a browsing view within its history quota."
+          },
+          "503": {
+            "description": "Host, relay or identity temporarily unavailable"
+          },
+          "2XX": {
+            "description": "Message page with its cursor and continuation token. Devices with file access also receive metadata for the attachments referenced by these messages.",
+            "content": {
+              "application/json": {}
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "text_refs",
+            "in": "query",
+            "description": "Set to 1 to return a preview in value.text and a textReference for long messages.",
+            "schema": { "type": "string", "enum": ["1"] }
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "description": "Start with the detail's before token. Continue with the returned token to read the same device-scoped view. Supply only one of before and at.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "at",
+            "in": "query",
+            "description": "Return the page ending in this message, scoped to the requested conversation.",
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          }
+        ]
+      }
+    },
+    "/conversations/{id}/messages/{message}/text": {
+      "parameters": [
+        { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } },
+        { "name": "message", "in": "path", "required": true, "schema": { "type": "string" } }
+      ],
+      "get": {
+        "summary": "Read one UTF-8 chunk of a long message revision",
+        "security": [{ "DeviceProof": [] }],
+        "parameters": [
+          { "name": "revision", "in": "query", "required": true, "schema": { "type": "integer", "minimum": 1 } },
+          { "name": "offset", "in": "query", "required": true, "schema": { "type": "integer", "minimum": 0 }, "description": "Start at zero, then use nextOffset from the previous chunk." },
+          { "name": "dataEpoch", "in": "query", "required": true, "schema": { "type": "string" } },
+          { "name": "authorizationVersion", "in": "query", "required": true, "schema": { "type": "integer", "minimum": 0 } },
+          { "name": "snapshot", "in": "query", "schema": { "type": "string" }, "description": "Device-owned history snapshot or browsing view from textReference." },
+          { "name": "replay", "in": "query", "schema": { "type": "string", "enum": ["1"] }, "description": "Select a change within the completed snapshot." }
+        ],
+        "responses": {
+          "200": {
+            "description": "Up to 32768 UTF-8 bytes. Continue while nextOffset is less than textReference.bytes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["text", "nextOffset"],
+                  "properties": {
+                    "text": { "type": "string" },
+                    "nextOffset": { "type": "integer", "minimum": 1 }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "description": "Invalid selector or UTF-8 offset" },
+          "403": { "description": "Current device or conversation access unavailable" },
+          "409": { "description": "Message revision or data generation changed" },
+          "410": { "description": "History snapshot unavailable" }
+        }
+      }
+    },
+    "/conversations/{id}/history-snapshots": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "summary": "Create a stable history snapshot",
+        "security": [
+          {
+            "DeviceProof": []
+          }
+        ],
+        "responses": {
+          "403": {
+            "description": "Access unavailable or revoked"
+          },
+          "409": {
+            "description": "Conflict, data epoch changed, or reset required"
+          },
+          "429": {
+            "description": "The host cannot reserve the requested snapshot or transfer capacity is temporarily full. The quota reports available bytes and whether text-only saving is possible.",
+            "headers": {
+              "Retry-After": { "description": "Delay before retrying a busy transfer, in seconds.", "schema": { "type": "integer" } }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    { "$ref": "#/components/schemas/TransferBusy" },
+                    {
+                      "type": "object",
+                      "required": ["error", "snapshotQuota"],
+                      "properties": {
+                        "error": { "const": "snapshot_quota" },
+                        "snapshotQuota": {
+                          "type": "object",
+                          "required": ["availableBytes", "textOnlyAvailable"],
+                          "properties": {
+                            "availableBytes": { "type": "integer", "minimum": 0 },
+                            "textOnlyAvailable": { "type": "boolean" }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Host, relay or identity temporarily unavailable"
+          },
+          "201": {
+            "description": "Snapshot and ordered manifest created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["snapshotId", "deviceId", "conversationId", "dataEpoch", "authorizationVersion", "sequence", "files", "expiresAt", "manifestDigest", "firstPageToken"],
+                  "properties": {
+                    "snapshotId": { "type": "string" },
+                    "deviceId": { "type": "string" },
+                    "conversationId": { "type": "string" },
+                    "dataEpoch": { "type": "string" },
+                    "authorizationVersion": { "type": "integer" },
+                    "sequence": { "type": "integer" },
+                    "files": { "type": "boolean" },
+                    "expiresAt": { "type": "integer", "description": "Unix timestamp in seconds." },
+                    "manifestDigest": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$",
+                      "description": "SHA-256 over descending position order. Each row has six UTF-8 fields: kind, ID, position, decimal revision, decimal file size, and file checksum. Each field is prefixed by its decimal byte length and a colon. The final two fields are empty for messages."
+                    },
+                    "firstPageToken": { "type": "string", "description": "Send as the first page's before parameter." }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/conversations/{id}/history-snapshots/{snapshot}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "snapshot",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "get": {
+        "summary": "Read snapshot pages and changes",
+        "security": [
+          {
+            "DeviceProof": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "text_refs",
+            "in": "query",
+            "description": "Set to 1 to return a preview in value.text and a textReference for long messages.",
+            "schema": { "type": "string", "enum": ["1"] }
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "description": "Start with firstPageToken, then use the preceding page's before. An empty response before marks the terminal page.",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "403": {
+            "description": "Access unavailable or revoked"
+          },
+          "409": {
+            "description": "Conflict, data epoch changed, or reset required"
+          },
+          "410": {
+            "description": "The snapshot expired or the page token belongs to a different snapshot."
+          },
+          "503": {
+            "description": "Host, relay or identity temporarily unavailable"
+          },
+          "2XX": {
+            "description": "Accepted response",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Set the snapshot completion cursor",
+        "security": [
+          {
+            "DeviceProof": []
+          }
+        ],
+        "responses": {
+          "403": {
+            "description": "Access unavailable or revoked"
+          },
+          "409": {
+            "description": "Conflict, data epoch changed, or reset required"
+          },
+          "410": {
+            "description": "The snapshot expired or the page token belongs to a different snapshot."
+          },
+          "503": {
+            "description": "Host, relay or identity temporarily unavailable"
+          },
+          "2XX": {
+            "description": "Accepted response",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/subscriptions": {
+      "post": {
+        "summary": "Subscribe to scoped cursors",
+        "parameters": [
+          {
+            "name": "text_refs",
+            "in": "query",
+            "description": "Set to 1 to return a preview in value.text and a textReference for long messages.",
+            "schema": { "type": "string", "enum": ["1"] }
+          },
+          {
+            "name": "multipart",
+            "in": "query",
+            "description": "Set to 1 to accept ordered multipart event frames.",
+            "schema": { "type": "string", "enum": ["1"] }
+          },
+          {
+            "name": "live_delta",
+            "in": "query",
+            "description": "Set to 1 to accept UTF-8 byte deltas after the initial live snapshot for each conversation.",
+            "schema": { "type": "string", "enum": ["1"] }
+          }
+        ],
+        "security": [
+          {
+            "DeviceProof": []
+          }
+        ],
+        "responses": {
+          "403": {
+            "description": "Access unavailable or revoked"
+          },
+          "409": {
+            "description": "Conflict, data epoch changed, or reset required"
+          },
+          "503": {
+            "description": "Host, relay or identity temporarily unavailable"
+          },
+          "2XX": {
+            "description": "Accepted response",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/subscriptions/{id}/events": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "get": {
+        "summary": "Replay commits and publish live replies",
+        "security": [
+          {
+            "DeviceProof": []
+          }
+        ],
+        "responses": {
+          "403": {
+            "description": "Access unavailable or revoked"
+          },
+          "409": {
+            "description": "Conflict, data epoch changed, or reset required"
+          },
+          "503": {
+            "description": "Host, relay or identity temporarily unavailable"
+          },
+          "2XX": {
+            "description": "Server-sent events. Desktop group shell commits may include botGroups, a revisioned row with the updated ordered group list as its value. A replay reset includes the affected scope, with an empty scope for the shell. An empty reset object requires checking the environment authority and epoch.",
+            "content": {
+              "text/event-stream": {}
+            }
+          }
+        }
+      }
+    },
+    "/commands": {
+      "post": {
+        "summary": "Submit a scoped, idempotent domain command",
+        "parameters": [
+          {
+            "description": "Use online for ordinary conversation messages, including outbox delivery after reconnect. After an uncertain result, look up the receipt first. Only retry on command_not_recorded, with the same command ID and data epoch. An ordinary message can refresh a stale workspaceRef and join the current run queue. Omit for explicit run, question, edit and handoff targets.",
+            "in": "query",
+            "name": "sendMode",
+            "schema": {
+              "enum": [
+                "online"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "DeviceProof": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Command"
+              }
+            }
+          }
+        },
+        "responses": {
+          "403": {
+            "description": "Access unavailable or revoked"
+          },
+          "409": {
+            "description": "Conflict, data epoch changed, or reset required. A competing handoff start returns handoff_already_started and the destination Work. An authorized edit whose message and tail still match can return edit_harness_mismatch and the original Harness.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "current": {
+                      "description": "Current fields allowed by the caller’s permissions for the conflict. For edit_harness_mismatch this is an object with a single requiredHarness field naming the required Agent."
+                    },
+                    "receipt": {
+                      "type": "object",
+                      "description": "Visible destination of an already-started handoff.",
+                      "required": ["conversationId", "messageId", "workId", "runId"],
+                      "properties": {
+                        "conversationId": { "type": "string" },
+                        "messageId": { "type": "string" },
+                        "workId": { "type": "string" },
+                        "runId": { "type": "string" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Host, relay or identity temporarily unavailable"
+          },
+          "2XX": {
+            "description": "Accepted response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandReceipt"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/commands/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "get": {
+        "summary": "Read a durable command receipt",
+        "security": [
+          {
+            "DeviceProof": []
+          }
+        ],
+        "responses": {
+          "403": {
+            "description": "Access unavailable or revoked"
+          },
+          "409": {
+            "description": "Conflict, data epoch changed, or reset required"
+          },
+          "503": {
+            "description": "Host, relay or identity temporarily unavailable"
+          },
+          "2XX": {
+            "description": "Accepted response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandReceipt"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No receipt has been committed in this data epoch."
+          }
+        },
+        "parameters": [
+          {
+            "name": "expectedDataEpoch",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/routines/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "get": {
+        "summary": "Read routine fields and revisions for a device authorized to control the conversation",
+        "security": [
+          {
+            "DeviceProof": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Authorized routine configuration",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoutineConfig"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Access unavailable or revoked"
+          }
+        }
+      }
+    },
+    "/approvals/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "get": {
+        "summary": "Read the scoped approval preview",
+        "security": [
+          {
+            "DeviceProof": []
+          }
+        ],
+        "responses": {
+          "403": {
+            "description": "Access unavailable or revoked"
+          },
+          "409": {
+            "description": "Conflict, data epoch changed, or reset required"
+          },
+          "503": {
+            "description": "Host, relay or identity temporarily unavailable"
+          },
+          "2XX": {
+            "description": "Accepted response",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/connection-requests/{id}": {
+      "parameters": [{"name": "id", "in": "path", "required": true, "schema": {"type": "string"}}],
+      "get": {
+        "summary": "Read status and eligible accounts for a scoped connector access request",
+        "security": [{"DeviceProof": []}],
+        "responses": {
+          "200": {
+            "description": "Request status. Account choices and the user-facing reason are returned only while the request is pending.",
+            "content": {"application/json": {"schema": {
+              "type": "object",
+              "required": ["status"],
+              "properties": {
+                "status": {"type": "string"},
+                "reason": {"type": "string"},
+                "accounts": {"type": "array", "items": {
+                  "type": "object",
+                  "required": ["id", "alias", "subject", "actions", "canRead", "canSend"],
+                  "properties": {
+                    "id": {"type": "string"}, "alias": {"type": "string"}, "subject": {"type": "string"},
+                    "actions": {"type": "array", "items": {"type": "string"}},
+                    "canRead": {"type": "boolean"}, "canSend": {"type": "boolean"}
+                  }
+                }}
+              }
+            }}}
+          },
+          "403": {"description": "Access unavailable or revoked"}
+        }
+      }
+    },
+    "/connection-requests/{id}/accounts/{account}/resources": {
+      "parameters": [
+        {"name": "id", "in": "path", "required": true, "schema": {"type": "string"}},
+        {"name": "account", "in": "path", "required": true, "schema": {"type": "string"}}
+      ],
+      "get": {
+        "summary": "List selectable resources for an eligible account on a pending connector access request",
+        "security": [{"DeviceProof": []}],
+        "responses": {
+          "200": {
+            "description": "Resource identifiers and names for the selected account",
+            "content": {"application/json": {"schema": {"type": "array", "items": {
+              "type": "object", "required": ["id", "name"],
+              "properties": {"id": {"type": "string"}, "name": {"type": "string"}}
+            }}}}
+          },
+          "403": {"description": "Request or account access unavailable or revoked"},
+          "409": {"description": "Request ended or account changed while reading resources"},
+          "503": {"description": "Connector resources temporarily unavailable"}
+        }
+      }
+    },
+    "/uploads": {
+      "post": {
+        "summary": "Create a resumable upload",
+        "description": "Creates or resumes the requested upload ID. Start the next chunk at the returned offset.",
+        "security": [
+          {
+            "DeviceProof": []
+          }
+        ],
+        "responses": {
+          "403": {
+            "description": "Access unavailable or revoked"
+          },
+          "409": {
+            "description": "Conflict, data epoch changed, or reset required"
+          },
+          "429": { "$ref": "#/components/responses/TransferBusy" },
+          "503": {
+            "description": "Host, relay or identity temporarily unavailable"
+          },
+          "200": {
+            "description": "Upload identity and the current number of staged bytes, or the full size for a completed upload",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["uploadId", "offset"],
+                  "properties": {
+                    "uploadId": { "type": "string" },
+                    "offset": { "type": "integer", "minimum": 0, "maximum": 20971520 }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/uploads/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "patch": {
+        "summary": "Write or replay a bounded upload chunk",
+        "security": [
+          {
+            "DeviceProof": []
+          }
+        ],
+        "responses": {
+          "403": {
+            "description": "Access unavailable or revoked"
+          },
+          "409": {
+            "description": "Conflict, data epoch changed, or reset required"
+          },
+          "429": { "$ref": "#/components/responses/TransferBusy" },
+          "503": {
+            "description": "Host, relay or identity temporarily unavailable"
+          },
+          "2XX": {
+            "description": "Accepted response",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/uploads/{id}/complete": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "summary": "Verify and complete an upload",
+        "description": "For an import upload, fileId is a staging reference. The attachment becomes readable only when the signed import is published.",
+        "security": [
+          {
+            "DeviceProof": []
+          }
+        ],
+        "responses": {
+          "403": {
+            "description": "Access unavailable or revoked"
+          },
+          "409": {
+            "description": "Conflict, data epoch changed, or reset required"
+          },
+          "429": { "$ref": "#/components/responses/TransferBusy" },
+          "503": {
+            "description": "Host, relay or identity temporarily unavailable"
+          },
+          "2XX": {
+            "description": "Accepted response",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/files/{id}/versions/{version}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "version",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "conversation",
+          "in": "query",
+          "description": "Authorized conversation scope. Required for a history snapshot.",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "snapshot",
+          "in": "query",
+          "description": "Optional history snapshot lease containing the requested file version.",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "get": {
+        "summary": "Download a specific authorized file version",
+        "security": [
+          {
+            "DeviceProof": []
+          }
+        ],
+        "responses": {
+          "403": {
+            "description": "Access unavailable or revoked"
+          },
+          "404": {
+            "description": "Requested version is unavailable in the authorized conversation"
+          },
+          "409": {
+            "description": "Conflict, data epoch changed, or reset required"
+          },
+          "429": { "$ref": "#/components/responses/TransferBusy" },
+          "503": {
+            "description": "Host, relay or identity temporarily unavailable"
+          },
+          "2XX": {
+            "description": "Accepted response",
+            "content": {
+              "application/octet-stream": {}
+            }
+          }
+        }
+      }
+    },
+    "/handoffs/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "get": {
+        "summary": "Read a copied or currently authorized referenced history",
+        "security": [
+          {
+            "DeviceProof": []
+          }
+        ],
+        "responses": {
+          "403": {
+            "description": "Access unavailable or revoked"
+          },
+          "409": {
+            "description": "Conflict, data epoch changed, or reset required"
+          },
+          "429": { "$ref": "#/components/responses/TransferBusy" },
+          "503": {
+            "description": "Host, relay or identity temporarily unavailable"
+          },
+          "2XX": {
+            "description": "Accepted response",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/handoffs/{id}/workspaces": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "get": {
+        "summary": "List destination directories approved for the first handoff request",
+        "security": [
+          {
+            "DeviceProof": []
+          }
+        ],
+        "responses": {
+          "403": {
+            "description": "Access unavailable or revoked"
+          },
+          "409": {
+            "description": "Conflict, data epoch changed, or reset required"
+          },
+          "503": {
+            "description": "Host, relay or identity temporarily unavailable"
+          },
+          "2XX": {
+            "description": "Accepted response",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/references/{id}/history": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "get": {
+        "summary": "Read history under a host-to-host grant",
+        "security": [
+          {
+            "DeviceProof": []
+          }
+        ],
+        "responses": {
+          "403": {
+            "description": "Access unavailable or revoked"
+          },
+          "409": {
+            "description": "Conflict, data epoch changed, or reset required"
+          },
+          "429": { "$ref": "#/components/responses/TransferBusy" },
+          "503": {
+            "description": "Host, relay or identity temporarily unavailable"
+          },
+          "2XX": {
+            "description": "Accepted response",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "responses": {
+      "TransferBusy": {
+        "description": "Transfer capacity is temporarily full. Retry the same transfer after the stated delay.",
+        "headers": {
+          "Retry-After": { "description": "Delay before retrying, in seconds.", "schema": { "type": "integer" } }
+        },
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/TransferBusy" }
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "DeviceProof": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Yobo-Proof",
+        "description": "Ed25519 proof over protocol version, environment ID, device ID, Origin, method, path and query, body SHA-256, Unix time, and nonce. Also send X-Yobo-Device, X-Yobo-Time and X-Yobo-Nonce. Desktop group requests append the X-Yobo-Group and X-Yobo-Grant values and hex-encoded TLS exporter bytes using EXPORTER-Yobo-LAN-Request-v1."
+      }
+    },
+    "schemas": {
+      "GroupExchange": {
+        "type": "object",
+        "required": ["records"],
+        "properties": {
+          "route": { "type": "string", "format": "uri", "description": "Local address candidate. Clients verify the host key before use." },
+          "name": { "type": "string", "maxLength": 80, "description": "Current device display name." },
+          "records": {
+            "type": "array",
+            "maxItems": 512,
+            "items": {
+              "type": "object",
+              "required": ["group", "kind", "signature"],
+              "properties": {
+                "group": { "type": "string" },
+                "kind": { "enum": ["root", "join", "remove"] },
+                "signer": { "type": "string" },
+                "depends": { "type": "array", "items": { "type": "string" } },
+                "member": { "type": "object", "required": ["id", "name", "publicKey", "clientKey", "route"] },
+                "generation": { "type": "integer", "minimum": 1 },
+                "target": { "type": "string" },
+                "signature": { "type": "string" }
+              }
+            }
+          }
+        }
+      },
+      "TransferBusy": {
+        "type": "object",
+        "required": ["error"],
+        "properties": {
+          "error": { "enum": ["file_transfer_busy", "tunnel_busy"] }
+        }
+      },
+      "MessageTextReference": {
+        "type": "object",
+        "required": ["bytes", "checksum"],
+        "properties": {
+          "bytes": { "type": "integer", "minimum": 1 },
+          "checksum": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+          "snapshot": { "type": "string" },
+          "replay": { "const": true }
+        },
+        "description": "The byte length and SHA-256 checksum of the complete UTF-8 text for this row revision. Snapshot and replay select retained history when present."
+      },
+      "Command": {
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "message.send"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "payload": {
+                  "oneOf": [
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "executionRevision": {
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "files": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        "quote": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "messageId": {
+                              "type": "string"
+                            },
+                            "text": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "messageId",
+                            "text"
+                          ],
+                          "type": "object"
+                        },
+                        "text": {
+                          "type": "string"
+                        },
+                        "workspaceRef": {
+                          "minLength": 1,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "text",
+                        "workspaceRef"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "attemptEpoch": {
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "executionRevision": {
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "files": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        "quote": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "messageId": {
+                              "type": "string"
+                            },
+                            "text": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "messageId",
+                            "text"
+                          ],
+                          "type": "object"
+                        },
+                        "runId": {
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "text": {
+                          "type": "string"
+                        },
+                        "workspaceRef": {
+                          "minLength": 1,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "text",
+                        "workspaceRef",
+                        "runId",
+                        "attemptEpoch"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "executionRevision": {
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "files": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        "questionId": {
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "quote": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "messageId": {
+                              "type": "string"
+                            },
+                            "text": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "messageId",
+                            "text"
+                          ],
+                          "type": "object"
+                        },
+                        "text": {
+                          "type": "string"
+                        },
+                        "workspaceRef": {
+                          "minLength": 1,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "text",
+                        "workspaceRef",
+                        "questionId"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "editMessageId": {
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "executionRevision": {
+                          "minimum": 1,
+                          "type": "integer"
+                        },
+                        "files": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        "messageVersion": {
+                          "maxLength": 64,
+                          "minLength": 64,
+                          "type": "string"
+                        },
+                        "quote": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "messageId": {
+                              "type": "string"
+                            },
+                            "text": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "messageId",
+                            "text"
+                          ],
+                          "type": "object"
+                        },
+                        "tailVersion": {
+                          "maxLength": 64,
+                          "minLength": 64,
+                          "type": "string"
+                        },
+                        "text": {
+                          "type": "string"
+                        },
+                        "workspaceRef": {
+                          "minLength": 1,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "text",
+                        "workspaceRef",
+                        "editMessageId",
+                        "executionRevision",
+                        "messageVersion",
+                        "tailVersion"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "handoff.start"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "payload": {
+                  "oneOf": [
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "executionRevision": {
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "handoffId": {
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "reviewedRecoveryId": {
+                          "type": "string"
+                        },
+                        "text": {
+                          "type": "string"
+                        },
+                        "workspaceRef": {
+                          "minLength": 1,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "text",
+                        "workspaceRef",
+                        "handoffId"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "work.answer"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "payload": {
+                  "oneOf": [
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "questionId": {
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "text": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "questionId",
+                        "text"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "routine.control"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "payload": {
+                  "oneOf": [
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "action": {
+                          "enum": [
+                            "pause",
+                            "pause_stop",
+                            "resume",
+                            "run"
+                          ],
+                          "type": "string"
+                        },
+                        "expectedVersion": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "action",
+                        "expectedVersion"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "routine.patch"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "payload": {
+                  "oneOf": [
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "expectedNameRevision": {
+                          "minimum": 1,
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "expectedNameRevision"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "expectedInstructionRevision": {
+                          "minimum": 1,
+                          "type": "integer"
+                        },
+                        "instructions": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "instructions",
+                        "expectedInstructionRevision"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "expectedInstructionRevision": {
+                          "minimum": 1,
+                          "type": "integer"
+                        },
+                        "expectedNameRevision": {
+                          "minimum": 1,
+                          "type": "integer"
+                        },
+                        "instructions": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "expectedNameRevision",
+                        "instructions",
+                        "expectedInstructionRevision"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "bot.group.rename"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "payload": {
+                  "oneOf": [
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "name"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ],
+        "description": "Desktop group bot.create commands take name, color and engine and use an empty target. The owning device validates the Agent and returns the committed Bot and conversation IDs. Desktop group bot.delete requires the delete_bot environment permission, a Bot target and an empty payload object. Desktop group bot.sidebar.move targets a Bot and takes groupId (empty for ungrouped) and optional unpin to remove it from Pinned in the same commit. Desktop group bot.group.create takes name with an optional Bot target to move into the new group in the same commit. Edits require the messageVersion and tailVersion from the authorized conversation editBase, together with the executionRevision and workspaceRef observed when opening the editor. Bot patches use expectedFields.execution for engine, model and approvalMode, and expectedFields.instructions for instructions. Routine patches require expectedNameRevision or expectedInstructionRevision for each field supplied.",
+        "properties": {
+          "commandId": {
+            "type": "string"
+          },
+          "environmentId": {
+            "type": "string"
+          },
+          "expectedDataEpoch": {
+            "type": "string"
+          },
+          "payload": {
+            "type": "object"
+          },
+          "target": {
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "message.send",
+              "handoff.start",
+              "messages.read",
+              "conversation.stop",
+              "run.stop",
+              "approval.decide",
+              "connection.decide",
+              "question.select",
+              "work.answer",
+              "routine.control",
+              "routine.patch",
+              "bot.model.set",
+              "bot.identity.patch",
+              "bot.sidebar.move",
+              "bot.group.create",
+              "bot.group.rename",
+              "bot.patch",
+              "bot.create",
+              "bot.delete",
+              "device.grant",
+              "command.cancel"
+            ]
+          }
+        },
+        "required": [
+          "commandId",
+          "environmentId",
+          "expectedDataEpoch",
+          "type",
+          "target",
+          "payload"
+        ],
+        "type": "object"
+      },
+      "CommandReceipt": {
+        "type": "object",
+        "required": [
+          "commandId",
+          "botId",
+          "committedCursor"
+        ],
+        "properties": {
+          "commandId": {
+            "type": "string"
+          },
+          "botId": {
+            "type": "string"
+          },
+          "conversationId": {
+            "type": "string"
+          },
+          "messageId": {
+            "type": "string"
+          },
+          "runId": {
+            "type": "string"
+          },
+          "inputId": {
+            "type": "string"
+          },
+          "workId": {
+            "type": "string"
+          },
+          "deviceId": {
+            "type": "string"
+          },
+          "groupId": {
+            "type": "string",
+            "description": "Group created by bot.group.create or renamed by bot.group.rename."
+          },
+          "botDeleted": {
+            "type": "boolean",
+            "description": "The Bot was deleted by bot.delete."
+          },
+          "committedCursor": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "cancelled": {
+            "type": "boolean"
+          },
+          "startedRun": {
+            "type": "boolean",
+            "description": "The command started a distinct Run."
+          }
+        }
+      },
+      "RoutineConfig": {
+        "type": "object",
+        "required": [
+          "name",
+          "instructions",
+          "nameRevision",
+          "instructionRevision"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "instructions": {
+            "type": "string"
+          },
+          "nameRevision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "instructionRevision": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "EditBase": {
+        "type": "object",
+        "required": [
+          "messageId",
+          "messageVersion",
+          "tailVersion"
+        ],
+        "properties": {
+          "messageId": {
+            "type": "string"
+          },
+          "messageVersion": {
+            "type": "string"
+          },
+          "tailVersion": {
+            "type": "string"
+          }
+        }
+      },
+      "BotConfig": {
+        "type": "object",
+        "required": [
+          "engine",
+          "model",
+          "revisions"
+        ],
+        "properties": {
+          "engine": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "reasoningEffort": {
+            "type": "string"
+          },
+          "serviceTier": {
+            "type": "string"
+          },
+          "instructions": {
+            "type": "string"
+          },
+          "approvalMode": {
+            "type": "string"
+          },
+          "editIdentity": {
+            "type": "boolean"
+          },
+          "revisions": {
+            "type": "object",
+            "required": [
+              "execution"
+            ],
+            "properties": {
+              "execution": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "instructions": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

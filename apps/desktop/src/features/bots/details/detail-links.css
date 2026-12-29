@@ -1,0 +1,33 @@
+.bot-detail-links {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.detail-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 42px;
+  padding: 8px;
+  text-align: left;
+  border-radius: 7px;
+}
+.detail-link:is(:hover, :focus-visible:not(:where([data-pointer-input] *))):not(:disabled) {
+  background: var(--muted-surface);
+}
+.detail-link span {
+  flex: 1;
+  min-width: 0;
+}
+.detail-link small {
+  max-width: 48%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+}
+.detail-link small,
+.detail-link > svg:last-child {
+  color: var(--secondary);
+}

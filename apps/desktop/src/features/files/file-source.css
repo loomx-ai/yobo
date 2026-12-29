@@ -1,0 +1,41 @@
+.file-text {
+  margin: 0;
+  color: var(--ink);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.file-text code {
+  font: inherit;
+}
+.file-line {
+  position: relative;
+  display: block;
+  min-height: 1lh;
+  padding-inline-start: calc(var(--file-line-digits) + 12px);
+}
+.file-line-number {
+  position: absolute;
+  inset-inline-start: 0;
+  width: var(--file-line-digits);
+  color: var(--secondary);
+  text-align: end;
+  user-select: none;
+}
+.file-line-number::before {
+  content: attr(data-line);
+}
+.file-text :is(.hljs-keyword, .hljs-selector-tag, .hljs-literal, .hljs-built_in, .hljs-meta) {
+  color: var(--blue);
+}
+.file-text :is(.hljs-string, .hljs-regexp, .hljs-addition) {
+  color: var(--green);
+}
+.file-text :is(.hljs-number, .hljs-symbol, .hljs-attr, .hljs-attribute, .hljs-title, .hljs-section, .hljs-tag, .hljs-deletion) {
+  color: var(--red);
+}
+.file-text :is(.hljs-comment, .hljs-quote) {
+  color: var(--secondary);
+}

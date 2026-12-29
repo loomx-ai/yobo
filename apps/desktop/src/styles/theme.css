@@ -1,0 +1,50 @@
+:root[data-theme="dark"] {
+  --page: #191919;
+  --sidebar: #151515;
+  --surface: #222;
+  --muted-surface: #282828;
+  --user-bubble: #24354c;
+  --hover: #2d2d2d;
+  --menu-hover: #2d2d2d;
+  --menu-ink: #ededed;
+  --selected: #303030;
+  --border: #343434;
+  --ink: #ededed;
+  --secondary: #a1a1a1;
+  --muted: #727272;
+  --primary: #e7e7e7;
+  --primary-hover: #d0d0d0;
+  --on-primary: #222;
+  --button-surface: #2d2d2d;
+  --button-hover: #383838;
+  --disabled-surface: #303030;
+  --disabled-ink: #727272;
+  --blue: #93b5f4;
+  --green: #89b59a;
+  --red: #e39494;
+  --amber: #d7ac6c;
+  --shadow: 0 12px 42px #0005;
+  color: var(--ink);
+  background: var(--page);
+  color-scheme: dark;
+}
+:root[data-theme="dark"] .purple {
+  background: #393241;
+  color: #d3bce5;
+}
+:root[data-theme="dark"] .blue {
+  background: #293642;
+  color: #a9c7e5;
+}
+:root[data-theme="dark"] .green {
+  background: #293c30;
+  color: #b2d9bf;
+}
+:root[data-theme="dark"] .orange {
+  background: #423528;
+  color: #dfbc91;
+}
+:root[data-theme="dark"] .pink {
+  background: #422c35;
+  color: #e0b5c8;
+}

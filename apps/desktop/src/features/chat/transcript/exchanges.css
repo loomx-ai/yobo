@@ -1,0 +1,35 @@
+.message-bot-mention { display: inline-flex; align-items: center; vertical-align: -4px; gap: 4px; padding: 0 2px; border: 0; border-radius: 5px; color: inherit; background: transparent; font: inherit; font-weight: 600; cursor: pointer; }
+.message-bot-mention:hover { background: #ffffff26; text-decoration: underline; }
+.message-bot-mention:focus-visible:not(:where([data-pointer-input] *)), .exchange-avatar:focus-visible:not(:where([data-pointer-input] *)), .exchange-peer:focus-visible:not(:where([data-pointer-input] *)) { outline: 2px solid var(--secondary); outline-offset: 3px; }
+.mentioned-message-text { white-space: pre-wrap; }
+.exchange-summary { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 6px; margin: 21px 0; color: var(--secondary); font-size: 12px; }
+.exchange-summary-peer, .exchange-status { display: inline-flex; align-items: center; gap: 4px; }
+.exchange-peer { display: inline-flex; align-items: center; gap: 4px; border: 0; background: transparent; padding: 2px 4px; border-radius: 6px; color: inherit; font: inherit; }
+.exchange-peer:hover { background: var(--hover); }
+.exchange-status { color: var(--secondary); font-size: 11px; }
+.chat-header > .exchange-pill { max-width: calc(100% - 72px); padding: 5px 8px; gap: 6px; }
+.exchange-pill > button { display: flex; align-items: center; gap: 6px; padding: 2px; min-width: 0; border-radius: 20px; font: inherit; }
+.exchange-pill > button > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.exchange-pill > svg { color: var(--muted); flex-shrink: 0; }
+.exchange-pill > button:hover { background: var(--menu-hover); }
+.main:has(.exchange-transcript) .chat-header { justify-content: center; padding-left: 20px; }
+.exchange-column { padding: 24px 16px 32px; }
+.exchange-column > .conversation-date { margin-bottom: 32px; }
+.exchange-author-group { display: flex; align-items: flex-end; gap: 8px; margin: 0 0 16px; }
+.exchange-avatar { display: flex; flex-shrink: 0; align-items: center; justify-content: center; padding: 0; border: 0; background: transparent; border-radius: 50%; margin-bottom: 5px; }
+.exchange-avatar:hover { background: var(--hover); }
+.exchange-bubbles { min-width: 0; max-width: min(560px, calc(100% - 32px)); display: flex; align-items: flex-start; flex-direction: column; gap: 4px; }
+.exchange-author-name { font-size: 12px; line-height: 18px; padding-left: 12px; }
+.exchange-bubble, .exchange-bubble-row .chat-prose { background: var(--muted-surface); border-radius: 18px; padding: 7px 12px; font-size: 15px; line-height: 1.5; max-width: 100%; }
+.exchange-bubble .exchange-status { margin-top: 6px; }
+.exchange-bubble-row { display: flex; gap: 4px; max-width: 100%; }
+.exchange-bubble-row .exchange-bubble { min-width: 0; }
+.exchange-bubble-row .message-time { opacity: 0; }
+.exchange-bubble-row:is(:hover, :focus-within) .message-time { opacity: 1; }
+@media (hover: none) {
+  .exchange-bubble-row .message-time { opacity: 1; }
+}
+.exchange-footer { flex-shrink: 0; display: flex; align-items: center; justify-content: center; padding: 16px 20px 20px; }
+.exchange-footer > button { padding: 9px 17px; border-radius: 24px; background: var(--muted-surface); font-size: 13px; }
+.exchange-footer > button:hover { background: var(--hover); }
+[data-theme="dark"] .exchange-author-name { filter: brightness(1.3); }

@@ -1,0 +1,29 @@
+.desktop-sync .sync-empty { margin: auto; color: var(--secondary); }
+.desktop-sync .sync-focused .message-body { outline: 1px solid var(--blue); }
+.desktop-sync .sync-record { margin-block: 10px; padding: 10px 12px; width: min(100%, 560px); }
+.desktop-sync .sync-queued-message {
+  width: fit-content;
+  max-width: min(100%, 48em);
+  margin: 10px 0 10px auto;
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: var(--user-bubble);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.bot-detail-links .detail-readout:hover { background: transparent; }
+.sync-history-boundary { height: 1px; overflow-anchor: none; }
+.bio-conflict p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.bio-conflict button + button { margin-inline-start: 6px; }
+
+.remote-history-results .bot-row { width: 100%; text-align: start; }
+.remote-history-results strong { display: block; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+.chat-header > .icon-button { -webkit-app-region: no-drag; }
+.local-handoff { display: grid; gap: 12px; overflow-wrap: anywhere; }
+.local-handoff > button { justify-self: start; }
+.imported-history article { display: grid; gap: 8px; justify-items: start; }
+.imported-history article p { white-space: pre-wrap; }
+.imported-history form, .imported-history form > label { display: grid; gap: 8px; }
+.imported-history textarea { min-height: 6rem; resize: vertical; }
+.imported-history form > button { justify-self: start; }

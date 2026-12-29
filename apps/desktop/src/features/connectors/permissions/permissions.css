@@ -1,0 +1,13 @@
+.connector-permissions fieldset { min-width: 0; border: 0; padding: 0; margin: 18px 0; }
+.connector-permissions legend { font-size: 13px; font-weight: 600; margin-bottom: 7px; }
+.connector-permissions small { color: var(--secondary); }
+.connector-permissions .connector-muted { color: var(--secondary); font-size: 12px; }
+.connector-permissions .connector-error { color: var(--red); overflow-wrap: anywhere; font-size: 13px; }
+.connector-resource-list { max-height: 170px; overflow: auto; scrollbar-gutter: stable; border: 1px solid var(--border); padding: 0 10px; border-radius: 8px; }
+.connector-resource-list small { display: block; font-size: 11px; }
+.connector-operations { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 14px; }
+.connector-permissions .connector-operations label { margin: 5px 0; }
+.connector-operations small { display: block; }
+@media (max-width: 600px) {
+  .connector-operations { grid-template-columns: minmax(0, 1fr); }
+}

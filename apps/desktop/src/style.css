@@ -1,0 +1,23 @@
+/* Keep this order: each import preserves its position in the original cascade. */
+@import "./styles/base.css";
+@import "./app/layout/sidebar.css";
+@import "./features/chat/workspace.css";
+@import "./features/bots/models/model-picker.css";
+@import "./features/chat/header.css";
+@import "./components/menus.css";
+@import "./features/chat/composer/composer.css";
+@import "./components/inputs.css";
+@import "./features/chat/transcript/messages.css";
+@import "./features/bots/details/details.css";
+@import "./components/buttons.css";
+@import "./components/section-card.css";
+@import "./features/bots/details/detail-links.css";
+@import "./features/files/files.css";
+@import "./components/modal.css";
+@import "./features/bots/identity/bot-form.css";
+@import "./features/settings/settings.css";
+@import "./styles/feedback.css";
+@import "./styles/theme.css";
+@import "./app/layout/responsive.css";
+@import "./features/chat/transcript/exchanges.css";
+@import "./features/devices/handoff.css";

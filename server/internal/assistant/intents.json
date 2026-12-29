@@ -1,0 +1,10 @@
+{
+  "disable": ["关闭主动提醒", "關閉主動提醒"],
+  "done": ["已处理", "已處理", "已经办好", "已經辦好", "已经处理好了", "已經處理好了", "已经解决", "已經解決"],
+  "ignore": ["这次先别提醒", "這次先別提醒", "忽略这条", "忽略這則"],
+  "muteRelease": ["发布结果不用再提醒", "發佈結果不用再提醒", "發布結果不用再提醒", "don't remind me about release results anymore", "stop reminding me about release results"],
+  "deadlineDay": ["这类只在截止当天告诉我", "這類只在截止當天告訴我", "only tell me about these on the deadline day"],
+  "followUp": "提醒我|通知我|叫我|跟进|跟進|帮我核对|幫我核對|帮我确认|幫我確認",
+  "forwarded": "^(转述|轉述|转发|轉發|同事说|同事說|他转述|他轉述)",
+  "clock": "[零一二两兩三四五六七八九十0-9]+[点點时時]"
+}

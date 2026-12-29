@@ -1,0 +1,10 @@
+# Changelog
+
+## 0.1.0 — Unreleased
+
+- Local Bot conversations, delegation, proactive reminders, routines and paired devices.
+- Support for Codex, DeepSeek Harness, Qoder, Antigravity and OpenCode V2.
+- Agent detection leaves missing tools uninstalled. Install compatible versions from Settings.
+- Supported agents now request approval by default. Older versions saved full access even when you never chose it. On the first upgrade, all Bots with full access return to request approval. Re-enable full access individually if needed. Historical runs retain their recorded permissions.
+- After upgrading, open the assistant to review how reminders use the selected model. Background checks resume after the notice appears and only consider new messages from the last seven days.
+- Full access requires confirmation in the desktop permission picker.

@@ -1,0 +1,24 @@
+.bot-routines { --routine-border: color-mix(in srgb, var(--border) 50%, transparent); margin: 8px 0 20px; }
+.bot-routines-empty { margin: 12px 0 24px; color: var(--secondary); text-align: center; font-size: 12px; line-height: 1.5; }
+.bot-routines h3 { margin: 0 10px 8px; font-size: 12px; font-weight: 500; color: var(--secondary); }
+.bot-routines ul { margin: 0; padding: 0 12px; list-style: none; }
+.bot-routines li { padding: 8px 0; }
+.bot-routines li + li { border-top: 1px solid var(--routine-border); }
+.routine-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 38px; }
+.routine-details-trigger { flex: 1; min-width: 0; min-height: 44px; padding: 4px 0; border-radius: 4px; text-align: left; overflow-wrap: anywhere; }
+.routine-title { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; }
+.routine-title > span { min-width: 0; }
+.routine-title > svg { color: var(--secondary); }
+.routine-details-trigger:is(:hover, :focus-visible:not(:where([data-pointer-input] *))) .routine-title,
+.routine-details-trigger:is(:hover, :focus-visible:not(:where([data-pointer-input] *))) .routine-title > svg { color: var(--blue); }
+.routine-details-trigger:focus-visible:not(:where([data-pointer-input] *)) { outline: 2px solid var(--secondary); outline-offset: 4px; }
+.routine-row small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 2px; color: var(--secondary); font-size: 12px; }
+.routine-row [role=switch] { flex: none; display: grid; align-items: center; width: 32px; height: 20px; padding: 2px; border-radius: 10px; background: var(--muted); }
+.routine-row [role=switch]::after { content: ""; width: 16px; height: 16px; border-radius: 50%; background: white; }
+.routine-row [aria-checked=true] { background: var(--blue); }
+.routine-row [aria-checked=true]::after { justify-self: end; }
+.routine-details { margin: 0; overflow-wrap: anywhere; }
+.routine-details dt { margin-bottom: 6px; color: var(--secondary); font-size: 12px; }
+.routine-details dd { margin: 0 0 20px; font-size: 13px; line-height: 1.6; }
+.routine-details dd:last-child { margin-bottom: 0; }
+.routine-prompt { white-space: pre-wrap; user-select: text; }

@@ -1,0 +1,195 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Yobo device sync event frame data",
+  "$defs": {
+    "cursor": {
+      "type": "object",
+      "required": [
+        "environmentId",
+        "dataEpoch",
+        "authorizationVersion",
+        "scope",
+        "sequence"
+      ],
+      "properties": {
+        "environmentId": {
+          "type": "string"
+        },
+        "dataEpoch": {
+          "type": "string"
+        },
+        "authorizationVersion": {
+          "type": "integer"
+        },
+        "scope": {
+          "type": "string"
+        },
+        "sequence": {
+          "type": "integer"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "type": "object",
+  "oneOf": [
+    {
+      "required": [
+        "scope",
+        "fromCursor",
+        "throughCursor",
+        "changes"
+      ],
+      "properties": {
+        "scope": {
+          "type": "string"
+        },
+        "fromCursor": {
+          "$ref": "#/$defs/cursor"
+        },
+        "throughCursor": {
+          "$ref": "#/$defs/cursor"
+        },
+        "changes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "kind",
+              "id",
+              "botId",
+              "revision"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "bot",
+                  "conversation",
+                  "message",
+                  "run",
+                  "approval",
+                  "connectionRequest",
+                  "file",
+                  "work",
+                  "handoff",
+                  "routine",
+                  "delivery"
+                ]
+              },
+              "id": {
+                "type": "string"
+              },
+              "botId": {
+                "type": "string"
+              },
+              "conversationId": {
+                "type": "string"
+              },
+              "position": {
+                "type": "string"
+              },
+              "revision": {
+                "type": "integer"
+              },
+              "value": {
+                "type": "object"
+              },
+              "textReference": {
+                "type": "object",
+                "required": ["bytes", "checksum"],
+                "additionalProperties": false,
+                "properties": {
+                  "bytes": { "type": "integer", "minimum": 1 },
+                  "checksum": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+                },
+                "description": "For text_refs=1 subscriptions, an exact revision whose value.text is a preview."
+              }
+            }
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "description": "Data for live_snapshot and live_delta. Revisions are scoped to a conversation within the current subscription. A snapshot replaces the window and a delta trims through startByte and appends the UTF-8 bytes from fromByte to throughByte.",
+      "required": [
+        "scope",
+        "liveRevision",
+        "runs"
+      ],
+      "properties": {
+        "scope": {
+          "type": "string"
+        },
+        "liveRevision": {
+          "type": "integer"
+        },
+        "runs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "runId",
+              "attemptEpoch",
+              "text",
+              "position",
+              "status"
+            ],
+            "properties": {
+              "runId": {
+                "type": "string"
+              },
+              "attemptEpoch": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              },
+              "position": {
+                "type": "object",
+                "required": ["id"],
+                "properties": {
+                  "id": { "type": "string" },
+                  "created": { "type": "string" },
+                  "beforeMessageId": { "type": "string" }
+                }
+              },
+              "status": {
+                "type": "string"
+              },
+              "startByte": { "type": "integer", "minimum": 0 },
+              "fromByte": { "type": "integer", "minimum": 0 },
+              "throughByte": { "type": "integer", "minimum": 0 },
+              "steps": {
+                "type": [
+                  "array",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "description": "Data for a commit_part, live_snapshot_part or live_delta_part event. Clients opt in with multipart=1 when creating a subscription. Parts within one event are consecutive and indexed from zero. Decode the Base64 bytes and read the UTF-8 JSON only after the final part arrives.",
+      "required": ["index", "final", "data"],
+      "properties": {
+        "index": { "type": "integer", "minimum": 0 },
+        "final": { "type": "boolean" },
+        "data": { "type": "string", "minLength": 1, "contentEncoding": "base64" }
+      },
+      "additionalProperties": false
+    },
+    {
+      "description": "Data for a replay reset limited to one subscribed scope. An empty scope identifies the shell. An empty object indicates an environment-wide reset or heartbeat.",
+      "required": ["scope"],
+      "properties": { "scope": { "type": "string" } },
+      "additionalProperties": false
+    },
+    {
+      "maxProperties": 0
+    }
+  ]
+}

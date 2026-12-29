@@ -1,0 +1,93 @@
+name: Desktop tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Desktop (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-24.04, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: server/go.mod
+          cache-dependency-path: server/go.sum
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22.22.2'
+          cache: npm
+          cache-dependency-path: apps/package-lock.json
+      - name: Install Linux desktop dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends xvfb xauth dbus-x11 openbox gnome-keyring fonts-noto-cjk libgtk-3-0t64 libnss3 libasound2t64 libgbm1
+      - name: Install dependencies and Electron
+        run: |
+          npm --prefix apps ci --include=dev
+          npm --prefix apps exec --no -- install-electron
+      - name: Check contracts and run Go race and frontend tests
+        if: runner.os != 'Windows'
+        run: make test
+      - name: Compile all Go tests and exercise Windows integration
+        if: runner.os == 'Windows'
+        working-directory: server
+        shell: bash
+        run: |
+          go test -run '^$' ./...
+          go test -count=1 ./cmd/yobo ./internal/platform ./internal/process ./internal/state ./internal/workspace
+          go test -count=1 -run '^(TestWindows.*|TestRPCWriteTimer)$' ./internal/engine ./internal/app/execution ./internal/eventsource
+      - name: Run Windows frontend tests
+        if: runner.os == 'Windows'
+        run: npm --prefix apps test
+      - name: Build the native service and renderer
+        run: npm --prefix apps run build:desktop
+      - name: Test Linux startup, restart and desktop interactions
+        if: runner.os == 'Linux'
+        run: |
+          sudo chown root:root apps/node_modules/electron/dist/chrome-sandbox
+          sudo chmod 4755 apps/node_modules/electron/dist/chrome-sandbox
+          dbus-run-session -- xvfb-run -a -s '-screen 0 1600x1050x24' bash -e <<'DESKTOP'
+          openssl rand -hex 32 | gnome-keyring-daemon --unlock --components=secrets
+          openbox &
+          npm --prefix apps run test:smoke
+          npm --prefix apps run test:desktop
+          DESKTOP
+      - name: Test startup and restart
+        if: runner.os != 'Linux'
+        run: npm --prefix apps run test:smoke
+      - name: Run desktop interactions
+        if: runner.os != 'Linux'
+        run: npm --prefix apps run test:desktop
+      - name: Package the native app without publishing
+        run: npm --prefix apps run package
+      - name: Check packaged resources
+        shell: bash
+        run: |
+          shopt -s nullglob
+          packages=(release/mac*/Yobo.app/Contents/Resources release/*-unpacked/resources)
+          test "${#packages[@]}" -eq 1
+          resources=${packages[0]}
+          server=yobo-server
+          if [[ "$RUNNER_OS" == Windows ]]; then server+=.exe; fi
+          test -s "$resources/app.asar"
+          test -s "$resources/dist/index.html"
+          test -s "$resources/licenses/LICENSE"
+          test -s "$resources/$server"

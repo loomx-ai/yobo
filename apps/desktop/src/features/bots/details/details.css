@@ -1,0 +1,98 @@
+.details-panel {
+  position: relative;
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  width: var(--details-width, 360px);
+  visibility: hidden;
+  transition: visibility 0s linear 220ms;
+}
+.with-details .details-panel {
+  visibility: visible;
+  transition-delay: 0s;
+}
+.details-panel > header {
+  height: 62px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 18px;
+  font-size: 13px;
+}
+[data-inset-titlebar] .details-panel > header {
+  -webkit-app-region: drag;
+}
+.details-panel > header button {
+  -webkit-app-region: no-drag;
+}
+.details-body {
+  padding: 8px 24px 24px;
+  overflow: auto;
+  scrollbar-gutter: stable;
+  min-height: 0;
+}
+.bot-profile {
+  text-align: center;
+  padding: 0 8px 16px;
+  overflow-wrap: anywhere;
+}
+.bot-profile h2 {
+  font-size: 16px;
+  min-width: 0;
+  font-weight: 550;
+}
+.bot-name-edit,
+.bot-name-input {
+  max-width: 100%;
+  padding: 4px 10px;
+  border-radius: 8px;
+  font: inherit;
+  overflow-wrap: anywhere;
+}
+.bot-name-field {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  min-width: 3em;
+  vertical-align: top;
+}
+.bot-name-input,
+.bot-name-measure {
+  min-width: 0;
+  padding: 4px 10px;
+  border: 0;
+  font-size: 16px;
+  font-weight: 550;
+}
+.bot-name-measure {
+  display: block;
+  visibility: hidden;
+  white-space: pre;
+  overflow: hidden;
+}
+.bot-name-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--hover);
+  text-align: center;
+}
+.bot-name-input:placeholder-shown {
+  background: transparent;
+}
+.bot-name-input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+.bot-name-editor .error-text {
+  margin-top: 8px;
+}
+.bot-name-edit:hover,
+.bot-name-edit:focus-visible:not(:where([data-pointer-input] *)) {
+  background: var(--hover);
+}

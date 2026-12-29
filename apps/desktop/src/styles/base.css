@@ -1,0 +1,128 @@
+:root {
+  font-family:
+    "Geist Variable",
+    -apple-system,
+    BlinkMacSystemFont,
+    "PingFang SC",
+    "Microsoft YaHei",
+    sans-serif;
+  color: #252525;
+  background: #fcfcfc;
+  font-size: 13px;
+  font-weight: 400;
+  font-synthesis: none;
+  --page: #fcfcfc;
+  --sidebar: #f6f6f6;
+  --surface: #fff;
+  --muted-surface: #f0f0f0;
+  --user-bubble: #e8f0fe;
+  --hover: #eaeaea;
+  --menu-hover: #f4f4f4;
+  --menu-ink: #202020;
+  --selected: #e6e6e6;
+  --border: #e5e5e5;
+  --scrollbar-thumb: #8884;
+  --ink: #252525;
+  --secondary: #707070;
+  --muted: #969696;
+  --primary: #242424;
+  --primary-hover: #383838;
+  --on-primary: #fff;
+  --button-surface: #f4f4f4;
+  --button-hover: #eaeaea;
+  --disabled-surface: #e4e4e4;
+  --disabled-ink: #a5a5a5;
+  --blue: #2663cb;
+  --green: #3c8060;
+  --red: #ba4949;
+  --amber: #a86d21;
+  --shadow: 0 12px 42px #00000012;
+  color-scheme: light;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+button,
+input,
+textarea {
+  font: inherit;
+}
+button {
+  cursor: pointer;
+  color: inherit;
+  background: none;
+  border: 0;
+}
+button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+a {
+  color: var(--blue);
+  text-underline-offset: 3px;
+}
+:where(:focus-visible) {
+  outline: 2px solid var(--secondary);
+  outline-offset: 2px;
+}
+:where([data-pointer-input] :focus-visible) {
+  outline: none;
+}
+input,
+textarea {
+  color: var(--ink);
+  background: var(--surface);
+  outline: none;
+}
+input:focus-visible,
+textarea:focus-visible {
+  border-color: var(--muted);
+}
+button:focus-visible,
+summary:focus-visible {
+  outline: none;
+}
+summary:focus-visible:not(:where([data-pointer-input] *)),
+.profile-button:focus-visible:not(:where([data-pointer-input] *)) {
+  background: var(--hover);
+}
+button,
+input,
+textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+img {
+  object-fit: cover;
+}
+svg {
+  flex-shrink: 0;
+  stroke-width: 1.65;
+}
+::selection {
+  background: #a9c4f450;
+}
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: 4px;
+}
+:is(.bot-list, .transcript)::-webkit-scrollbar-thumb {
+  background: transparent;
+}
+:is(.bot-list, .transcript)[data-scrollbar-visible]::-webkit-scrollbar-thumb,
+:is(.bot-list, .transcript)::-webkit-scrollbar-thumb:hover,
+:is(.bot-list, .transcript)::-webkit-scrollbar-thumb:active {
+  background: var(--scrollbar-thumb);
+}

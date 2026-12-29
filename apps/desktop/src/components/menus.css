@@ -1,0 +1,69 @@
+.floating-menu {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 6px;
+  width: 260px;
+  max-width: calc(100vw - 24px);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+  background: var(--surface);
+  color: var(--menu-ink);
+  overflow: visible;
+  -webkit-app-region: no-drag;
+}
+.floating-menu > button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 32px;
+  padding: 6px 10px;
+  border-radius: 11px;
+  text-align: left;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--menu-ink);
+}
+.floating-menu > button + button {
+  margin-top: 2px;
+}
+.floating-menu > button > svg {
+  width: 16px;
+  height: 16px;
+  color: var(--secondary);
+}
+.floating-menu > button:hover:not(:disabled),
+.floating-menu > button:focus-visible:not(:where([data-pointer-input] *)) {
+  background: var(--menu-hover);
+}
+.floating-menu > button > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+}
+.floating-menu kbd {
+  margin-left: auto;
+  color: var(--muted);
+  font: inherit;
+  font-size: 11px;
+}
+.status-dot {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--muted);
+  margin-right: 2px;
+}
+.status-dot.ready {
+  background: var(--green);
+}
+.mobile-toggle {
+  display: none;
+}
+.nav-dismiss {
+  display: none;
+}

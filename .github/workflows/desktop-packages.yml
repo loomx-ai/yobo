@@ -1,0 +1,101 @@
+name: Desktop packages
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-packages-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  package:
+    name: Package ${{ matrix.platform }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            platform: mac-arm64
+            extension: dmg
+          - os: windows-latest
+            platform: win-x64
+            extension: exe
+          - os: ubuntu-24.04
+            platform: linux-x64
+            extension: AppImage
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+        env:
+          GIT_CONFIG_COUNT: '1'
+          GIT_CONFIG_KEY_0: core.autocrlf
+          GIT_CONFIG_VALUE_0: 'false'
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: server/go.mod
+          cache-dependency-path: server/go.sum
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22.22.2'
+          cache: npm
+          cache-dependency-path: apps/package-lock.json
+      - name: Select redistributable sources
+        run: |
+          version=$(node -p "require('./apps/package.json').version")
+          root=.
+          if [[ -f tools/public/export.py ]]; then
+            python3 tools/public/export.py
+            python3 -m zipfile -e "release/Yobo-$version-source.zip" build
+            root="build/Yobo-$version"
+          fi
+          test -f "$root/apps/package.json"
+          test ! -e "$root/apps/desktop/src/features/connectors/icons.webp"
+          test "$(node -p 'process.arch')" = "${{ matrix.platform == 'mac-arm64' && 'arm64' || 'x64' }}"
+          echo "BUILD_ROOT=$root" >> "$GITHUB_ENV"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - name: Build preview installer
+        run: |
+          cd "$BUILD_ROOT"
+          npm --prefix apps ci --include=dev
+          npm --prefix apps exec --no -- install-electron
+          if [[ "$RUNNER_OS" == macOS ]]; then
+            make preview
+          else
+            npm --prefix apps run dist
+          fi
+      - name: Check installer and generate checksum
+        run: |
+          shopt -s nullglob
+          installers=("$BUILD_ROOT"/release/*.${{ matrix.extension }})
+          test "${#installers[@]}" -eq 1
+          test -s "${installers[0]}"
+          mkdir artifacts
+          name="Yobo-$VERSION-${{ matrix.platform }}-preview.${{ matrix.extension }}"
+          cp "${installers[0]}" "artifacts/$name"
+          cd artifacts
+          if [[ "$RUNNER_OS" == macOS ]]; then
+            shasum -a 256 "$name" > "$name.sha256"
+            shasum -a 256 -c "$name.sha256"
+          else
+            sha256sum "$name" > "$name.sha256"
+            sha256sum -c "$name.sha256"
+          fi
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Yobo-${{ matrix.platform }}-preview
+          path: artifacts/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14

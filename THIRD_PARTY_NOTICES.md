@@ -1,0 +1,9 @@
+# Third-party notices
+
+The [Apache License](LICENSE) covers Yobo's original code. The following material retains separate terms.
+
+- **OpenConnector 1.9.9** © 2026 OOMOL. The embedded `connector_catalog.zip` contains a selected and transformed directory, setup metadata and tool schemas. Yobo adapts authentication profiles, adds tool mappings and distributes localized descriptions and labels in `connector_copy.json.gz` and `connector-*.json`. Source material includes the [OpenConnector project](https://github.com/oomol-lab/open-connector) and [OOMOL directory](https://oomol.com/zh-cn/integrations/). See the [modified license](licenses/openconnector/LICENSE.txt), [Apache terms](licenses/openconnector/LICENSE-APACHE-2.0.txt) and [upstream notices](licenses/openconnector/NOTICE.md). The modified license includes additional conditions on hosted connector services. These materials are outside the blanket Apache-2.0 grant for Yobo code.
+- Translation tooling used the [OPUS-MT English to Chinese model](https://aclanthology.org/2020.eamt-1.61/) by Jörg Tiedemann and Santhosh Thottingal under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Translations were edited. Model weights are not bundled.
+- Chinese holiday data comes from [NateScarlet/holiday-cn](https://github.com/NateScarlet/holiday-cn) under the [MIT license](server/internal/routines/holidays/LICENSE).
+- Provider names, logos and marks belong to their owners. References identify supported integrations and do not imply endorsement. The demo uses sample messages and the OpenCode mark from Simple Icons (CC0).
+- The app bundles Electron and Chromium, the Geist typeface, Lucide icons, JavaScript libraries and Go modules. Release packages include their license texts under `Resources/licenses`. Source dependencies are pinned in `apps/package-lock.json` and `server/go.sum`.

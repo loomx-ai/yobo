@@ -1,0 +1,7 @@
+{
+  "name": "rimraf",
+  "version": "2.6.3-yobo.1",
+  "private": true,
+  "description": "Node fs.rm adapter for temp's legacy cleanup API",
+  "main": "index.cjs"
+}

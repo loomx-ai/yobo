@@ -1,0 +1,132 @@
+{
+  "name": "yobo-apps",
+  "license": "Apache-2.0",
+  "homepage": "https://loomx.ai/yobo/",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "main": "desktop/main.cjs",
+  "exports": { "./errors": "./shared/errors.cjs" },
+  "engines": {
+    "node": "^22.18.0 || >=24.0.0"
+  },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc --noEmit && vite build",
+    "build:desktop": "node scripts/build-server.mjs && npm run build",
+    "start": "npm run build:desktop && npm run desktop",
+    "desktop": "node scripts/desktop-launcher.cjs",
+    "package": "node scripts/bundle-notices.mjs && electron-builder --dir --publish never -c.mac.identity=null -c.mac.notarize=false",
+    "dist": "npm run build:desktop && node scripts/bundle-notices.mjs && electron-builder --publish never -c.mac.identity=null -c.mac.notarize=false",
+    "icons:mac": "swift scripts/generate-mac-icon.swift",
+    "check": "node --check desktop/main.cjs && node --check desktop/main/service.cjs && node --check desktop/main/window.cjs && node --check desktop/main/notifications.cjs && node --check desktop/preload.cjs && tsc --noEmit",
+    "test:editor": "node scripts/check-ready.mjs --desktop && node scripts/test.mjs desktop web-links-editor",
+    "test": "npm run check && npm run test:unit",
+    "test:unit": "node scripts/test.mjs unit",
+    "test:desktop": "node scripts/check-ready.mjs --desktop && node scripts/test.mjs desktop",
+    "test:desktop:core": "node scripts/test.mjs desktop dev-server bot-avatars connectors-native",
+    "test:smoke": "node scripts/desktop-smoke.cjs",
+    "test:all": "npm test && npm run test:desktop"
+  },
+  "dependencies": {
+    "@fontsource-variable/geist": "^5.2.6",
+    "lucide-react": "^0.468.0",
+    "linkify-it": "^6.1.0",
+    "lowlight": "^3.3.0",
+    "mdast-util-gfm-footnote": "^2.1.0",
+    "mdast-util-gfm-strikethrough": "^2.0.1",
+    "mdast-util-gfm-table": "^2.0.1",
+    "mdast-util-gfm-task-list-item": "^2.0.1",
+    "micromark-extension-gfm-footnote": "^2.1.0",
+    "micromark-extension-gfm-strikethrough": "^2.1.0",
+    "micromark-extension-gfm-table": "^2.1.2",
+    "micromark-extension-gfm-task-list-item": "^2.1.0",
+    "pinyin-pro": "^3.29.5",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "react-markdown": "^10.1.0",
+    "remark-parse": "^11.0.0",
+    "unified": "^11.0.5"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@vitejs/plugin-react": "^4.7.0",
+    "electron": "^43.5.0",
+    "electron-builder": "^26.0.12",
+    "esbuild": "^0.28.2",
+    "typescript": "^5.8.3",
+    "vite": "^7.1.0"
+  },
+  "overrides": {
+    "@electron/asar": {
+      ".": "^4.3.1",
+      "glob": "^14.0.3"
+    },
+    "@electron/universal": "^3.0.6",
+    "global-agent": "^4.1.6",
+    "minimatch": "^11.0.4",
+    "temp": {
+      "rimraf": "file:../../vendor/temp-rimraf"
+    }
+  },
+  "build": {
+    "appId": "ai.loomx.yobo",
+    "productName": "Yobo",
+    "afterPack": "scripts/mac-launcher-identity.cjs",
+    "directories": {
+      "output": "../release"
+    },
+    "files": [
+      "desktop/main.cjs",
+      "desktop/main/*.cjs",
+      "desktop/background-host.cjs",
+      "desktop/preload.cjs",
+      "package.json",
+      "shared/errors.cjs",
+      "shared/error-messages.json",
+      "shared/locales/*.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../dist/licenses",
+        "to": "licenses"
+      },
+      {
+        "from": "dist",
+        "to": "dist"
+      },
+      {
+        "from": "../assets/brand/yobo-app-icon.png",
+        "to": "yobo-app-icon.png"
+      }
+    ],
+    "mac": {
+      "extraResources": [{ "from": "../dist/yobo-server", "to": "yobo-server" }],
+      "category": "public.app-category.productivity",
+      "target": [
+        "dir"
+      ],
+      "icon": "../assets/brand/yobo.icns",
+      "extendInfo": {
+        "NSLocalNetworkUsageDescription": "Yobo uses your local network to pair devices, sync conversations, and move conversations between paired devices.",
+        "NSBonjourServices": ["_yobo._tcp"]
+      }
+    },
+    "linux": {
+      "category": "Utility",
+      "target": ["AppImage"],
+      "executableName": "yobo",
+      "icon": "../assets/brand/yobo-app-icon.png",
+      "extraResources": [{ "from": "../dist/yobo-server", "to": "yobo-server" }]
+    },
+    "win": {
+      "target": ["nsis"],
+      "icon": "../assets/brand/yobo-app-icon.png",
+      "extraResources": [{ "from": "../dist/yobo-server.exe", "to": "yobo-server.exe" }]
+    }
+  },
+  "description": "Your personal Bot workspace",
+  "author": "LoomX"
+}

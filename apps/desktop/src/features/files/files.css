@@ -1,0 +1,113 @@
+.details-panel > .file-header {
+  gap: 4px;
+  padding-inline-start: 24px;
+}
+.details-body .file-header {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.file-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.file-actions-trigger {
+  anchor-name: --file-actions;
+}
+.file-actions {
+  position-anchor: --file-actions;
+  top: calc(anchor(bottom) + 4px);
+  right: anchor(right);
+  width: max-content;
+  min-width: 144px;
+}
+.file-actions > button {
+  justify-content: flex-start;
+}
+.file-document {
+  font-size: 14px;
+  line-height: 1.6;
+}
+.file-document > :first-child {
+  margin-top: 0;
+}
+.file-document .message-table-scroll table {
+  width: max-content;
+  min-width: 100%;
+}
+.file-document .message-table-scroll :is(th, td) {
+  min-width: 0;
+  max-width: 24ch;
+  padding: 6px 8px;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+}
+.file-document .message-table-scroll th {
+  color: var(--secondary);
+  background: none;
+}
+.file-markdown-toggle {
+  margin: 0 0 8px -8px;
+  padding: 4px 8px;
+  min-height: 32px;
+  border-radius: 8px;
+  color: var(--blue);
+}
+.file-markdown-toggle:is(:hover, :focus-visible) {
+  background: var(--hover);
+}
+.file-before {
+  margin-bottom: 12px;
+  color: var(--secondary);
+}
+.file-before summary {
+  width: fit-content;
+  padding: 4px 8px;
+  margin-inline-start: -8px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.file-before summary:hover {
+  background: var(--hover);
+}
+.file-before > :not(summary) {
+  margin: 8px 0;
+  padding-inline-start: 12px;
+  border-inline-start: 2px solid var(--border);
+}
+.file-list {
+  margin: 0 -8px;
+  padding: 0;
+  list-style: none;
+}
+.file-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px;
+  border-radius: 8px;
+  text-align: start;
+}
+.file-row:is(:hover, :focus-visible:not(:where([data-pointer-input] *))) {
+  background: var(--hover);
+}
+.file-row span {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.file-row svg,
+.file-unavailable {
+  color: var(--secondary);
+}
+.file-unavailable > button {
+  margin-top: 12px;
+}

@@ -1,0 +1,113 @@
+{
+  "Saved automatic task “%s”. Connect an event source before it can run.": {"zh-CN":"已保存自动任务「%s」。接通事件来源后才会运行。","zh-TW":"已儲存自動任務「%s」。接通事件來源後才會執行。"},
+  "Waiting to connect": {"zh-CN":"待连接","zh-TW":"待連線"},
+  "Run an Agent when a DingTalk event matches your filters.": {"zh-CN":"钉钉事件符合筛选条件时，由 Agent 执行任务。","zh-TW":"釘釘事件符合篩選條件時，由 Agent 執行任務。"},
+  "review": {"zh-CN":"评审","zh-TW":"評審"},
+  "take a look": {"zh-CN":"看看","zh-TW":"看看"},
+  "please check": {"zh-CN":"看一下","zh-TW":"看一下"},
+  "Source message: %s": {"zh-CN":"来源消息 %s","zh-TW":"來源訊息 %s"},
+  "Your answer was recorded for this request.": {"zh-CN":"已将你的回答记录到这项请求。","zh-TW":"已將你的回答記錄到這項請求。"},
+  "The follow-up could not be saved. Check proactive reminders and choose a time before the deadline.": {"zh-CN":"未能保存跟进。请检查主动提醒设置，并选择截止前的时间。","zh-TW":"無法儲存跟進。請檢查主動提醒設定，並選擇截止前的時間。"},
+  "You mentioned this deadline. I haven’t seen confirmation that it’s handled. Is it still pending?": {"zh-CN":"你提过这个期限。我还没看到完成确认，现在需要处理吗？","zh-TW":"你提過這個期限。我還沒看到完成確認，現在需要處理嗎？"},
+  "The linked work has reached a new status. Check its result or choose what to do next.": {"zh-CN":"关联工作有了新状态，可以查看结果或继续处理。","zh-TW":"關聯工作有了新狀態，可以查看結果或繼續處理。"},
+  "A release candidate is available for the work you wanted to check.": {"zh-CN":"你想复核的工作有了候选版本。","zh-TW":"你想複核的工作有了候選版本。"},
+  "Proactive reminders are off.": {"zh-CN":"主动提醒已关闭。","zh-TW":"主動提醒已關閉。"},
+  "This reminder is marked as done.": {"zh-CN":"已将这条提醒标记为已处理。","zh-TW":"已將這則提醒標記為已處理。"},
+  "This reminder is dismissed.": {"zh-CN":"已忽略这条提醒。","zh-TW":"已忽略這則提醒。"},
+  "The reminder preference limit has been reached.": {"zh-CN":"提醒偏好已达上限。","zh-TW":"提醒偏好已達上限。"},
+  "Reminder preference saved.": {"zh-CN":"已保存提醒偏好。","zh-TW":"已儲存提醒偏好。"},
+  "Follow-up scheduled for %s. The reminder is useful until %s.": {"zh-CN":"已安排在 %s 跟进，提醒在 %s 前有效。","zh-TW":"已安排在 %s 跟進，提醒在 %s 前有效。"},
+  "Yobo assistant reminder test.": {"zh-CN":"Yobo 管家提醒测试。","zh-TW":"Yobo 管家提醒測試。"},
+  "Open this reminder in Yobo, or quote this message and reply Continue.": {"zh-CN":"可在 Yobo 中查看这条提醒，或引用此消息并回复「继续」。","zh-TW":"可在 Yobo 中查看這則提醒，或引用此訊息並回覆「繼續」。"},
+  "Continuing in Yobo.": {"zh-CN":"已在 Yobo 中继续处理。","zh-TW":"已在 Yobo 中繼續處理。"},
+  "Open the original reminder in Yobo to continue.": {"zh-CN":"请在 Yobo 中打开原提醒继续处理。","zh-TW":"請在 Yobo 中開啟原提醒繼續處理。"},
+  "Turn notes into a clear record of decisions and next steps.": {"zh-CN":"整理笔记，提取决定和下一步行动。","zh-TW":"整理筆記，擷取決定和下一步行動。"},
+  "Waiting to start.": {"zh-CN": "正在等待开始。", "zh-TW": "正在等待開始。"},
+  "Group enabled.": {"zh-CN": "群聊已启用。", "zh-TW": "群聊已啟用。"},
+  "This question is no longer available to this sender.": {"zh-CN": "这个问题已结束，或不属于此会话和发件人。", "zh-TW": "這個問題已結束，或不屬於此對話和傳送者。"},
+  "Check the receiving Bot in Yobo.": {"zh-CN": "接收 Bot 暂不可用，请在 Yobo 中检查。", "zh-TW": "接收 Bot 暫時無法使用，請在 Yobo 中檢查。"},
+  "No readable text in the forwarded chat record. Forward individual messages or paste the text.": {"zh-CN": "合并转发的聊天记录没有可读内容，请逐条转发或粘贴原文。", "zh-TW": "合併轉傳的聊天記錄沒有可讀內容，請逐則轉傳或貼上原文。"},
+  "The attachment could not be read. Please resend as text.": {"zh-CN": "附件暂无法读取，请重发文字。", "zh-TW": "附件暫時無法讀取，請重新傳送文字。"},
+  "The queue is full. Please send again later.": {"zh-CN": "任务队列已满，请稍后重发。", "zh-TW": "任務佇列已滿，請稍後重新傳送。"},
+  "Reading work materials": {"zh-CN": "读取工作资料", "zh-TW": "讀取工作資料"},
+  "Preparing a file": {"zh-CN": "准备文件", "zh-TW": "準備檔案"},
+  "Choose an app connection in Yobo to continue.": {"zh-CN": "请在 Yobo 选择应用连接后继续。", "zh-TW": "請在 Yobo 選擇應用程式連線後繼續。"},
+  "Waiting for approval in Yobo.": {"zh-CN": "等待在 Yobo 批准。", "zh-TW": "等待在 Yobo 核准。"},
+  "The task did not complete. See Yobo for details.": {"zh-CN": "任务未完成，详情见 Yobo。", "zh-TW": "任務未完成，詳情見 Yobo。"},
+  "Task completed. See Yobo for details.": {"zh-CN": "任务已完成，详情见 Yobo。", "zh-TW": "任務已完成，詳情見 Yobo。"},
+  "Yobo · DingTalk notification test": {"zh-CN": "Yobo · 钉钉通知测试", "zh-TW": "Yobo · 釘釘通知測試"},
+  "Attachment could not be downloaded.": {"zh-CN": "附件下载失败。", "zh-TW": "附件下載失敗。"},
+  "Could not read these attachments. Check access or resend:": {"zh-CN": "无法读取以下附件，请检查权限或重发：", "zh-TW": "無法讀取以下附件，請檢查權限或重新傳送："},
+  "Continued": {"zh-CN": "续", "zh-TW": "續"},
+  "Thinking": {"zh-CN": "🤔思考中", "zh-TW": "🤔思考中"},
+  "Group member": {"zh-CN": "群成员", "zh-TW": "群成員"},
+  "enable group": {"zh-CN": "启用群聊", "zh-TW": "啟用群聊"},
+  "Disabled on this device.": {"zh-CN":"本机已停用。","zh-TW":"已在這部裝置停用。"},
+  "Disabled on this device. Provider revocation needs to be retried.": {"zh-CN":"本机已停用，上游撤销待重试。","zh-TW":"已在這部裝置停用。請重試撤銷供應商授權。"},
+  "Choose the account, resources, and permissions for this work.": {"zh-CN":"请选择本次工作的账号、资源与许可。","zh-TW":"請選擇這次工作的帳號、資源與權限。"},
+  "Connection request skipped.": {"zh-CN":"已跳过本次连接请求。","zh-TW":"已略過這次連線要求。"},
+  "The connector action was denied or expired and was not sent.": {"zh-CN":"连接器操作已拒绝或失效，未派发。","zh-TW":"連接器操作已遭拒或失效，尚未派送。"},
+  "The approval details are unavailable. Start the action again.": {"zh-CN":"审批内容不可用，请重新发起。","zh-TW":"無法取得核准內容，請重新發起操作。"},
+  "The work permission has expired.": {"zh-CN":"工作许可已失效。","zh-TW":"工作權限已失效。"},
+  "Work permissions changed and invalidated the original approval.": {"zh-CN":"工作许可已变更，原审批失效。","zh-TW":"工作權限已變更，原核准已失效。"},
+  "The connector is unavailable.": {"zh-CN":"连接器不可用。","zh-TW":"連接器無法使用。"},
+  "The target or reply address changed. The original approval expired; verify the details again.": {"zh-CN":"目标或回复地址已改变，原审批失效，请重新核对。","zh-TW":"目標或回覆地址已變更，原核准已失效，請重新核對。"},
+  "Verify the result with the provider. Yobo will not resend the action automatically.": {"zh-CN":"操作结果待核实。请在上游核对；Yobo 不会自动重发。","zh-TW":"請向供應商核對結果。Yobo 不會自動重送操作。"},
+  "The provider rejected the operation and no write was made. Check the connection or resource permissions before trying again.": {"zh-CN":"供应商已明确拒绝操作，未完成写入。请检查连接或资源权限后重新发起。","zh-TW":"供應商拒絕了操作，未完成寫入。請檢查連線或資源權限後再試一次。"},
+  "The connection request expired.": {"zh-CN":"连接请求已过期。","zh-TW":"連線要求已過期。"},
+  "Yobo restarted after dispatch. The result is unverified and the action will not be resent.": {"zh-CN":"Yobo 在派发后重启。结果待核实，不会重发。","zh-TW":"Yobo 在派送後重新啟動。結果待核對，操作不會重送。"},
+  "The restart invalidated pending connector work. Check the provider result before trying again.": {"zh-CN":"连接器待办因重启失效。请先核对上游结果，再重新发起。","zh-TW":"重新啟動使待處理的連接器工作失效。請先核對供應商的結果，再試一次。"},
+  "Connector work canceled.": {"zh-CN":"连接器工作已取消。","zh-TW":"連接器工作已取消。"},
+  "Sign-in failed": {"zh-CN": "登录失败", "zh-TW": "登入失敗"},
+  "Return to Yobo to see what happened and try again.": {"zh-CN": "请返回 Yobo 查看原因并重试。", "zh-TW": "請返回 Yobo 查看原因並再試一次。"},
+  "Sign-in canceled": {"zh-CN": "已取消登录", "zh-TW": "已取消登入"},
+  "Return to Yobo to sign in again.": {"zh-CN": "请返回 Yobo 重新登录。", "zh-TW": "請返回 Yobo 重新登入。"},
+  "Signed in to Yobo": {"zh-CN": "已登录 Yobo", "zh-TW": "已登入 Yobo"},
+  "You can now close this page and return to Yobo.": {"zh-CN": "现在可以关闭此页面，返回 Yobo。", "zh-TW": "現在可以關閉此頁面，返回 Yobo。"},
+  "Your personal assistant": {
+    "zh-CN": "你的个人助理",
+    "zh-TW": "你的個人助理"
+  },
+  "Understand the request, arrange work when needed, and reply with actual results.": {
+    "zh-CN": "理解需求，必要时安排工作，使用实际执行结果回复。",
+    "zh-TW": "理解需求，必要時安排工作，依實際執行結果回覆。"
+  },
+  "Answer clearly in Chinese.": {
+    "zh-CN": "用中文清晰地回答。",
+    "zh-TW": "用中文清楚地回答。"
+  },
+  "Deleted routine “%s”.": {
+    "zh-CN": "已删除例行任务「%s」。",
+    "zh-TW": "已刪除例行任務「%s」。"
+  },
+  "Paused": {"zh-CN": "已暂停", "zh-TW": "已暫停"},
+  "Enabled": {"zh-CN": "已启用", "zh-TW": "已啟用"},
+  "Schedule ended": {"zh-CN": "计划已结束", "zh-TW": "排程已結束"},
+  "Needs attention: %s": {"zh-CN": "需要处理：%s", "zh-TW": "需要處理：%s"},
+  "%s · %s\n%s\nDirectory: %s\nNext run: %s\nFuture runs use the Bot settings and executor permissions. Routines do not run while the app is closed or the device is asleep. On resume, only the most recent run within 12 hours is picked up.": {
+    "zh-CN": "%s · %s\n%s\n目录：%s\n下次：%s\n后续沿用 Bot 设置与执行器权限。应用退出或设备睡眠期间不执行；恢复时补跑 12 小时内最近的一次。",
+    "zh-TW": "%s · %s\n%s\n目錄：%s\n下次：%s\n後續沿用 Bot 設定與執行器權限。應用程式結束或裝置睡眠期間不執行；恢復時補跑 12 小時內最近的一次。"
+  },
+  "Every %d minutes · %s": {"zh-CN": "每 %d 分钟 · %s", "zh-TW": "每 %d 分鐘 · %s"},
+  "Workdays only (%s)": {"zh-CN": "仅工作日（%s）", "zh-TW": "僅工作日（%s）"},
+  "%s · Run accepted. The schedule is unchanged.": {
+    "zh-CN": "%s · 已接收本次运行。原计划不变。",
+    "zh-TW": "%s · 已接收本次執行。原排程不變。"
+  },
+  "Work that had not started was canceled. Active work will continue.": {
+    "zh-CN": "未开始工作已取消，已启动工作继续。",
+    "zh-TW": "尚未開始的工作已取消，已開始的工作會繼續。"
+  },
+  "Stop requested. Waiting for the executor to confirm.": {
+    "zh-CN": "已请求停止本次工作，等待执行器确认。",
+    "zh-TW": "已要求停止本次工作，正在等待執行器確認。"
+  },
+  "Completed without a text result.": {
+    "zh-CN": "已完成，未返回文字结果。",
+    "zh-TW": "已完成，未傳回文字結果。"
+  },
+  "This request was not completed.": {
+    "zh-CN": "本次请求未完成。",
+    "zh-TW": "本次請求未完成。"
+  }
+}

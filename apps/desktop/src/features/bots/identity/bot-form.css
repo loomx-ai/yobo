@@ -1,0 +1,57 @@
+.bot-form-avatar {
+  display: flex;
+  justify-content: center;
+  margin: 0 0 24px;
+}
+.bot-form input.bot-name {
+  text-align: center;
+  font-size: 14px;
+}
+.bot-form .select-menu {
+  position-area: block-start span-inline-end;
+}
+.color-option[aria-pressed="true"] {
+  outline: 1px solid var(--muted);
+  outline-offset: 3px;
+}
+.bot-advanced {
+  margin-top: 18px;
+}
+.bot-advanced summary {
+  cursor: pointer;
+  color: var(--secondary);
+  font-size: 12px;
+  margin-bottom: 16px;
+}
+.color-options {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  max-width: 250px;
+  margin: 24px auto;
+}
+.color-option {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.form-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+  margin-top: 22px;
+}
+.modal.wide {
+  width: 900px;
+  border-radius: 14px;
+  background: var(--page);
+  box-shadow: none;
+  overflow: hidden;
+}
+.bot-instructions-modal textarea {
+  max-height: min(420px, 58dvh);
+}

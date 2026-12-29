@@ -1,0 +1,12 @@
+{
+  "Baidu description": "全球领先的中文搜索引擎",
+  "Baidu document": "<html><head><meta charset=\"utf-8\"><meta name=\"description\" content=\"全球领先的中文搜索引擎\"><title>百度一下，你就知道</title></head></html>",
+  "Baidu title": "百度一下，你就知道",
+  "HTML description": "网页简介",
+  "HTML metadata document": "<title>页面标题</title><meta content='网页简介' name='description'>",
+  "HTML title": "页面标题",
+  "Open Graph description": "第一行 第二行 \"简介\"",
+  "Open Graph document": "<html><head><title>Fallback &amp; title</title>\n<META NAME=\"description\" content=\"普通描述\"><meta property=\"og:title\" content=\"站点 &amp; 产品\">\n<meta property=\"og:description\" content=\"第一行&#10; 第二行 &quot;简介&quot;\"><meta name=\"twitter:description\" content=\"Other\"></head>\n<body><meta name=\"description\" content=\"Wrong\"></body></html>",
+  "Open Graph title": "站点 & 产品",
+  "truncation character": "中"
+}

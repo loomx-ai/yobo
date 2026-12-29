@@ -1,0 +1,6 @@
+.modal.sign-out-modal { width: 360px; }
+.sign-out-modal h2 { margin: 0 0 8px; font-size: 16px; }
+.sign-out-modal p { margin: 0; color: var(--secondary); font-size: 14px; line-height: 1.55; }
+.sign-out-modal .sign-out-error { margin-top: 10px; color: var(--red); }
+.sign-out-actions { display: flex; gap: 8px; margin-top: 22px; }
+.sign-out-actions button { flex: 1; border-radius: 999px; }

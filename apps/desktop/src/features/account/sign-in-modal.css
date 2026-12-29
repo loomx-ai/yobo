@@ -1,0 +1,86 @@
+.modal.sign-in-screen {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 24px;
+  border: 0;
+  border-radius: 0;
+  background: var(--page);
+  box-shadow: none;
+  overflow: auto;
+  scrollbar-gutter: stable;
+}
+.sign-in-screen[open] {
+  display: grid;
+  place-items: center;
+}
+[data-inset-titlebar] .modal.sign-in-screen {
+  padding-top: 52px;
+}
+.sign-in-drag {
+  display: none;
+}
+[data-inset-titlebar] .sign-in-drag {
+  display: block;
+  position: absolute;
+  inset: 0 0 auto;
+  height: 52px;
+  -webkit-app-region: drag;
+}
+.sign-in-content {
+  width: min(100%, 440px);
+  text-align: center;
+}
+.sign-in-content h1 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  font-size: clamp(38px, 7vw, 60px);
+  font-weight: 600;
+  line-height: 1;
+}
+.sign-in-content h1 img {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+}
+.sign-in-caption {
+  margin-top: 32px;
+  font-size: 20px;
+  font-weight: 500;
+}
+.sign-in-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 36px;
+  color: var(--secondary);
+  font-size: 14px;
+}
+.sign-in-content .error-text {
+  margin-top: 16px;
+}
+.sign-in-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 12px;
+  margin-top: 16px;
+}
+.sign-in-actions button {
+  padding: 6px 8px;
+  border-radius: 6px;
+  color: var(--blue);
+  font-weight: 500;
+}
+.sign-in-actions button:is(:hover, :focus-visible:not(:where([data-pointer-input] *))):not(:disabled) {
+  background: var(--hover);
+}
+.sign-in-actions .sign-in-cancel {
+  color: var(--ink);
+}

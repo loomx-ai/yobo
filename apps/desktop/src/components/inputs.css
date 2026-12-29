@@ -1,0 +1,198 @@
+.select {
+  position: relative;
+  width: 100%;
+}
+.select-trigger {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 9px 11px;
+  text-align: left;
+}
+.select-trigger:focus-visible:not(:where([data-pointer-input] *)) {
+  border-color: var(--muted);
+}
+.select-menu {
+  position: fixed;
+  position-area: block-end span-inline-end;
+  position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  position-visibility: anchors-visible;
+  justify-self: start;
+  inset: auto;
+  margin: 5px 0;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  padding: 5px;
+  box-shadow: var(--shadow);
+  border-radius: 10px;
+  min-width: min(anchor-size(width), 100%);
+  width: max-content;
+  max-width: min(100%, 320px);
+  max-height: min(280px, calc(50dvh - 24px));
+  overflow: auto;
+  scrollbar-gutter: stable;
+}
+.select-menu button {
+  padding: 9px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  width: 100%;
+  text-align: left;
+  border-radius: 6px;
+  font-size: 12px;
+}
+.select-menu button:hover:not(:disabled),
+.select-menu button:focus {
+  background: var(--hover);
+}
+.select-menu button[aria-selected="true"] {
+  background: var(--menu-hover);
+}
+.select-menu button > span {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.select-trigger > .select-label,
+.select-menu button > .select-label {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+.select-label > span {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.select-trigger svg,
+.select-menu svg {
+  flex-shrink: 0;
+}
+.select-menu small {
+  font-size: 10px;
+  color: var(--secondary);
+}
+.select.compact {
+  width: auto;
+}
+.select.compact .select-trigger {
+  border: 0;
+  padding: 6px 4px;
+  font-size: 11px;
+  background: transparent;
+  color: var(--secondary);
+  gap: 5px;
+}
+.select.compact .select-menu {
+  position-area: block-start span-inline-end;
+  min-width: min(160px, 100%);
+}
+.searchable-select-menu {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 0;
+  width: 320px;
+  max-width: calc(100vw - 16px);
+  max-height: min(520px, calc(100dvh - 16px));
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+  border-radius: 16px;
+  box-shadow: 0 6px 24px #0000001a, 0 2px 6px #0000000a;
+  overflow: hidden;
+  -webkit-app-region: no-drag;
+}
+.searchable-select-menu:popover-open {
+  display: flex;
+  flex-direction: column;
+}
+.searchable-select-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 12px 0 14px;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 55%, transparent);
+  color: var(--muted);
+  flex-shrink: 0;
+}
+.searchable-select-menu .searchable-select-search input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  line-height: 22px;
+  font-size: 13px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.searchable-select-search input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+}
+.searchable-select-search button {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  color: var(--muted);
+}
+.searchable-select-search button:is(:hover, :focus-visible:not(:where([data-pointer-input] *))) {
+  color: var(--ink);
+  background: var(--menu-hover);
+}
+.searchable-select-options {
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  padding: 4px;
+  min-height: 0;
+}
+.searchable-select-options > button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 32px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  font-size: 13px;
+  line-height: 20px;
+  text-align: left;
+}
+.searchable-select-options > button:is(:hover, :focus-visible:not(:where([data-pointer-input] *))) {
+  background: var(--menu-hover);
+}
+.searchable-select-description {
+  margin-left: auto;
+  color: var(--secondary);
+}
+.searchable-select-check {
+  display: flex;
+  align-items: center;
+  width: 14px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.searchable-select-description + .searchable-select-check {
+  margin-left: 0;
+}
+.searchable-select-empty {
+  padding: 16px 8px;
+  color: var(--secondary);
+  text-align: center;
+  font-size: 13px;
+}

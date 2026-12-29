@@ -1,0 +1,135 @@
+.dingtalk-settings { display: grid; gap: 12px; min-width: 0; overflow-wrap: anywhere; container-type: inline-size; }
+.dingtalk-settings .settings-heading { margin: 0; flex-wrap: wrap; }
+.dingtalk-panel:empty { display: none; }
+.dingtalk-settings > p, .dingtalk-form > p { margin: 0; }
+.dingtalk-settings > button, .dingtalk-form > button { justify-self: start; }
+.dingtalk-breadcrumbs { display: flex; align-items: center; flex-wrap: wrap; gap: 3px 6px; color: var(--secondary); font-size: 12px; }
+.dingtalk-breadcrumbs button { padding: 3px 0; text-align: start; }
+.dingtalk-breadcrumbs button:is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: 3px; }
+.dingtalk-breadcrumbs svg { flex: none; }
+.dingtalk-status { display: inline-flex; align-items: center; gap: 6px; color: var(--secondary); font-size: 13px; }
+.dingtalk-status[data-online="true"] { color: var(--green); }
+.dingtalk-status::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.dingtalk-settings .dingtalk-disconnect:not(:disabled) { color: var(--red); }
+.dingtalk-note { display: grid; justify-items: start; gap: 6px; padding: 12px 14px; background: var(--muted-surface); border-radius: 10px; }
+.dingtalk-note strong { font-weight: 550; }
+.dingtalk-note p { margin: 0; }
+.dingtalk-setting-group { display: grid; gap: 7px; }
+.dingtalk-setting-group > h4, .dingtalk-section-heading h4 { margin: 0; color: var(--secondary); font-size: 13px; font-weight: 500; }
+.dingtalk-setting-group > h4 { padding-inline: 12px; }
+.dingtalk-section-heading { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.dingtalk-settings .dingtalk-panel .setting-row { min-width: 0; gap: 12px; padding: 10px 12px; }
+.dingtalk-panel .setting-row > .select { flex: 0 1 auto; min-width: min(100px, 40%); }
+.dingtalk-panel .setting-row > .select .select-trigger { min-width: 0; }
+.dingtalk-panel .dingtalk-row { width: 100%; text-align: start; border-radius: 8px; }
+.dingtalk-panel .dingtalk-row:is(:hover, :focus-visible:not(:where([data-pointer-input] *))) { background: var(--menu-hover); }
+.dingtalk-row-copy { display: grid; gap: 3px; min-width: 0; }
+.dingtalk-row-copy small { display: block; font-size: 12px; }
+.dingtalk-trailing { display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px; text-align: end; }
+.dingtalk-trailing svg { flex: none; }
+.dingtalk-form, .dingtalk-field { display: grid; min-width: 0; gap: 10px; }
+.dingtalk-settings > .dingtalk-form { gap: 16px; }
+.dingtalk-field { gap: 5px; }
+.dingtalk-field :is(input, textarea) { width: 100%; min-width: 0; }
+.dingtalk-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.dingtalk-settings .dingtalk-panel label { margin: 0; font-size: inherit; }
+.dingtalk-field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 10px 12px; }
+.dingtalk-field-grid > :only-child { grid-column: 1 / -1; }
+.dingtalk-settings .dingtalk-field-grid label { display: grid; }
+.dingtalk-settings .dingtalk-field-grid label :is(input, textarea) { margin: 0; }
+.dingtalk-row-control { display: flex; align-items: center; gap: 6px; width: 55%; min-width: 0; }
+.dingtalk-row-control input { flex: 1; }
+.dingtalk-row-control button { flex: none; max-width: 100%; }
+.dingtalk-settings label.dingtalk-switch-row { display: flex; cursor: pointer; font-weight: 400; }
+.dingtalk-settings label input.dingtalk-switch {
+  appearance: none; flex: none; width: 34px; height: 20px; margin: 0; padding: 2px;
+  border-radius: 999px; border: 1px solid var(--muted); background: var(--surface); cursor: inherit;
+}
+.dingtalk-switch::before { content: ""; display: block; width: 14px; height: 14px; border-radius: 50%; background: var(--secondary); }
+.dingtalk-settings label input.dingtalk-switch:checked { background: var(--blue); border-color: var(--blue); }
+.dingtalk-switch:checked::before { margin-inline-start: auto; background: var(--surface); }
+.dingtalk-settings label input.dingtalk-switch:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.dingtalk-switch:disabled { opacity: .55; cursor: not-allowed; }
+.dingtalk-footer { display: flex; justify-content: flex-end; }
+.dingtalk-saved { text-align: end; }
+.dingtalk-settings .dingtalk-form > .dingtalk-disconnect { justify-self: start; }
+.dingtalk-credentials { display: grid; align-items: start; gap: 16px; }
+@container (min-width: 500px) {
+  .dingtalk-credentials { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+@container (max-width: 420px) {
+  .dingtalk-field-grid { grid-template-columns: minmax(0, 1fr); }
+  .dingtalk-input-row { flex-wrap: wrap; }
+  .dingtalk-input-row .dingtalk-row-control { width: 100%; flex-wrap: wrap; }
+  .dingtalk-input-row .dingtalk-row-control input { flex-basis: 85px; }
+}
+.dingtalk-credential-label { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 8px; }
+.settings-content .dingtalk-credentials label { margin: 0; }
+.settings-content .dingtalk-credentials label input { margin-top: 5px; }
+.dingtalk-credential-label button { padding: 0; }
+.dingtalk-credential-link {
+  color: var(--blue);
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.dingtalk-credential-link:hover { text-decoration-thickness: 2px; }
+.dingtalk-credential-link:focus-visible:not(:where([data-pointer-input] *)) { outline: 2px solid var(--blue); }
+.dingtalk-credential-link svg { vertical-align: -2px; }
+.dingtalk-credential-help { padding: 10px 12px 12px; border-radius: 12px; background: var(--muted-surface); font-size: 13px; }
+.dingtalk-credential-help header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.dingtalk-credential-help header h4 { margin: 0; font-size: 13px; font-weight: 550; }
+.dingtalk-credential-help header .icon-button { flex: none; width: 28px; height: 28px; }
+.dingtalk-credential-help header .icon-button svg { width: 14px; height: 14px; }
+.dingtalk-credential-help ol { margin: 4px 0 10px; padding-inline-start: 20px; }
+.dingtalk-credential-help li + li { margin-top: 5px; }
+.dingtalk-credential-help details { margin-top: 10px; }
+.dingtalk-credential-help summary { cursor: pointer; }
+.dingtalk-credential-help details p { margin: 6px 0 0; }
+.dingtalk-rule-note { padding: 0 12px 8px; margin: 0; }
+.dingtalk-health { margin: 0; }
+.dingtalk-health dd { margin: 0; text-align: end; }
+.dingtalk-approval-shortcut { position: fixed; inset: auto 16px 16px auto; z-index: 20; }
+
+.channel-task, .channel-other-deliveries { margin: 12px 0 0 32px; }
+.channel-task > .execution { margin: 0; }
+.channel-chat :is(.execution-controls, .channel-delivery) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 6px;
+}
+.channel-chat .channel-delivery-label {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+  color: var(--secondary);
+  overflow-wrap: anywhere;
+}
+.channel-chat .channel-delivery-label > svg {
+  flex: none;
+  align-self: flex-start;
+  margin-top: 3px;
+}
+.channel-chat .execution-controls { font-size: 13px; line-height: 20px; }
+.channel-chat .channel-action { gap: 5px; padding: 0 8px; min-height: 28px; font-size: inherit; font-weight: 500; border-radius: 6px; }
+.channel-chat .channel-action > svg { flex: none; }
+.channel-chat .channel-action:focus-visible:not(:where([data-pointer-input] *)) { outline: 2px solid var(--secondary); outline-offset: 1px; }
+.channel-delivery-statuses { font-size: 12px; line-height: 18px; }
+.message > .channel-delivery-statuses { max-width: 100%; margin-inline-start: 12px; }
+.channel-delivery[data-state="failed"] .channel-delivery-label { color: var(--red); }
+.channel-question-status {
+  display: block;
+  margin-inline-start: 12px;
+  color: var(--secondary);
+  font-size: 12px;
+  line-height: 18px;
+  overflow-wrap: anywhere;
+}
+.channel-question-status summary { width: fit-content; padding-block: 4px; cursor: pointer; }
+.channel-question-status p { margin: 2px 0 0 12px; white-space: pre-wrap; }
+.channel-other-deliveries { color: var(--secondary); font-size: 12px; }
+.channel-other-deliveries summary { width: fit-content; padding: 4px 0; cursor: pointer; }
+.channel-other-deliveries summary > span { margin-inline-start: 3px; font-variant-numeric: tabular-nums; }
+.channel-other-deliveries .channel-delivery-statuses { padding-inline-start: 12px; }

@@ -1,0 +1,1664 @@
+[
+  {"en":"Pause the automatic task to stop future work. Its connected worker owns work already in progress.","zh":"暂停自动任务可停止后续派发。已经开始的工作由接入的工作程序管理。","tw":"暫停自動任務可停止後續派送。已開始的工作由接入的工作程式管理。"},
+  {"en":"This event worker route is already assigned to an automatic task.","zh":"这个事件工作程序的处理规则已绑定到一条自动任务。","tw":"這個事件工作程式的處理規則已綁定到一項自動任務。"},
+  {"en":"Describe when this automatic task should run in at most 2,000 bytes.","zh":"请说明这项自动任务的触发条件，最多 2,000 字节。","tw":"請說明這項自動任務的觸發條件，最多 2,000 位元組。"},
+  {"en":"Connect a supported event source before enabling this automatic task.","zh":"请选择并接通受支持的事件来源，再启用这项自动任务。","tw":"請選擇並接通支援的事件來源，再啟用這項自動任務。"},
+  {"en":"The external action may have taken effect. Check its status before retrying.","zh":"外部操作可能已生效，请先核对结果。","tw":"外部操作可能已生效，請先核對結果。"},
+  {"en":"The comparison diff is too large for an automatic review.","zh":"这次变更超出自动评审可读取的大小。","tw":"這次變更超出自動評審可讀取的大小。"},
+  {"en":"The review does not have pinned revisions.","zh":"评审缺少已核实的提交版本。","tw":"評審缺少已核實的提交版本。"},
+  {"en":"Save automatic tasks in this Bot's chat on the owning device.","zh":"请在所属设备的 Bot 对话中保存自动任务。","tw":"請在所屬裝置的 Bot 對話中儲存自動任務。"},
+  {"en":"This automatic task belongs to another device.","zh":"这项自动任务属于另一台设备。","tw":"這項自動任務屬於另一台裝置。"},
+  {"en":"This automatic task's event source is no longer supported.","zh":"此自动任务的事件来源已停止支持。","tw":"此自動任務的事件來源已停止支援。"},
+  {"en":"The local query source is unavailable for this task.","zh":"这项任务无法使用本机查询来源。","tw":"這項任務無法使用本機查詢來源。"},
+  {"en":"Unsupported event source.","zh":"暂不支持这个事件来源。","tw":"暫不支援這個事件來源。"},
+  {"en":"Unsupported event workflow.","zh":"暂不支持这类自动任务。","tw":"暫不支援這類自動任務。"},
+  {"en":"DingTalk account is unavailable.","zh":"钉钉账号不可用。","tw":"釘釘帳號無法使用。"},
+  {"en":"DingTalk is unavailable on this device.","zh":"此设备上的钉钉应用不可用。","tw":"此裝置上的釘釘應用無法使用。"},
+  {"en":"Add the DingTalk app before signing in.","zh":"请先添加钉钉应用，再登录。","tw":"請先新增釘釘應用，再登入。"},
+  {"en":"Add the DingTalk app before connecting this task.","zh":"请先添加钉钉应用，再连接这项任务。","tw":"請先新增釘釘應用，再連線這項任務。"},
+  {"en":"Choose a signed-in DingTalk account on this device.","zh":"请选择此设备上已登录的钉钉账号。","tw":"請選擇此裝置上已登入的釘釘帳號。"},
+  {"en":"Manage this automatic task on its owning device.","zh":"请在所属设备上管理这项自动任务。","tw":"請在所屬裝置上管理這項自動任務。"},
+  {"en":"Specify DingTalk event types and exact filters. Use empty lists only for unrestricted fields.","zh":"请选择钉钉事件类型并填写筛选条件。仅在不限制对应字段时使用空列表。","tw":"請選擇釘釘事件類型並填寫篩選條件。僅在不限制對應欄位時使用空清單。"},
+  {"en":"This automatic task is no longer active.","zh":"这项自动任务已停用或更改。","tw":"這項自動任務已停用或變更。"},
+  {"en":"A compatible DWS installation is required.","zh":"请先安装兼容版本的 DWS。","tw":"請先安裝相容版本的 DWS。"},
+  {"en":"DingTalk accounts could not be loaded.","zh":"无法读取钉钉账号。","tw":"無法讀取釘釘帳號。"},
+  {"en":"DingTalk sign-in did not complete.","zh":"钉钉登录未完成。","tw":"釘釘登入未完成。"},
+  {"en":"The installed DWS is incompatible. Use DWS 1.0.65 or later in the 1.x series.","zh":"当前 DWS 版本不兼容。请使用 DWS 1.0.65 或更高的 1.x 版本。","tw":"目前 DWS 版本不相容。請使用 DWS 1.0.65 或更高的 1.x 版本。"},
+  {"en":"The DWS release is unavailable for this device.","zh":"没有适用于此设备的 DWS 发布版本。","tw":"沒有適用於此裝置的 DWS 發行版本。"},
+  {"en":"Could not download DWS from its official release.","zh":"无法从官方发布渠道下载 DWS。","tw":"無法從官方發行管道下載 DWS。"},
+  {"en":"The DWS release archive could not be verified.","zh":"DWS 发布包未通过校验。","tw":"DWS 發行套件未通過驗證。"},
+  {"en":"The downloaded DWS binary did not report the expected version.","zh":"下载的 DWS 未能报告预期版本。","tw":"下載的 DWS 未能回報預期版本。"},
+  {"en":"DingTalk did not resolve a canonical account.","zh":"未能确认唯一的钉钉账号。","tw":"未能確認唯一的釘釘帳號。"},
+  {"en":"Unsupported merge request reference.","zh":"无法识别这个合并请求链接。","tw":"無法辨識這個合併請求連結。"},
+  {"en":"Host handover in progress","zh":"正在交接主机，请稍后再试。","tw":"正在交接主機，請稍後再試。"},
+  {"en":"Automatic work is no longer current.","zh":"这次自动任务已失效。","tw":"這次自動任務已失效。"},
+  {"en":"Automatic work is no longer queued.","zh":"这次自动任务已离开队列。","tw":"這次自動任務已離開佇列。"},
+  {"en":"The event belongs to another device.","zh":"这条事件属于另一台设备。","tw":"這則事件屬於另一台裝置。"},
+  {"en":"The exact MR revision or the tool-free Codex runtime is unavailable.","zh":"无法取得 MR 的确切提交，或无法启动受限的 Codex。","tw":"無法取得 MR 的確切提交，或無法啟動受限的 Codex。"},
+  {"en":"Codex did not return a review.","zh":"Codex 没有返回评审结果。","tw":"Codex 沒有傳回評審結果。"},
+  {"en":"Automatic work is no longer active.","zh":"这次自动任务已结束。","tw":"這次自動任務已結束。"},
+  {"en":"Invalid automatic task parameters.","zh":"自动任务参数有误。","tw":"自動任務參數有誤。"},
+  {"en":"Create a new task to change its trigger type.","zh":"请新建任务来使用另一种触发方式。","tw":"請新增任務來使用另一種觸發方式。"},
+  {"en":"This automatic task is managed on its owning device.","zh":"请在所属设备上管理这项自动任务。","tw":"請在所屬裝置上管理這項自動任務。"},
+  {"en":"This task runs when its source delivers an event.","zh":"来源发送事件时，这项任务才会运行。","tw":"來源傳送事件時，這項任務才會執行。"},
+  {"en":"Answer the question for this automatic task in its Bot chat on the owning device.","zh":"请在所属设备的 Bot 对话中回答这个问题。","tw":"請在所屬裝置的 Bot 對話中回答這個問題。"},
+  {"code":"model_catalog_unavailable","en":"Could not load models from the host. Check the connection and the Agent on that device.","zh":"无法读取主机的模型。请检查连接和主机上的 Agent。","tw":"無法讀取主機的模型。請檢查連線和主機上的 Agent。"},
+  {"code":"model_catalog_needs_update","en":"Update Yobo on the host to choose a model.","zh":"请更新主机上的 Yobo 后再选择模型。","tw":"請更新主機上的 Yobo 後再選擇模型。"},
+  {"code":"model_catalog_changed","en":"The host’s models changed. Refresh the model list.","zh":"主机的可用模型已变化，请刷新模型列表。","tw":"主機的可用模型已變更，請重新整理模型清單。"},
+  {"code":"command_rejected","en":"The host rejected the request.","zh":"主机拒绝了请求。","tw":"主機拒絕了請求。"},
+  {"code":"execution_context_changed","en":"The work has changed. Check its current state and try again.","zh":"工作状态已变化，请核对后重试。","tw":"工作狀態已變更，請確認後重試。"},
+  {"code":"access_revoked","en":"This device does not have access.","zh":"当前设备没有访问权限。","tw":"目前裝置沒有存取權限。"},
+  {"code":"migration_busy","en":"The Bot is working. Try again after it finishes.","zh":"Bot 正在处理工作，请在工作结束后重试。","tw":"Bot 正在處理工作，請在工作結束後重試。"},
+  {"code":"migration_dingtalk_bound","en":"Remove this Bot’s DingTalk binding on its device before migrating.","zh":"请先在原设备解除该 Bot 的钉钉绑定。","tw":"請先在原裝置解除此 Bot 的釘釘綁定。"},
+  {"code":"migration_dingtalk_shared","en":"Only a single DingTalk channel used exclusively by this Bot can move with it.","zh":"仅支持随 Bot 迁移一个由它独占的钉钉渠道。","tw":"僅支援隨 Bot 遷移一個由它獨占的釘釘管道。"},
+  {"code":"migration_dingtalk_credentials","en":"Could not transfer the DingTalk credential. Check DingTalk access and system credential storage on both devices.","zh":"无法交接钉钉凭证。请检查两台设备的钉钉连接和系统凭证存储。","tw":"無法交接釘釘憑證。請檢查兩台裝置的釘釘連線和系統憑證儲存。"},
+  {"code":"migration_dingtalk_target_credentials","en":"Open Chat channels on the destination device and update the DingTalk robot’s credentials.","zh":"请在目标设备打开「聊天渠道」，更新钉钉机器人的凭证。","tw":"請在目標裝置開啟「聊天管道」，更新釘釘機器人的憑證。"},
+  {"code":"migration_dingtalk_conflict","en":"This DingTalk robot is already configured or being moved to the destination device.","zh":"目标设备已配置此钉钉机器人，或正在接收它。","tw":"目標裝置已設定此釘釘機器人，或正在接收它。"},
+  {"code":"migration_dingtalk_confirmation","en":"Reopen the move dialog to confirm moving the DingTalk channel.","zh":"请重新打开迁移窗口，确认一并迁移钉钉渠道。","tw":"請重新開啟遷移視窗，確認一併遷移釘釘管道。"},
+  {"code":"migration_read_only","en":"This conversation is read-only while its ownership is being verified.","zh":"正在核对对话归属，目前只能查看历史。","tw":"正在核對對話歸屬，目前僅能查看歷史。"},
+  {"code":"migration_unavailable","en":"This conversation cannot be migrated.","zh":"此对话无法迁移。","tw":"此對話無法遷移。"},
+  {"code":"migration_needs_update","en":"Update the other device to migrate this conversation.","zh":"请更新另一台设备后再迁移。","tw":"請先更新另一台裝置再遷移。"},
+  {"code":"migration_no_space","en":"The destination does not have enough space.","zh":"目标设备的存储空间不足。","tw":"目標裝置的儲存空間不足。"},
+  {"code":"migration_model_unavailable","en":"Choose a model available on this device.","zh":"请选择本机可用的模型。","tw":"請選擇本機可用的模型。"},
+  {"code":"migration_runtime_changed","en":"The available Agent or model changed. Review the selection and try again.","zh":"可用的 Agent 或模型已变化，请确认后重试。","tw":"可用的 Agent 或模型已變更，請確認後再試。"},
+  {"code":"migration_no_usable_agent","en":"Set up an Agent on the destination before moving this conversation.","zh":"请先在目标设备配置一个可用的 Agent。","tw":"請先在目標裝置設定一個可用的 Agent。"},
+  {"code":"migration_models_unavailable","en":"Could not load models from the destination. Try again.","zh":"无法读取目标设备的模型，请重试。","tw":"無法讀取目標裝置的模型，請再試一次。"},
+  {"code":"migration_prepare_expired","en":"The migration ended before the other device was ready. Try again.","zh":"目标设备未能完成准备，请重试。","tw":"目標裝置未能完成準備，請再試一次。"},
+  {"en":"Choose a working directory on this device.","zh":"请在本机选择工作目录。","tw":"請在本機選擇工作目錄。"},
+  {"en":"Bind the routine notification on this device.","zh":"请在本机绑定例行任务通知。","tw":"請在本機綁定例行任務通知。"},
+  {"en":"Authorize the routine apps on this device.","zh":"请在本机授权此例行任务需要的应用。","tw":"請在本機授權此例行任務需要的應用程式。"},
+  {"en":"Update required","zh":"需要更新","tw":"需要更新"},
+  {"en":"Offline","zh":"离线","tw":"離線"},
+  {"code":"invalid_group_code","en":"The pairing code is invalid, expired, or already used.","zh":"配对码无效、已过期或已使用。","tw":"配對碼無效、已過期或已使用。"},
+  {"code":"group_merge_required","en":"These devices already belong to different groups.","zh":"两台设备已分属不同设备组。","tw":"兩台裝置已分屬不同群組。"},
+  {"code":"lan_sync_disabled","en":"Turn on LAN sync before pairing.","zh":"请先开启局域网同步。","tw":"請先開啟區域網路同步。"},
+  {"code":"lan_name_unresolved","en":"Could not resolve the other device's address. Try its IP address and port.","zh":"无法解析对方设备地址，请试用它的 IP 地址和端口。","tw":"無法解析對方裝置位址，請試用它的 IP 位址和連接埠。"},
+  {"code":"lan_https_unavailable","en":"Yobo could not start or reach LAN HTTPS. Check the connection and Yobo's local network permission.","zh":"无法启动或访问局域网 HTTPS，请检查网络连接和 Yobo 的本地网络权限。","tw":"無法啟動或存取區域網路 HTTPS，請檢查網路連線和 Yobo 的本機網路權限。"},
+  {"code":"invalid_lan_address","en":"Enter a local network address and port.","zh":"请输入局域网地址和端口。","tw":"請輸入區域網路位址與連接埠。"},
+  {"en":"This recovery review has changed. Refresh and check the current result.","zh":"核对状态已变化。请刷新后查看当前结果。","tw":"核對狀態已變更。請重新整理後查看目前結果。"},
+  {"en":"Invalid history page parameters.","zh":"历史分页参数无效。","tw":"歷史分頁參數無效。"},
+  {"en":"The history reference is unavailable in this conversation.","zh":"当前对话无法读取此历史引用。","tw":"目前對話無法讀取此歷史引用。"},
+  {"en":"The message offset is invalid.","zh":"消息读取位置无效。","tw":"訊息讀取位置無效。"},
+  {"en":"The source conversation is unavailable.","zh":"暂时无法访问来源对话。","tw":"暫時無法存取來源對話。"},
+  {"en":"Use the inputs for this handoff tool.","zh":"请使用此交接工具支持的输入。","tw":"請使用此交接工具支援的輸入。"},
+  {"en":"Finish active work before switching host services.","zh":"请先结束当前工作，再切换主机托管方式。","tw":"請先結束目前工作，再切換主機託管方式。"},
+  {"en":"Switch back to %s to edit this message.","zh":"请切回 %s 后编辑这条消息。","tw":"請切回 %s 後編輯這則訊息。"},
+  {"en":"A progress message is required.","zh":"请填写进展说明。","tw":"請填寫進度說明。"},
+  {"en":"The previous run is still active.","zh":"上一次任务仍在运行，已跳过本次。","tw":"上一次任務仍在執行，已略過本次。"},
+  {"en":"All automatic execution slots are busy.","zh":"自动任务已占满执行名额，已跳过本次。","tw":"自動任務已占滿執行名額，已略過本次。"},
+  {"en":"The scheduled start window has passed.","zh":"已错过本次任务的启动时间。","tw":"已錯過本次任務的啟動時間。"},
+  {"en":"This delivery needs a new device coordination receipt.","zh":"此投递需要重新获取设备协调回执。","tw":"此投遞需要重新取得裝置協調回執。"},
+  {"en":"Choose your verified private conversation with the assistant.","zh":"请选择已验证的本人与管家的私聊。","tw":"請選擇已驗證的本人與管家的私聊。"},
+  {"en":"Sign in with the LoomX account that enabled device sync.","zh":"请使用启用设备同步的 LoomX 账号登录。","tw":"請使用啟用裝置同步的 LoomX 帳號登入。"},
+  {"en":"Choose valid device sync scopes, including delivery receipts.","zh":"请选择有效的设备同步范围，并包括送达回执。","tw":"請選擇有效的裝置同步範圍，並包括送達回執。"},
+  {"en":"Enter a GitHub repository as owner/repository.","zh":"请按所有者/仓库的格式输入 GitHub 仓库。","tw":"請按擁有者/儲存庫的格式輸入 GitHub 儲存庫。"},
+  {"en":"Sign in to LoomX before adding a source.","zh":"请登录 LoomX 后再添加来源。","tw":"請登入 LoomX 後再新增來源。"},
+  {"en":"Open the assistant conversation and enable proactive reminders first.","zh":"请先打开管家会话并开启主动提醒。","tw":"請先開啟管家對話並開啟主動提醒。"},
+  {"en":"Choose a connected GitHub account with release read access.","zh":"请选择已连接且可读取发行版本的 GitHub 账号。","tw":"請選擇已連線且可讀取發行版本的 GitHub 帳號。"},
+  {"en":"Choose up to five repositories to watch.","zh":"最多可关注五个仓库。","tw":"最多可關注五個儲存庫。"},
+  {"en":"GitHub source not found.","zh":"找不到该 GitHub 来源。","tw":"找不到該 GitHub 來源。"},
+  {"en":"GitHub is unavailable.","zh":"GitHub 暂不可用。","tw":"GitHub 暫時無法使用。"},
+  {"en":"GitHub did not return usable releases for this repository.","zh":"GitHub 未返回该仓库可用的发行版本信息。","tw":"GitHub 未傳回該儲存庫可用的發行版本資訊。"},
+  {"en":"This reminder can no longer be delivered.","zh":"这条提醒已无法投递。","tw":"這則提醒已無法投遞。"},
+  {"en":"Choose a private conversation with your assistant, then send a test.","zh":"请选择与管家的本人私聊，再发送测试消息。","tw":"請選擇與管家的本人私聊，再傳送測試訊息。"},
+  {"en":"The test result is unknown. Send a new private message and test that conversation again.","zh":"测试结果待确认。请发送一条新的私聊消息，再测试该会话。","tw":"測試結果待確認。請傳送一則新的私聊訊息，再測試該對話。"},
+  {"en":"Verify reminders in your private DingTalk conversation first.","zh":"请先在本人的钉钉私聊中验证提醒送达。","tw":"請先在本人的釘釘私聊中驗證提醒送達。"},
+  {"en":"Invalid follow-up parameters.","zh":"跟进事项参数无效。","tw":"跟進事項參數無效。"},
+  {"en":"Continue this reminder in the personal assistant conversation.","zh":"请在管家主会话中继续处理这条提醒。","tw":"請在管家主對話中繼續處理這則提醒。"},
+  {"en":"A direct user message is required to schedule this follow-up.","zh":"请在管家会话里直接提出这项跟进。","tw":"請在管家對話裡直接提出這項跟進。"},
+  {"en":"A valid request ID is required.","zh":"需要有效的请求编号。","tw":"需要有效的請求編號。"},
+  {"en":"Choose a date and time with an explicit time zone.","zh":"请选择带明确时区的日期和时间。","tw":"請選擇帶明確時區的日期和時間。"},
+  {"en":"Choose a future time before this reminder expires.","zh":"请选择从现在到提醒失效前的时间。","tw":"請選擇從現在到提醒失效前的時間。"},
+  {"en":"Choose a valid IANA time zone.","zh":"请选择有效的 IANA 时区。","tw":"請選擇有效的 IANA 時區。"},
+  {"en":"Enter a message to continue this reminder.","zh":"请输入消息以继续处理这条提醒。","tw":"請輸入訊息以繼續處理這則提醒。"},
+  {"en":"Enter a reminder preference up to 240 characters.","zh":"请输入不超过 240 个字的提醒偏好。","tw":"請輸入不超過 240 個字的提醒偏好。"},
+  {"en":"Follow-up scheduling requires a current request in the assistant conversation.","zh":"请在管家当前会话中提出跟进请求。","tw":"請在管家目前的對話中提出跟進請求。"},
+  {"en":"Invalid observation response.","zh":"模型返回的观察结果无效。","tw":"模型傳回的觀察結果無效。"},
+  {"en":"Invalid system notification result.","zh":"系统通知结果无效。","tw":"系統通知結果無效。"},
+  {"en":"Observation response is too long.","zh":"模型返回的观察结果过长。","tw":"模型傳回的觀察結果過長。"},
+  {"en":"Quiet hours cover the remaining time. Choose an earlier time outside quiet hours.","zh":"剩余时间都在免打扰时段内，请选择更早的可提醒时间。","tw":"剩餘時間都在免打擾時段內，請選擇更早的可提醒時間。"},
+  {"en":"That date has no reminder slots left. Choose another date before the deadline.","zh":"所选日期的提醒名额已满，请选择截止前的其他日期。","tw":"所選日期的提醒名額已滿，請選擇截止前的其他日期。"},
+  {"en":"The assistant conversation is unavailable.","zh":"管家会话暂不可用。","tw":"管家對話暫時無法使用。"},
+  {"en":"The linked work changed or is already complete. Your draft is still available.","zh":"关联工作已有变化或已经完成。草稿已保留。","tw":"關聯工作已有變化或已經完成。草稿已保留。"},
+  {"en":"The personal assistant is unavailable.","zh":"管家暂不可用。","tw":"管家暫時無法使用。"},
+  {"en":"This preference is unavailable or the preference limit has been reached.","zh":"该偏好已不可用，或偏好数量已达到上限。","tw":"該偏好已無法使用，或偏好數量已達上限。"},
+  {"en":"This reminder changed or is no longer active. Your draft is still available.","zh":"这条提醒已有变化或已结束。草稿已保留。","tw":"這則提醒已有變化或已結束。草稿已保留。"},
+  {"en":"This reminder has changed or is no longer active.","zh":"这条提醒已有变化或已结束。","tw":"這則提醒已有變化或已結束。"},
+  {"en":"This request ID is already in use.","zh":"该请求编号已被使用。","tw":"該請求編號已被使用。"},
+  {"en":"This request already has a follow-up.","zh":"这个请求已经安排了跟进。","tw":"這個請求已經安排了跟進。"},
+  {"en":"This work is outside the assistant conversation.","zh":"这项工作不属于管家主会话。","tw":"這項工作不屬於管家主對話。"},
+  {"en":"Turn on proactive reminders before scheduling a follow-up.","zh":"请开启主动提醒后再安排跟进。","tw":"請開啟主動提醒後再安排跟進。"},
+  {"en":"Unknown proactive reminder command.","zh":"未知的主动提醒操作。","tw":"未知的主動提醒操作。"},
+  {"en":"Use hours and minutes in HH:MM format.","zh":"请按 HH:MM 格式填写时间。","tw":"請按 HH:MM 格式填寫時間。"},
+  {"en":"Authorization is already finishing. Check the connection before trying again.","zh":"授权即将完成。请先检查连接状态。","tw":"授權即將完成。請先檢查連接狀態。"},
+  {"en":"The previous connection was kept. Reconnect the same account with all its granted tools.","zh":"已保留原连接。请使用同一账号重新连接，并选齐原有授权工具。","tw":"已保留原連接。請使用同一帳號重新連接，並選齊原有授權工具。"},
+  {"en":"Disabled on this device. Provider revocation needs to be retried.","zh":"已在本机停用。请重试撤销服务商授权。","tw":"已在本機停用。請重試撤銷服務商授權。"},
+  {"en":"Add this app before using its skill.","zh":"请先添加应用。","tw":"請先新增應用。"},
+  {"en":"This skill does not use an account.","zh":"此技能无需账号。","tw":"此技能無需帳號。"},
+  {"en":"Connect an account before using this skill.","zh":"请先连接账号。","tw":"請先連接帳號。"},
+  {"en":"This account does not have the tools required by the skill.","zh":"账号缺少此技能所需的工具。","tw":"帳號缺少此技能所需的工具。"},
+  {"en":"Allow the required tools for this Bot before using the skill.","zh":"请先为当前 Bot 启用此技能所需的工具。","tw":"請先為目前的 Bot 啟用此技能所需的工具。"},
+  {"en":"Send the skill directly to the current Bot.","zh":"请在当前 Bot 的对话中直接发送此技能。","tw":"請在目前 Bot 的對話中直接傳送此技能。"},
+  {"en": "DingTalk could not verify the credentials. Check the application and try again.", "zh": "钉钉未能验证凭证。请检查应用配置后重试。", "tw": "釘釘未能驗證憑證。請檢查應用程式設定後再試。"},
+  {"en":"DingTalk account not found.","zh":"未找到钉钉账号。","tw":"找不到釘釘帳號。"},
+  {"en":"Disconnect the DingTalk robot before deleting it.","zh":"请先断开钉钉机器人，再删除。","tw":"請先中斷釘釘機器人的連線，再刪除。"},
+  {"en":"Could not remove the DingTalk credential from system storage.","zh":"无法从系统凭证存储中移除钉钉凭证。","tw":"無法從系統憑證儲存空間移除釘釘憑證。"},
+  {"en":"DingTalk access was revoked.","zh":"钉钉授权已撤销。","tw":"釘釘授權已撤銷。"},
+  {"en":"Enter the DingTalk Client ID and Client Secret.","zh":"请输入钉钉 Client ID 和 Client Secret。","tw":"請輸入釘釘 Client ID 和 Client Secret。"},
+  {"en":"This DingTalk robot already has an account. Open it in Chat channels.","zh":"此机器人已接入，请在聊天渠道中打开现有账号。","tw":"此機器人已連接，請在聊天管道開啟現有帳號。"},
+  {"en":"System credential storage is unavailable.","zh":"系统凭证存储不可用。","tw":"系統憑證儲存無法使用。"},
+  {"en":"Invalid DingTalk channel settings.","zh":"钉钉渠道设置无效。","tw":"釘釘管道設定無效。"},
+  {"en":"Invalid DingTalk reply settings.","zh":"钉钉回复设置无效。","tw":"釘釘回覆設定無效。"},
+  {"en":"Verify an organization member before granting access to others.","zh":"请先验证自己的组织成员身份，再授权其他人。","tw":"請先驗證自己的組織成員身分，再授權其他人。"},
+  {"en":"The default Bot does not exist.","zh":"默认 Bot 不存在。","tw":"預設 Bot 不存在。"},
+  {"en":"A routing rule has an invalid conversation type or Bot.","zh":"某条路由规则的会话类型或 Bot 无效。","tw":"某條路由規則的對話類型或 Bot 無效。"},
+  {"en":"Enable this group in DingTalk first.","zh":"请先在钉钉中启用此群。","tw":"請先在釘釘中啟用此群。"},
+  {"en":"Choose at least one group sender.","zh":"请至少允许一位成员。","tw":"請至少允許一位成員。"},
+  {"en":"Use a real mention until this group receives ordinary messages.","zh":"收到此群的普通消息前，请使用真实 @。","tw":"收到此群的一般訊息前，請使用實際的 @。"},
+  {"en":"The wake pattern is invalid.","zh":"唤醒词正则表达式无效。","tw":"喚醒詞規則運算式無效。"},
+  {"en":"Enter an AI card template ID.","zh":"请输入 AI 卡片模板 ID。","tw":"請輸入 AI 卡片範本 ID。"},
+  {"en":"Choose a verified private chat or enabled group.","zh":"请选择已验证的单聊或已启用的群聊。","tw":"請選擇已驗證的私聊或已啟用的群聊。"},
+  {"en":"Verify proactive delivery to this chat first.","zh":"请先验证能否向此会话主动发送。","tw":"請先驗證能否主動傳送到此對話。"},
+  {"en":"This routine already has a DingTalk notification channel.","zh":"此例行任务已经有钉钉通知渠道。","tw":"此例行任務已有釘釘通知管道。"},
+  {"en":"This sender is no longer available. Send a new private message and try again.","zh":"此发件人已不可选，请在钉钉重新发一条私聊消息。","tw":"此傳送者已無法選取，請在釘釘重新傳送一則私聊訊息。"},
+  {"en":"Only a confirmed failed delivery can be resent.","zh":"只有确认未送达的消息可以重发。","tw":"只有確認未送達的訊息可以重新傳送。"},
+  {"en":"Media conversion exceeded its output limit.","zh":"媒体转换结果超过大小上限。","tw":"媒體轉換結果超過大小上限。"},
+  {"en":"DingTalk did not provide access to this file.","zh":"钉钉未授权访问此文件。","tw":"釘釘未授權存取此檔案。"},
+  {"en":"The media server could not be verified.","zh":"无法验证附件服务器。","tw":"無法驗證附件伺服器。"},
+  {"en":"The attachment is unavailable or too large.","zh":"附件不可用或超出大小限制。","tw":"附件無法使用或超過大小限制。"},
+  {"en":"Invalid DingTalk endpoint.","zh":"钉钉接口地址无效。","tw":"釘釘介面位址無效。"},
+  {"en":"DingTalk network request did not complete.","zh":"钉钉网络请求未完成。","tw":"釘釘網路請求未完成。"},
+  {"en":"DingTalk response was incomplete.","zh":"钉钉响应不完整。","tw":"釘釘回應不完整。"},
+  {"en":"DingTalk response was invalid.","zh":"钉钉响应无效。","tw":"釘釘回應無效。"},
+  {"en":"DingTalk credential is unavailable.","zh":"钉钉凭证不可用。","tw":"釘釘憑證無法使用。"},
+  {"en":"DingTalk did not return an access token.","zh":"钉钉未返回访问令牌。","tw":"釘釘未傳回存取權杖。"},
+  {"en":"DingTalk returned an invalid Stream endpoint.","zh":"钉钉返回的 Stream 地址无效。","tw":"釘釘傳回的 Stream 位址無效。"},
+  {"en":"Send new messages in the originating DingTalk conversation.","zh":"请在原钉钉会话发送新消息。","tw":"請在原釘釘對話傳送新訊息。"},
+  {"en":"This tool is not authorized for this DingTalk request.","zh":"此钉钉请求未获准使用该工具。","tw":"此釘釘請求未獲准使用該工具。"},
+  {"en":"The DingTalk request is no longer authorized or its executor is unavailable.","zh":"此钉钉请求的授权已失效，或执行器不可用。","tw":"此釘釘請求的授權已失效，或執行器無法使用。"},
+  {"en":"The DingTalk request is no longer authorized.","zh":"此钉钉请求的授权已失效。","tw":"此釘釘請求的授權已失效。"},
+  {"en": "Cloud connector request did not complete", "zh": "云端连接器请求未完成", "tw": "雲端連接器請求未完成"},
+  {"en": "Cloud connector is unavailable or the request was rejected", "zh": "云端连接器不可用或请求被拒绝", "tw": "雲端連接器無法使用或請求遭拒"},
+  {"en": "Invalid cloud connector response", "zh": "云端连接器响应无效", "tw": "雲端連接器回應無效"},
+  {"en": "Connect this account again after signing in to LoomX", "zh": "请登录 LoomX 后重新连接此账号", "tw": "請登入 LoomX 後重新連接此帳號"},
+  {"en": "Invalid provider authorization response", "zh": "供应商授权响应无效", "tw": "供應商授權回應無效"},
+  {"en": "Cloud account identity was not verified", "zh": "无法核实云端账号身份", "tw": "無法核實雲端帳號身分"},
+  {"en": "GitHub checks this token's permissions for each repository and operation.", "zh": "GitHub 会按实际操作及目标仓库核验此令牌的权限。", "tw": "GitHub 會依實際操作及目標儲存庫驗證此權杖的權限。"},
+  {"en": "Some selected tools were excluded because the GitHub authorization did not grant the required permissions.", "zh": "部分所选工具未启用，因为 GitHub 授权未包含所需权限。", "tw": "部分所選工具未啟用，因為 GitHub 授權未包含所需權限。"},
+  {"en": "Reconnect GitHub so Yobo can check this account's tool permissions.", "zh": "请重新连接 GitHub，让 Yobo 核验此账号的工具权限。", "tw": "請重新連結 GitHub，讓 Yobo 驗證此帳號的工具權限。"},
+  {"en": "GitHub rejected the credential or denied access to the target.", "zh": "GitHub 拒绝了该凭据，或未授予目标的访问权限。", "tw": "GitHub 拒絕了該憑證，或未授予目標的存取權限。"},
+  {"en": "The previous connection was kept because the new connection could not replace it.", "zh": "新连接无法替换原连接，原连接已保留。", "tw": "新連線無法取代原連線，原連線已保留。"},
+  {"en": "Connector schema is not available in this desktop build", "zh": "此桌面版本未内置该连接器的工具定义", "tw": "此桌面版本未內建此連接器的工具定義"},
+  {"en": "Invalid cloud attachment", "zh": "云端附件无效", "tw": "雲端附件無效"},
+  {"en": "Attachment download failed", "zh": "附件下载失败", "tw": "附件下載失敗"},
+  {"en": "Attachment integrity verification failed", "zh": "附件完整性校验失败", "tw": "附件完整性驗證失敗"},
+  {"en": "Frozen attachment changed", "zh": "已冻结的附件发生变化", "tw": "已凍結的附件發生變更"},
+  {"en": "Frozen attachment upload did not complete", "zh": "已冻结附件的上传未完成", "tw": "已凍結附件的上傳未完成"},
+  {"en": "Frozen attachment upload failed", "zh": "已冻结附件上传失败", "tw": "已凍結附件上傳失敗"},
+  {"en": "Cloud approval content could not be verified", "zh": "无法核实云端审批内容", "tw": "無法核實雲端核准內容"},
+  {"en": "Cloud execution result is unknown; it will not be resent", "zh": "云端执行结果未知，不会重新发送", "tw": "雲端執行結果未知，不會重新傳送"},
+  {"en": "Provider receipt is missing", "zh": "供应商回执缺失", "tw": "缺少供應商回執"},
+  {"en": "Cloud connector rejected this operation before completion", "zh": "云端连接器拒绝了此操作，操作未完成", "tw": "雲端連接器拒絕了此操作，操作未完成"},
+  {"en": "Cloud execution result is unknown; query its receipt before creating another operation", "zh": "云端执行结果未知，请先查询回执再发起新操作", "tw": "雲端執行結果未知，請先查詢回執再發起新操作"},
+  {"en": "No hosted receipt is available for this action.", "zh": "此操作没有可核对的云端回执。", "tw": "此操作沒有可核對的雲端回執。"},
+  {"en": "The cloud result is still unknown.", "zh": "云端结果仍待核实。", "tw": "雲端結果仍待核實。"},
+  {"en": "Sign in to LoomX to use cloud connectors", "zh": "请先登录 LoomX 再使用云端连接器", "tw": "請先登入 LoomX 再使用雲端連接器"},
+  {"en": "Unexpected identity redirect", "zh": "身份服务返回了意外跳转", "tw": "身分服務傳回非預期重新導向"},
+  {"en": "Access to accounts.loomx.ai was blocked. Allow access on your network and try again.", "zh": "当前网络阻止访问 accounts.loomx.ai。请允许访问该域名后重试。", "tw": "目前的網路封鎖了 accounts.loomx.ai。請允許存取此網域後再試一次。"},
+  {"en": "LoomX Account is unavailable", "zh": "暂时无法连接 LoomX 账号服务。请检查网络，或稍后重试。", "tw": "暫時無法連線至 LoomX 帳號服務。請檢查網路，或稍後再試。"},
+  {"en": "Invalid identity endpoint", "zh": "身份服务端点无效", "tw": "身分服務端點無效"},
+  {"en": "Could not open the sign-in callback", "zh": "无法启动登录回调监听", "tw": "無法啟動登入回呼監聽"},
+  {"en": "LoomX sign-in did not complete", "zh": "LoomX 登录未完成", "tw": "LoomX 登入未完成"},
+  {"en": "This sign-in method is not linked to a LoomX account. If you already have an account, sign in with your original method and link it in Account Management.", "zh": "此登录方式未关联 LoomX 账号。如果已有账号，请用原有方式登录，再到账号管理中绑定。", "tw": "此登入方式未連結 LoomX 帳號。如果已有帳號，請用原有方式登入，再到帳號管理中連結。"},
+  {"en": "This sign-in method is not linked to a LoomX account. Try another account or sign-in method.", "zh": "此登录方式未关联 LoomX 账号。如果已有账号，请用原有方式登录，再到账号管理中绑定。", "tw": "此登入方式未連結 LoomX 帳號。如果已有帳號，請用原有方式登入，再到帳號管理中連結。"},
+  {"en": "Could not complete sign-in with the selected provider. Try again or use another sign-in method.", "zh": "暂时无法完成第三方登录。请重试，或使用其他登录方式。", "tw": "暫時無法完成第三方登入。請再試一次，或使用其他登入方式。"},
+  {"en": "Invalid LoomX sign-in response", "zh": "LoomX 登录响应无效", "tw": "LoomX 登入回應無效"},
+  {"en": "Invalid LoomX identity", "zh": "LoomX 身份无效", "tw": "LoomX 身分無效"},
+  {"en": "Sign-in was canceled", "zh": "登录已取消", "tw": "登入已取消"},
+  {"en": "Could not revoke this device session. Try again", "zh": "无法撤销此设备会话，请重试", "tw": "無法撤銷此裝置工作階段，請重試"},
+  {"en": "Could not clear system credentials", "zh": "无法清除系统凭据", "tw": "無法清除系統憑證"},
+  {"en": "Sign-in expired. Start again", "zh": "登录已过期，请重新开始", "tw": "登入已過期，請重新開始"},
+  {"en": "Could not start LoomX sign-in.", "zh": "无法开始 LoomX 登录，请重试。", "tw": "無法開始 LoomX 登入，請再試一次。"},
+  {"en": "Could not open your browser. Reopen or copy the sign-in link.", "zh": "无法打开浏览器。请重新打开登录链接，或复制链接到浏览器。", "tw": "無法開啟瀏覽器。請重新開啟登入連結，或將連結複製到瀏覽器。"},
+  {"en": "Invalid sign-in destination.", "zh": "登录目标地址无效", "tw": "登入目標位址無效"},
+  {"en": "Open Yobo desktop to sign in to LoomX", "zh": "请打开 Yobo 桌面应用以登录 LoomX", "tw": "請開啟 Yobo 桌面應用程式以登入 LoomX"},
+  { "en": "Holiday calendar for %d has not been published.", "zh": "%d 年的节假日日历尚未发布。", "tw": "%d 年的假日日曆尚未發布。" },
+  { "en": "Invalid holiday date: %s", "zh": "节假日日期无效：%s", "tw": "假日日期無效：%s" },
+  { "en": "Duplicate holiday date: %s", "zh": "节假日日期重复：%s", "tw": "假日日期重複：%s" },
+  { "en": "Holiday calendar download failed: HTTP %d", "zh": "节假日日历下载失败：HTTP %d", "tw": "假日日曆下載失敗：HTTP %d" },
+  { "en": "Workday schedules require a calendar rule and a CN or US holiday region.", "zh": "工作日调度需要日历规则，并指定中国或美国节假日日历。", "tw": "工作日排程需要日曆規則，並指定中國或美國假日日曆。" },
+  { "en": "A holiday region requires a workday schedule.", "zh": "节假日地区只能用于工作日调度。", "tw": "假日地區只能用於工作日排程。" },
+  { "en": "Specify CN or US for the holiday region; this time zone is ambiguous.", "zh": "无法从此时区确定节假日地区，请指定中国或美国。", "tw": "無法從此時區確定假日地區，請指定中國或美國。" },
+  { "en": "Holiday filtering is supported only for calendar schedules.", "zh": "节假日过滤仅支持日历调度。", "tw": "假日篩選僅支援日曆排程。" },
+  { "en": "US workday schedules must include a day from Monday to Friday.", "zh": "美国工作日调度必须包含周一至周五中的至少一天。", "tw": "美國工作日排程必須包含週一至週五中的至少一天。" },
+  { "en": "No eligible workday is available in the loaded holiday calendar. Waiting for a calendar update.", "zh": "当前节假日日历中没有可执行的工作日，正在等待日历更新。", "tw": "目前假日日曆中沒有可執行的工作日，正在等待日曆更新。" },
+  { "en": "Only the last user message can be edited. Refresh and try again.", "zh": "只能编辑最后一条用户消息，请刷新后重试。", "tw": "只能編輯最後一條使用者訊息，請重新整理後重試。" },
+  { "en": "Finish or stop current work before editing the last message.", "zh": "请先完成或停止当前工作，再编辑最后一条消息。", "tw": "請先完成或停止目前工作，再編輯最後一條訊息。" },
+  { "en": "An edited message cannot answer a question.", "zh": "编辑消息不能同时回答问题。", "tw": "編輯訊息不能同時回答問題。" },
+  { "en": "This agent does not support image attachments.", "zh": "当前执行器不支持图片附件。", "tw": "目前的執行器不支援圖片附件。" },
+  { "en": "Ungrouped cannot be renamed or deleted.", "zh": "未分组不能重命名或删除。", "tw": "未分組無法重新命名或刪除。" },
+  { "en": "The group name is empty or too long.", "zh": "分组名称不能为空，且不能超过 30 个字符。", "tw": "分組名稱不能為空，且不能超過 30 個字元。" },
+  { "en": "Group not found.", "zh": "未找到分组。", "tw": "找不到分組。" },
+  { "en": "You can create up to 100 groups.", "zh": "最多可创建 100 个分组。", "tw": "最多可建立 100 個分組。" },
+  { "en": "Invalid group move direction.", "zh": "分组移动方向无效。", "tw": "分組移動方向無效。" },
+  { "code": "bot_delete_assistant", "en": "The personal assistant cannot be deleted.", "zh": "不能删除个人助理。", "tw": "無法刪除個人助理。" },
+  { "code": "bot_delete_busy", "en": "The Bot is busy. Finish its current work before deleting it.", "zh": "Bot 正忙，请在当前工作结束后再删除。", "tw": "Bot 忙碌中，請在目前工作結束後再刪除。" },
+  {
+    "en": "%s runtime or authentication is unavailable.",
+    "zh": "%s 执行器不可用或尚未认证。",
+    "tw": "%s 執行器無法使用或尚未驗證。"
+  },
+  {
+    "en": "A reported artifact does not belong to this Run.",
+    "zh": "上报的文件不属于本次执行。",
+    "tw": "回報的檔案不屬於本次執行。"
+  },
+  {
+    "en": "A request ID of at most 200 characters is required.",
+    "zh": "请提供不超过 200 个字符的请求 ID。",
+    "tw": "請提供不超過 200 個字元的請求 ID。"
+  },
+  {
+    "en": "A valid interval anchor is required.",
+    "zh": "请提供有效的间隔起始时间。",
+    "tw": "請提供有效的間隔起始時間。"
+  },
+  {
+    "en": "A valid one-time date is required.",
+    "zh": "请提供有效的单次执行日期。",
+    "tw": "請提供有效的單次執行日期。"
+  },
+  {
+    "en": "An explicit IANA time zone is required.",
+    "zh": "请指定 IANA 时区。",
+    "tw": "請指定 IANA 時區。"
+  },
+  {
+    "en": "An explicit input file is missing or changed.",
+    "zh": "指定的输入文件已丢失或发生变化。",
+    "tw": "指定的輸入檔案已遺失或發生變更。"
+  },
+  {
+    "en": "An explicit input file is missing or changed. Save the input again before resuming.",
+    "zh": "指定的输入文件已丢失或发生变化。请重新保存输入后再恢复执行。",
+    "tw": "指定的輸入檔案已遺失或發生變更。請重新儲存輸入後再恢復執行。"
+  },
+  {
+    "en": "An explicit input reference is unavailable.",
+    "zh": "找不到指定的输入文件引用。",
+    "tw": "找不到指定的輸入檔案參照。"
+  },
+  {
+    "en": "An input file does not belong to this conversation.",
+    "zh": "输入文件不属于当前对话。",
+    "tw": "輸入檔案不屬於目前的對話。"
+  },
+  {
+    "en": "Attach the file to the current message before adding it to this routine.",
+    "zh": "请先把文件附到当前消息，再将它添加到例行任务。",
+    "tw": "請先將檔案附加到目前的訊息，再將它新增至例行任務。"
+  },
+  {
+    "en": "Another execution of this routine is still active.",
+    "zh": "此例行任务的另一次执行尚未结束。",
+    "tw": "此例行任務的另一次執行尚未結束。"
+  },
+  {
+    "en": "At most 100 routines can be saved.",
+    "zh": "最多可保存 100 个例行任务。",
+    "tw": "最多可儲存 100 個例行任務。"
+  },
+  {
+    "en": "Choose a valid date and time.",
+    "zh": "请选择有效的日期和时间。",
+    "tw": "請選擇有效的日期和時間。"
+  },
+  {
+    "en": "Confirm that previous native operations have stopped and their effects were checked.",
+    "zh": "请确认之前的本机操作已停止，并已检查其影响。",
+    "tw": "請確認先前的本機操作已停止，並已檢查其影響。"
+  },
+  {
+    "en": "Database backup failed: %w",
+    "zh": "数据库备份失败：%w",
+    "tw": "資料庫備份失敗：%w"
+  },
+  {
+    "en": "Database version %d requires a newer Yobo service.",
+    "zh": "数据库版本 %d 需要更新版本的 Yobo 服务。",
+    "tw": "資料庫版本 %d 需要更新版本的 Yobo 服務。"
+  },
+  {
+    "en": "Execution stopped: active budget or approval deadline expired.",
+    "zh": "执行已停止：运行时限或审批期限已到。",
+    "tw": "執行已停止：執行時限或核准期限已到。"
+  },
+  {
+    "en": "Instructions can be added while work is executing. Answer its question explicitly, or start new work after it ends.",
+    "zh": "执行期间可以补充指令。请直接回答当前问题，或等工作结束后再开始新工作。",
+    "tw": "執行期間可以補充指令。請直接回答目前的問題，或等工作結束後再開始新工作。"
+  },
+  {
+    "en": "Invalid report: provide outcome, summary, and a question when input is needed.",
+    "zh": "报告无效：请提供结果和摘要，需要用户补充时还要给出问题。",
+    "tw": "報告無效：請提供結果和摘要，需要使用者補充時還要提出問題。"
+  },
+  {
+    "en": "Invalid routine operation.",
+    "zh": "例行任务操作无效。",
+    "tw": "例行任務操作無效。"
+  },
+  {
+    "en": "Invalid routine parameters.",
+    "zh": "例行任务参数无效。",
+    "tw": "例行任務參數無效。"
+  },
+  {
+    "en": "No user request is associated with this call.",
+    "zh": "此调用没有关联的用户请求。",
+    "tw": "此呼叫沒有關聯的使用者請求。"
+  },
+  {
+    "en": "Only failed or interrupted work can be continued. Run completed work as a new occurrence.",
+    "zh": "只有失败或中断的工作可以继续。已完成的工作请重新执行。",
+    "tw": "只有失敗或中斷的工作可以繼續。已完成的工作請重新執行。"
+  },
+  {
+    "en": "Only pause and resume are available outside chat.",
+    "zh": "在聊天之外只能暂停或恢复例行任务。",
+    "tw": "在聊天之外只能暫停或恢復例行任務。"
+  },
+  {
+    "en": "Previous execution is missing.",
+    "zh": "找不到上一次执行记录。",
+    "tw": "找不到上一次執行記錄。"
+  },
+  {
+    "en": "Provide a name, instructions, and at most 10 explicit input files.",
+    "zh": "请提供名称、指令，最多可指定 10 个输入文件。",
+    "tw": "請提供名稱、指令，最多可指定 10 個輸入檔案。"
+  },
+  {
+    "en": "Provide a request ID and continuation instructions.",
+    "zh": "请提供请求 ID 和继续执行的指令。",
+    "tw": "請提供請求 ID 和繼續執行的指令。"
+  },
+  {
+    "en": "Question unavailable or expired.",
+    "zh": "问题不可用或已过期。",
+    "tw": "問題無法使用或已過期。"
+  },
+  {
+    "en": "Question unavailable.",
+    "zh": "问题不可用。",
+    "tw": "問題無法使用。"
+  },
+  {
+    "en": "Request ID conflict.",
+    "zh": "请求 ID 冲突。",
+    "tw": "請求 ID 衝突。"
+  },
+  {
+    "en": "Resolve the routine hold before resuming.",
+    "zh": "请先处理例行任务暂停的原因，再恢复执行。",
+    "tw": "請先處理例行任務暫停的原因，再恢復執行。"
+  },
+  {
+    "en": "Routine management requires a current user interaction with this Bot.",
+    "zh": "请在与此 Bot 的当前对话中管理例行任务。",
+    "tw": "請在與此 Bot 的目前對話中管理例行任務。"
+  },
+  {
+    "en": "Routine not found.",
+    "zh": "找不到例行任务。",
+    "tw": "找不到例行任務。"
+  },
+  {
+    "en": "Select at least one weekday.",
+    "zh": "请至少选择一周中的一天。",
+    "tw": "請至少選擇一週中的一天。"
+  },
+  {
+    "en": "Supported actions are pause, pause_stop, resume, run, and delete.",
+    "zh": "支持的操作有 pause、pause_stop、resume、run 和 delete。",
+    "tw": "支援的操作有 pause、pause_stop、resume、run 和 delete。"
+  },
+  {
+    "en": "Supported schedules are once, interval, and calendar.",
+    "zh": "支持单次、固定间隔和日历计划。",
+    "tw": "支援單次、固定間隔和日曆排程。"
+  },
+  {
+    "en": "The Run has stopped or its attempt has changed.",
+    "zh": "本次执行已停止，或已开始新一轮尝试。",
+    "tw": "本次執行已停止，或已開始新一輪嘗試。"
+  },
+  {
+    "en": "The approval deadline has expired.",
+    "zh": "审批期限已过。",
+    "tw": "核准期限已過。"
+  },
+  {
+    "en": "The calendar time is invalid.",
+    "zh": "日历计划的时间无效。",
+    "tw": "日曆排程的時間無效。"
+  },
+  {
+    "en": "The interval must be between 5 and 525600 minutes.",
+    "zh": "间隔必须在 5 到 525600 分钟之间。",
+    "tw": "間隔必須在 5 到 525600 分鐘之間。"
+  },
+  {
+    "en": "The question has expired.",
+    "zh": "问题已过期。",
+    "tw": "問題已過期。"
+  },
+  {
+    "en": "The question is no longer waiting for this answer.",
+    "zh": "此问题已不再等待本次回答。",
+    "tw": "此問題已不再等待本次回答。"
+  },
+  {
+    "en": "The request ID was already used with different parameters.",
+    "zh": "此请求 ID 已用于另一组参数。",
+    "tw": "此請求 ID 已用於另一組參數。"
+  },
+  {
+    "en": "The routine Bot no longer exists.",
+    "zh": "此例行任务的 Bot 已不存在。",
+    "tw": "此例行任務的 Bot 已不存在。"
+  },
+  {
+    "en": "The time zone is invalid.",
+    "zh": "时区无效。",
+    "tw": "時區無效。"
+  },
+  {
+    "en": "There is no result to summarize.",
+    "zh": "没有可供汇总的结果。",
+    "tw": "沒有可供彙整的結果。"
+  },
+  {
+    "en": "This data directory is already open in another Yobo service.",
+    "zh": "另一个 Yobo 服务已打开此数据目录。",
+    "tw": "另一個 Yobo 服務已開啟此資料目錄。"
+  },
+  {
+    "en": "This local time does not exist because of a clock change. Choose another time.",
+    "zh": "因时钟调整，该本地时间不存在。请选择其他时间。",
+    "tw": "因時鐘調整，該本地時間不存在。請選擇其他時間。"
+  },
+  {
+    "en": "This work has exhausted its active time budget. Start a new occurrence.",
+    "zh": "本次工作的运行时间已用完。请开始新的执行。",
+    "tw": "本次工作的執行時間已用完。請開始新的執行。"
+  },
+  {
+    "en": "This work has reached its additional instruction limit.",
+    "zh": "本次工作的补充指令已达上限。",
+    "tw": "本次工作的補充指令已達上限。"
+  },
+  {
+    "en": "This work is no longer accepting reports.",
+    "zh": "本次工作已不再接受报告。",
+    "tw": "本次工作已不再接受報告。"
+  },
+  {
+    "en": "Unknown Router tool.",
+    "zh": "未知的 Router 工具。",
+    "tw": "未知的 Router 工具。"
+  },
+  {
+    "en": "Unknown delivery policy.",
+    "zh": "未知的交付策略。",
+    "tw": "未知的交付策略。"
+  },
+  {
+    "en": "Unknown routine tool.",
+    "zh": "未知的例行任务工具。",
+    "tw": "未知的例行任務工具。"
+  },
+  {
+    "en": "Use HH:MM for the calendar time.",
+    "zh": "请用 HH:MM 格式填写时间。",
+    "tw": "請用 HH:MM 格式填寫時間。"
+  },
+  {
+    "en": "Wait for active executions to stop.",
+    "zh": "请等待正在执行的工作停止。",
+    "tw": "請等待正在執行的工作停止。"
+  },
+  {
+    "en": "Weekdays must be unique values from 0 to 6.",
+    "zh": "星期值必须在 0 到 6 之间，且不能重复。",
+    "tw": "星期值必須在 0 到 6 之間，且不能重複。"
+  },
+  {
+    "en": "Work item not found.",
+    "zh": "找不到工作项。",
+    "tw": "找不到工作項目。"
+  },
+  {
+    "en": "Execution ended without a usable result.",
+    "zh": "执行已结束，未得到可用结果。",
+    "tw": "執行已結束，未得到可用結果。"
+  },
+  {
+    "en": "The result version is unavailable.",
+    "zh": "结果版本不可用。",
+    "tw": "結果版本無法使用。"
+  },
+  {
+    "en": "A previous native execution may still be running. Verify the environment before resuming execution.",
+    "zh": "之前的本机操作可能仍在运行。请核验环境后再恢复执行。",
+    "tw": "先前的本機操作可能仍在執行。請確認環境後再恢復執行。"
+  },
+  {
+    "en": "Cancelled while waiting for input.",
+    "zh": "等待输入时已取消。",
+    "tw": "等待輸入時已取消。"
+  },
+  {
+    "en": "The continuation queue deadline has passed.",
+    "zh": "继续执行的排队时间已到。",
+    "tw": "繼續執行的排隊時間已到。"
+  },
+  {
+    "en": "The first-start deadline has passed.",
+    "zh": "首次启动期限已过。",
+    "tw": "首次啟動期限已過。"
+  },
+  {
+    "en": "The input deadline has expired.",
+    "zh": "输入期限已过。",
+    "tw": "輸入期限已過。"
+  },
+  {
+    "en": "Work accepted; the Router response failed. Results will arrive separately.",
+    "zh": "工作已受理，Router 回复失败。结果将另行送达。",
+    "tw": "工作已受理，Router 回覆失敗。結果將另行送達。"
+  },
+  {
+    "en": "A native execution did not confirm its stop. Check previous commands and files before resuming.",
+    "zh": "本机操作未确认停止。请检查之前的命令和文件，再恢复执行。",
+    "tw": "本機操作未確認停止。請檢查先前的命令和檔案，再恢復執行。"
+  },
+  {
+    "en": "The active execution budget has been exhausted.",
+    "zh": "运行时间已用完。",
+    "tw": "執行時間已用完。"
+  },
+  {
+    "en": "The active execution budget has been exhausted. Additional instructions were not applied.",
+    "zh": "运行时间已用完，补充指令未生效。",
+    "tw": "執行時間已用完，補充指令未生效。"
+  },
+  {
+    "en": "Definition replaced before execution started.",
+    "zh": "任务定义在开始执行前已被替换。",
+    "tw": "任務定義在開始執行前已被取代。"
+  },
+  {
+    "en": "Routine paused before execution started.",
+    "zh": "例行任务在开始执行前已暂停。",
+    "tw": "例行任務在開始執行前已暫停。"
+  },
+  {
+    "en": "Routine paused or deleted before execution started.",
+    "zh": "例行任务在开始执行前已暂停或删除。",
+    "tw": "例行任務在開始執行前已暫停或刪除。"
+  },
+  {
+    "en": "The routine changed. Refresh before saving.",
+    "zh": "例行任务已变更，请刷新后再保存。",
+    "tw": "例行任務已變更，請重新整理後再儲存。"
+  },
+  {
+    "en": "The last execution requires attention. %w",
+    "zh": "上一次执行需要处理：%w",
+    "tw": "上一次執行需要處理：%w"
+  },
+  {
+    "en": "Cannot connect to the local service. Reopen the desktop app.",
+    "zh": "无法连接本地服务，请从桌面应用重新打开。",
+    "tw": "無法連線至本機服務，請從桌面應用程式重新開啟。"
+  },
+  {
+    "en": "Request failed",
+    "zh": "请求失败",
+    "tw": "請求失敗"
+  },
+  {
+    "en": "Request failed (%d)",
+    "zh": "请求失败 (%d)",
+    "tw": "請求失敗 (%d)"
+  },
+  {
+    "en": "Copy failed. Please try again.",
+    "zh": "复制失败，请重试",
+    "tw": "複製失敗，請重試"
+  },
+  {
+    "en": "Attachments must not exceed 20 MiB.",
+    "zh": "附件最大为 20 MiB",
+    "tw": "附件最大為 20 MiB"
+  },
+  {
+    "en": "Local service startup timed out.",
+    "zh": "本地服务启动超时",
+    "tw": "本機服務啟動逾時"
+  },
+  {
+    "en": "Local service failed to start (exit code %s).",
+    "zh": "本地服务未能启动，退出码 %s",
+    "tw": "本機服務無法啟動，結束代碼 %s"
+  },
+  {
+    "en": "Invalid service startup response.",
+    "zh": "无效的服务启动响应",
+    "tw": "無效的服務啟動回應"
+  },
+  {
+    "en": "Local service request failed.",
+    "zh": "本地服务请求失败",
+    "tw": "本機服務請求失敗"
+  },
+  {
+    "en": "Untrusted caller.",
+    "zh": "不可信的调用来源",
+    "tw": "不可信的呼叫來源"
+  },
+  {
+    "en": "Untrusted page.",
+    "zh": "不可信的页面",
+    "tw": "不可信的頁面"
+  },
+  {
+    "en": "Clipboard content is invalid or too large.",
+    "zh": "复制内容无效或过大",
+    "tw": "複製內容無效或過大"
+  },
+  {
+    "en": "Invalid file.",
+    "zh": "无效文件",
+    "tw": "無效檔案"
+  },
+  {
+    "en": "Invalid directory.",
+    "zh": "目录无效",
+    "tw": "目錄無效"
+  },
+  {
+    "en": "Invalid credential format.",
+    "zh": "凭据格式无效",
+    "tw": "憑證格式無效"
+  },
+  {
+    "en": "Secure storage is unavailable. Credentials will only last for this session.",
+    "zh": "系统安全存储不可用，凭据仅在本次会话有效",
+    "tw": "系統安全儲存無法使用，憑證僅在本次工作階段有效"
+  },
+  {
+    "en": "Set up the %s runtime first.",
+    "zh": "请先准备 %s 执行器",
+    "tw": "請先準備 %s 執行器"
+  },
+  {
+    "en": "Sign-in timed out. Please try again.",
+    "zh": "登录超时，请重试",
+    "tw": "登入逾時，請重試"
+  },
+  {
+    "en": "%s sign-in did not complete. Please try again.",
+    "zh": "%s 登录未完成，请重试",
+    "tw": "%s 登入未完成，請重試"
+  },
+  {
+    "en": "Yobo local service stopped",
+    "zh": "Yobo 本地服务已停止",
+    "tw": "Yobo 本機服務已停止"
+  },
+  {
+    "en": "Reopen the app. Your history and files are safe.",
+    "zh": "请重新打开应用。已有历史和文件不会丢失。",
+    "tw": "請重新開啟應用程式。已有歷史記錄和檔案不會遺失。"
+  },
+  {
+    "en": "Could not start Yobo",
+    "zh": "无法启动 Yobo",
+    "tw": "無法啟動 Yobo"
+  },
+  {
+    "en": "Bot instructions are too long.",
+    "tw": "Bot 簡介太長，請縮短後再儲存。",
+    "zh": "Bot 简介太长，请缩短后再保存。"
+  },
+  {
+    "en": "Use one verified DingTalk member ID only for a completed group result.",
+    "tw": "只有回覆釘釘群的已完成結果時，才可以提及一位已確認的群成員。",
+    "zh": "只有回复钉钉群的已完成结果时，才可以提及一位已确认的群成员。"
+  },
+  {
+    "en": "You can create up to 30 personal Bots.",
+    "tw": "首版最多支持 30 個個人 Bot",
+    "zh": "首版最多支持 30 个个人 Bot"
+  },
+  {
+    "code": "bot_not_found",
+    "en": "Bot not found.",
+    "tw": "Bot 不存在",
+    "zh": "Bot 不存在"
+  },
+  {
+    "en": "The Agent has changed. Reopen the model picker.",
+    "tw": "Agent 已變更，請重新打開模型選擇",
+    "zh": "Agent 已变更，请重新打开模型选择"
+  },
+  {
+    "en": "Provide a Bot name, color or avatar to update.",
+    "tw": "請提供要修改的 Bot 名稱、顏色或頭像",
+    "zh": "请提供要修改的 Bot 名称、颜色或头像"
+  },
+  {
+    "en": "Invalid Bot avatar.",
+    "tw": "頭像無效，請換一張圖片",
+    "zh": "头像无效，请换一张图片"
+  },
+  {
+    "en": "Avatar generation failed.",
+    "tw": "頭像產生失敗",
+    "zh": "头像生成失败"
+  },
+  {
+    "en": "The Bot name is empty or too long.",
+    "tw": "Bot 名稱不能為空或過長",
+    "zh": "Bot 名称不能为空或过长"
+  },
+  {
+    "en": "Unsupported engine.",
+    "tw": "不支持的執行器",
+    "zh": "不支持的执行器"
+  },
+  {
+    "en": "The model ID is invalid or too long.",
+    "tw": "模型 ID 無效或過長",
+    "zh": "模型 ID 无效或过长"
+  },
+  {
+    "en": "The Bot is busy. Finish its current work before changing models.",
+    "tw": "Bot 正在工作，請結束當前工作後切換模型",
+    "zh": "Bot 正在工作，请结束当前工作后切换模型"
+  },
+  {
+    "en": "%s configuration has changed or the connection must be rebuilt. Wait for active sessions to finish.",
+    "tw": "%s 配置已變化或連接需要重建，請等待正在執行的會話結束",
+    "zh": "%s 配置已变化或连接需要重建，请等待正在执行的会话结束"
+  },
+  {
+    "en": "%s ACP protocol identity verification failed.",
+    "tw": "%s ACP 協議身份校驗失敗",
+    "zh": "%s ACP 协议身份校验失败"
+  },
+  {
+    "en": "%s does not support session closing and HTTP MCP required for shared processes. Update the engine.",
+    "tw": "%s 版本不支持共享進程所需的會話關閉和 HTTP MCP，請更新執行器",
+    "zh": "%s 版本不支持共享进程所需的会话关闭和 HTTP MCP，请更新执行器"
+  },
+  {
+    "en": "%s session closure was not confirmed: %w",
+    "tw": "%s 會話關閉未確認：%w",
+    "zh": "%s 会话关闭未确认：%w"
+  },
+  {
+    "en": "%s did not return a session ID.",
+    "tw": "%s 沒有返回會話標識",
+    "zh": "%s 没有返回会话标识"
+  },
+  {
+    "en": "%s execution did not complete: %s",
+    "tw": "%s 執行未完成：%s",
+    "zh": "%s 执行未完成：%s"
+  },
+  {
+    "en": "%s did not return a result. Check authentication and execution logs.",
+    "tw": "%s 沒有返回結果，請檢查認證和執行日誌",
+    "zh": "%s 没有返回结果，请检查认证和执行日志"
+  },
+  {
+    "en": "The selected model is unavailable for the current DeepSeek account. Select another model.",
+    "tw": "DeepSeek 當前賬戶未提供所選模型，請重新選擇",
+    "zh": "DeepSeek 当前账户未提供所选模型，请重新选择"
+  },
+  {
+    "en": "The engine exited: %s",
+    "tw": "執行器已退出：%s",
+    "zh": "执行器已退出：%s"
+  },
+  {
+    "en": "The tool is outside the authorized scope.",
+    "tw": "工具不在授權範圍內",
+    "zh": "工具不在授权范围内"
+  },
+  {
+    "en": "The installed Qoder version failed verification.",
+    "tw": "Qoder 安裝後的版本校驗未通過",
+    "zh": "Qoder 安装后的版本校验未通过"
+  },
+  {
+    "en": "Automatic Qoder installation is supported only on macOS and Linux.",
+    "tw": "Qoder 自動安裝僅支持 macOS/Linux",
+    "zh": "Qoder 自动安装仅支持 macOS/Linux"
+  },
+  {
+    "en": "Qoder download failed: HTTP %d",
+    "tw": "Qoder 下載失敗：HTTP %d",
+    "zh": "Qoder 下载失败：HTTP %d"
+  },
+  {
+    "en": "Qoder download manifest version verification failed.",
+    "tw": "Qoder 下載清單版本校驗失敗",
+    "zh": "Qoder 下载清单版本校验失败"
+  },
+  {
+    "en": "The Qoder download manifest is invalid.",
+    "tw": "Qoder 下載清單無效",
+    "zh": "Qoder 下载清单无效"
+  },
+  {
+    "en": "Qoder download integrity verification failed.",
+    "tw": "Qoder 下載完整性校驗失敗",
+    "zh": "Qoder 下载完整性校验失败"
+  },
+  {
+    "en": "The Qoder archive is missing the executable: %w",
+    "tw": "Qoder 歸檔中缺少執行器：%w",
+    "zh": "Qoder 归档中缺少执行器：%w"
+  },
+  {
+    "en": "The executable in the Qoder archive is invalid.",
+    "tw": "Qoder 歸檔中的執行器無效",
+    "zh": "Qoder 归档中的执行器无效"
+  },
+  {
+    "en": "No native Qoder package is available for this system.",
+    "tw": "沒有適用於當前系統的 Qoder 原生包",
+    "zh": "没有适用于当前系统的 Qoder 原生包"
+  },
+  {
+    "en": "This Qoder model does not support the selected reasoning effort. Select another option.",
+    "tw": "該 Qoder 模型不支持此思考強度，請重新選擇",
+    "zh": "该 Qoder 模型不支持此思考强度，请重新选择"
+  },
+  {
+    "en": "Qoder did not confirm the selected reasoning effort. Execution has not started.",
+    "tw": "Qoder 未確認所選思考強度，執行未開始",
+    "zh": "Qoder 未确认所选思考强度，执行未开始"
+  },
+  {
+    "en": "This model does not support the selected speed mode. Select another option.",
+    "tw": "該模型不支持此加速模式，請重新選擇",
+    "zh": "该模型不支持此加速模式，请重新选择"
+  },
+  {
+    "en": "This Agent does not support the selected reasoning effort.",
+    "tw": "該 Agent 不支持此思考強度",
+    "zh": "该 Agent 不支持此思考强度"
+  },
+  {
+    "en": "This model does not support the selected reasoning effort. Select another option.",
+    "tw": "該模型不支持此思考強度，請重新選擇",
+    "zh": "该模型不支持此思考强度，请重新选择"
+  },
+  {
+    "en": "This Antigravity model is unavailable. Reopen the model picker and select another model.",
+    "tw": "此 Antigravity 模型目前不可用，請重新打開模型選擇器並選擇其他模型",
+    "zh": "此 Antigravity 模型目前不可用，请重新打开模型选择器并选择其他模型"
+  },
+  {
+    "code": "This model is unavailable. Reopen the model picker and select another model.",
+    "en": "This model is unavailable. Refresh the model list and select another model.",
+    "tw": "此模型目前不可用，請重新整理模型清單並選擇其他模型",
+    "zh": "此模型目前不可用，请刷新模型列表并选择其他模型"
+  },
+  {
+    "en": "The engine returned a repeated model-list page.",
+    "tw": "執行器返回了重復的模型列表分頁",
+    "zh": "执行器返回了重复的模型列表分页"
+  },
+  {
+    "en": "The Codex installation has changed. Restart Yobo to use the new version.",
+    "tw": "Codex 安裝已變化，請重啓 Yobo 後使用新版本",
+    "zh": "Codex 安装已变化，请重启 Yobo 后使用新版本"
+  },
+  {
+    "en": "This role is not authorized to use this tool.",
+    "tw": "該角色沒有此工具的權限",
+    "zh": "该角色没有此工具的权限"
+  },
+  {
+    "code": "Codex session creation timed out before the prompt was sent: context deadline exceeded",
+    "en": "Codex took too long to create a session. The request was not sent.",
+    "tw": "Codex 建立會話逾時，本次指令尚未送出。",
+    "zh": "Codex 创建会话超时，本次指令未发送。"
+  },
+  {
+    "en": "Codex did not confirm an ephemeral thread.",
+    "tw": "Codex 未確認使用臨時對話，已停止傳送。",
+    "zh": "Codex 未确认使用临时对话，已停止发送。"
+  },
+  {
+    "en": "Codex did not return a session ID.",
+    "tw": "Codex 沒有返回會話標識",
+    "zh": "Codex 没有返回会话标识"
+  },
+  {
+    "en": "Codex execution did not complete: %s %s",
+    "tw": "Codex 執行未完成：%s %s",
+    "zh": "Codex 执行未完成：%s %s"
+  },
+  {
+    "en": "The Codex connection was interrupted: %s",
+    "tw": "Codex 連接中斷：%s",
+    "zh": "Codex 连接中断：%s"
+  },
+  {
+    "en": "Too many Bots were selected.",
+    "tw": "指定的 Bot 過多",
+    "zh": "指定的 Bot 过多"
+  },
+  {
+    "en": "The delegation target does not exist.",
+    "tw": "委派目標不存在",
+    "zh": "委派目标不存在"
+  },
+  {
+    "en": "Multiple Bots have the same name. Type @ and choose from the list.",
+    "tw": "存在同名 Bot，請輸入 @ 並從候選列表選擇",
+    "zh": "存在同名 Bot，请输入 @ 并从候选列表选择"
+  },
+  {
+    "en": "The Bot mention is invalid. Select the Bot again before sending.",
+    "tw": "Bot 提及無效，請重新選擇後發送",
+    "zh": "Bot 提及无效，请重新选择后发送"
+  },
+  {
+    "en": "The initiating Run has stopped.",
+    "tw": "發起方已停止",
+    "zh": "发起方已停止"
+  },
+  {
+    "en": "The target Bot does not exist.",
+    "tw": "目標 Bot 不存在",
+    "zh": "目标 Bot 不存在"
+  },
+  {
+    "en": "Some delegations failed: %s; summary failed: %w",
+    "tw": "部分委派失敗：%s；匯總失敗：%w",
+    "zh": "部分委派失败：%s；汇总失败：%w"
+  },
+  {
+    "en": "Bot execution completed, but the summary is not ready: %w",
+    "tw": "Bot 執行已完成，摘要暫未完成：%w",
+    "zh": "Bot 执行已完成，摘要暂未完成：%w"
+  },
+  {
+    "en": "Some delegations failed: %s",
+    "tw": "部分委派失敗：%s",
+    "zh": "部分委派失败：%s"
+  },
+  {
+    "en": "The request is invalid or too large.",
+    "tw": "請求內容無效或過大",
+    "zh": "请求内容无效或过大"
+  },
+  {
+    "en": "The request must contain exactly one JSON object.",
+    "tw": "請求只能包含一個 JSON 對象",
+    "zh": "请求只能包含一个 JSON 对象"
+  },
+  {
+    "en": "Invalid theme.",
+    "tw": "無效主題",
+    "zh": "无效主题"
+  },
+  {
+    "en": "Invalid language.",
+    "tw": "無效語言",
+    "zh": "无效语言"
+  },
+  {
+    "en": "Text preview is unavailable for this file. Open the file to view it.",
+    "tw": "該文件暫不支持文本預覽，請打開文件查看。",
+    "zh": "该文件暂不支持文本预览，请打开文件查看。"
+  },
+  {
+    "en": "Choose an absolute path for the working directory.",
+    "tw": "請選擇絕對路徑工作目錄",
+    "zh": "请选择绝对路径工作目录"
+  },
+  {
+    "en": "Text preview is unavailable for this file.",
+    "tw": "此檔案無法預覽文字。",
+    "zh": "该文件暂不支持文本预览。"
+  },
+  {
+    "en": "The working directory cannot be accessed: %w",
+    "tw": "工作目錄無法訪問：%w",
+    "zh": "工作目录无法访问：%w"
+  },
+  {
+    "en": "The working directory does not exist or is not a directory.",
+    "tw": "工作目錄不存在或不是目錄",
+    "zh": "工作目录不存在或不是目录"
+  },
+  {
+    "en": "The message is empty, too long, or has too many attachments.",
+    "tw": "消息為空、過長或附件過多",
+    "zh": "消息为空、过长或附件过多"
+  },
+  {
+    "en": "The request_id has already been used for a different request.",
+    "tw": "request_id 已用於不同請求",
+    "zh": "request_id 已用于不同请求"
+  },
+  {
+    "en": "Conversation not found.",
+    "tw": "對話不存在",
+    "zh": "对话不存在"
+  },
+  {
+    "en": "Too many messages are waiting. Finish existing work first.",
+    "tw": "等待消息過多，請先處理現有工作",
+    "zh": "等待消息过多，请先处理现有工作"
+  },
+  {
+    "en": "The attachment does not belong to this conversation.",
+    "tw": "附件不屬於當前對話",
+    "zh": "附件不属于当前对话"
+  },
+  {
+    "en": "The quoted message is unavailable or too long.",
+    "tw": "引用的訊息已無法使用，或引用內容過長",
+    "zh": "引用的消息已不可用，或引用内容过长"
+  },
+  {
+    "en": "This question has already been answered or belongs to another conversation. Refresh and try again.",
+    "tw": "此問題已回答或不屬於當前對話，請刷新後重試",
+    "zh": "此问题已回答或不属于当前对话，请刷新后重试"
+  },
+  {
+    "en": "The attachment could not be read or is too large.",
+    "tw": "讀取附件失敗或文件過大",
+    "zh": "读取附件失败或文件过大"
+  },
+  {
+    "en": "File not found.",
+    "tw": "文件不存在",
+    "zh": "文件不存在"
+  },
+  {
+    "en": "Run not found.",
+    "tw": "執行不存在",
+    "zh": "执行不存在"
+  },
+  {
+    "en": "A question has been sent to the user. End this turn and wait for a reply.",
+    "tw": "已向用戶提問，請結束本輪並等待回復",
+    "zh": "已向用户提问，请结束本轮并等待回复"
+  },
+  {
+    "en": "Work has already been created for this request. Wait for the result; recursive or duplicate delegation is not allowed.",
+    "tw": "本次請求已經創建工作；等待結果，不可遞歸或重復委派",
+    "zh": "本次请求已经创建工作；等待结果，不可递归或重复委派"
+  },
+  {
+    "en": "The work goal is empty or too long.",
+    "tw": "工作目標不能為空且不能超過 16000 字符",
+    "zh": "工作目标不能为空且不能超过 16000 字符"
+  },
+  {
+    "en": "The user has not authorized this delegation target. Ask the user to select a Bot with @.",
+    "tw": "用戶未授權此委派目標。請用戶使用 @ 指定 Bot。",
+    "zh": "用户未授权此委派目标。请用户使用 @ 指定 Bot。"
+  },
+  {
+    "en": "The delegation target must be another Bot.",
+    "tw": "委派目標必須是另一 Bot",
+    "zh": "委派目标必须是另一 Bot"
+  },
+  {
+    "en": "Delegation or execution failed: %s",
+    "tw": "委派/執行失敗：%s",
+    "zh": "委派/执行失败：%s"
+  },
+  {
+    "en": "Files have been generated, but the summary is not ready: %w",
+    "tw": "文件已生成，摘要暫未完成：%w",
+    "zh": "文件已生成，摘要暂未完成：%w"
+  },
+  {
+    "en": "A summary is already being generated.",
+    "tw": "摘要正在生成",
+    "zh": "摘要正在生成"
+  },
+  {
+    "en": "There is no summary to retry.",
+    "tw": "沒有需要重試的摘要",
+    "zh": "没有需要重试的摘要"
+  },
+  {
+    "en": "Execution completed, but the summary retry failed: %s",
+    "tw": "執行已完成，摘要重試失敗：%s",
+    "zh": "执行已完成，摘要重试失败：%s"
+  },
+  {
+    "en": "Invalid webpage URL.",
+    "tw": "無效的網頁地址",
+    "zh": "无效的网页地址"
+  },
+  {
+    "en": "Webpage previews support only standard HTTP and HTTPS ports.",
+    "tw": "網頁預覽僅支持標準 HTTP/HTTPS 端口",
+    "zh": "网页预览仅支持标准 HTTP/HTTPS 端口"
+  },
+  {
+    "en": "The webpage address could not be resolved.",
+    "tw": "無法解析網頁地址",
+    "zh": "无法解析网页地址"
+  },
+  {
+    "en": "Local and private network addresses cannot be previewed.",
+    "tw": "不預覽本地或專用網絡地址",
+    "zh": "不预览本地或专用网络地址"
+  },
+  {
+    "en": "The webpage redirected too many times.",
+    "tw": "網頁重定向過多",
+    "zh": "网页重定向过多"
+  },
+  {
+    "en": "The webpage has no available HTML preview.",
+    "tw": "網頁沒有可用的 HTML 預覽",
+    "zh": "网页没有可用的 HTML 预览"
+  },
+  {
+    "en": "Invalid question format.",
+    "tw": "問題格式無效",
+    "zh": "问题格式无效"
+  },
+  {
+    "en": "Provide a question with 2 to 6 options.",
+    "tw": "請提供一個問題和 2 至 6 個選項",
+    "zh": "请提供一个问题和 2 至 6 个选项"
+  },
+  {
+    "en": "Question options must be nonempty, unique, and at most 300 bytes.",
+    "tw": "問題選項不能為空、重復或超過 300 字節",
+    "zh": "问题选项不能为空、重复或超过 300 字节"
+  },
+  {
+    "en": "The conversation has stopped.",
+    "tw": "對話已停止",
+    "zh": "对话已停止"
+  },
+  {
+    "en": "A question is already awaiting an answer. Wait for the user to reply.",
+    "tw": "已有待回答的問題，請等待用戶回復",
+    "zh": "已有待回答的问题，请等待用户回复"
+  },
+  {
+    "en": "The path must be within the authorized working directory.",
+    "tw": "路徑必須位於本次授權工作目錄內",
+    "zh": "路径必须位于本次授权工作目录内"
+  },
+  {
+    "en": "Only regular files can be read.",
+    "tw": "只能讀取普通文件",
+    "zh": "只能读取普通文件"
+  },
+  {
+    "en": "The file exceeds the %d-byte limit.",
+    "tw": "文件超過 %d 字節限制",
+    "zh": "文件超过 %d 字节限制"
+  },
+  {
+    "en": "The Run has stopped.",
+    "tw": "執行已停止",
+    "zh": "执行已停止"
+  },
+  {
+    "en": "The attachment is not authorized for this work.",
+    "tw": "附件未授權給此次工作",
+    "zh": "附件未授权给此次工作"
+  },
+  {
+    "en": "The text attachment exceeds 128 KiB. Split it into smaller files.",
+    "tw": "文本附件超過 128 KiB，請拆分資料",
+    "zh": "文本附件超过 128 KiB，请拆分资料"
+  },
+  {
+    "en": "The attachment is binary. Provide a text version or use an approved conversion command in the working directory.",
+    "tw": "附件為二進制文件；請先提供文本格式，或在工作目錄內使用已批准的轉換命令",
+    "zh": "附件为二进制文件；请先提供文本格式，或在工作目录内使用已批准的转换命令"
+  },
+  {
+    "en": "Attachment not found.",
+    "tw": "附件不存在",
+    "zh": "附件不存在"
+  },
+  {
+    "en": "The working directory is inaccessible: %w",
+    "tw": "工作目錄不可訪問：%w",
+    "zh": "工作目录不可访问：%w"
+  },
+  {
+    "en": "Content must be text and must not exceed 1 MiB.",
+    "tw": "內容必須為文本，且不超過 1 MiB",
+    "zh": "内容必须为文本，且不超过 1 MiB"
+  },
+  {
+    "en": "The file changed while awaiting approval. Read it again and request a new approval.",
+    "tw": "文件內容已在審批期間改變，請重新讀取併發起審批",
+    "zh": "文件内容已在审批期间改变，请重新读取并发起审批"
+  },
+  {
+    "en": "The command is empty or too long.",
+    "tw": "命令為空或過長",
+    "zh": "命令为空或过长"
+  },
+  {
+    "en": "Unknown tool.",
+    "tw": "未知工具",
+    "zh": "未知工具"
+  },
+  {
+    "en": "Approval record not found.",
+    "tw": "審批記錄不存在",
+    "zh": "审批记录不存在"
+  },
+  {
+    "en": "The user rejected this operation. Do not bypass the rejection to perform the same operation.",
+    "tw": "用戶拒絕本次操作；不得繞過拒絕執行同一操作",
+    "zh": "用户拒绝本次操作；不得绕过拒绝执行同一操作"
+  },
+  {
+    "en": "The approval has expired.",
+    "tw": "審批已過期",
+    "zh": "审批已过期"
+  },
+  {
+    "en": "The approval has expired. Request the operation again.",
+    "tw": "審批已過期，請重新發起操作",
+    "zh": "审批已过期，请重新发起操作"
+  },
+  {
+    "en": "Invalid approval decision.",
+    "tw": "無效審批結果",
+    "zh": "无效审批结果"
+  },
+  {
+    "en": "The approval does not exist or the operation has changed.",
+    "tw": "審批不存在或操作已改變",
+    "zh": "审批不存在或操作已改变"
+  },
+  {
+    "en": "The Run has stopped or the approval is no longer valid.",
+    "tw": "執行已停止或審批已失效",
+    "zh": "执行已停止或审批已失效"
+  },
+  {
+    "en": "The approval has already been handled.",
+    "tw": "審批已被處理",
+    "zh": "审批已被处理"
+  },
+  {
+    "en": "The command failed: %w\n%s",
+    "tw": "命令失敗：%w\n%s",
+    "zh": "命令失败：%w\n%s"
+  },
+  {
+    "en": "The document text is too large.",
+    "tw": "文檔正文過大",
+    "zh": "文档正文过大"
+  },
+  {
+    "en": "The document text exceeds 128 KiB. Split it into smaller files.",
+    "tw": "文檔正文超過 128 KiB，請拆分資料",
+    "zh": "文档正文超过 128 KiB，请拆分资料"
+  },
+  {
+    "en": "The file is not a valid Word document.",
+    "tw": "文件不是有效的 Word 文檔",
+    "zh": "文件不是有效的 Word 文档"
+  },
+  {
+    "en": "The database was restored. Check previous executions before resuming.",
+    "tw": "資料庫已從備份還原。請核對先前的執行，再恢復派發。",
+    "zh": "数据库已从备份恢复。请核对之前的执行，再恢复派发。"
+  },
+  {
+    "en": "Refresh the environment check to review the current recovery.",
+    "tw": "請重新開啟環境核對，查看目前的還原狀態。",
+    "zh": "请重新打开环境核对，查看当前的恢复状态。"
+  },
+  {
+    "en": "Result needs review after restoring the backup. Starting a new task may repeat previous changes or sends.",
+    "tw": "備份還原後結果待核對。啟動新任務可能重複先前的修改或傳送。",
+    "zh": "备份恢复后结果待核对。启动新任务可能重复之前的修改或发送。"
+  },
+  {
+    "en": "Yobo restarted and cannot confirm the previous execution state. Check existing files before continuing.",
+    "tw": "應用已重啓，無法確認此前執行狀態。請檢查已有文件後再繼續。",
+    "zh": "应用已重启，无法确认此前执行状态。请检查已有文件后再继续。"
+  },
+  {
+    "en": "Yobo is already using this data directory.",
+    "tw": "Yobo 已在使用此數據目錄",
+    "zh": "Yobo 已在使用此数据目录"
+  },
+  {
+    "en": "Workspace synchronization is stopped",
+    "zh": "工作区同步已停止",
+    "tw": "工作區同步已停止"
+  },
+  {
+    "en": "Settings are not loaded",
+    "zh": "设置尚未加载",
+    "tw": "設定尚未載入"
+  },
+  {
+    "en": "Unable to start the runtime. Check its path and try again.",
+    "zh": "无法启动执行器，请检查路径或重试。",
+    "tw": "無法啟動執行器，請檢查路徑或重試。"
+  },
+  {
+    "en": "Install or update Antigravity CLI, then detect agents again.",
+    "zh": "请安装或更新 Antigravity CLI，然后重新检测。",
+    "tw": "請安裝或更新 Antigravity CLI，然後重新偵測。"
+  },
+  {
+    "en": "Install Qoder CLI, add qoder.exe or qodercli.exe to PATH or set its path here.",
+    "zh": "请安装 Qoder CLI，将 qoder.exe 或 qodercli.exe 加入 PATH，或在这里填写路径。",
+    "tw": "請安裝 Qoder CLI，將 qoder.exe 或 qodercli.exe 加入 PATH，或在這裡填寫路徑。"
+  },
+  {
+    "en": "Install Node.js with npm and add it to PATH, then try again.",
+    "zh": "请安装包含 npm 的 Node.js 并将其加入 PATH，然后重试。",
+    "tw": "請安裝包含 npm 的 Node.js 並將其加入 PATH，然後重試。"
+  },
+  {
+    "en": "Node.js is required for this runtime",
+    "zh": "此执行器需要 Node.js",
+    "tw": "此執行器需要 Node.js"
+  },
+  {
+    "en": "Unable to start Antigravity ACP. Check the executable and try again.",
+    "zh": "无法启动 Antigravity ACP，请检查程序路径后重试。",
+    "tw": "無法啟動 Antigravity ACP，請檢查程式路徑後重試。"
+  },
+  {
+    "en": "The runtime returned no version information. Check its path and try again.",
+    "zh": "执行器未返回版本信息，请检查路径或重试。",
+    "tw": "執行器未返回版本資訊，請檢查路徑或重試。"
+  },
+  {
+    "en": "%s is not ready (%s). Complete setup and authentication in Settings.",
+    "zh": "%s 尚未就绪（%s）。请在设置中完成准备与认证。",
+    "tw": "%s 尚未就緒（%s）。請在設定中完成準備與認證。"
+  },
+  {
+    "en": "Download or installation failed: %w. Check your network and try again.",
+    "zh": "下载或安装失败：%w；请检查网络后重试",
+    "tw": "下載或安裝失敗：%w；請檢查網路後重試"
+  },
+  {
+    "en": "The installed runtime failed version verification.",
+    "zh": "安装后的版本校验未通过",
+    "tw": "安裝後的版本校驗未通過"
+  },
+  {
+    "en": "Automatic runtime installation is supported only on macOS and Linux.",
+    "zh": "当前自动运行时安装仅支持 macOS/Linux",
+    "tw": "目前自動執行環境安裝僅支援 macOS/Linux"
+  },
+  {
+    "en": "Unsupported processor architecture.",
+    "zh": "不支持的处理器架构",
+    "tw": "不支援的處理器架構"
+  },
+  {
+    "en": "Download failed: HTTP %d",
+    "zh": "下载失败：HTTP %d",
+    "tw": "下載失敗：HTTP %d"
+  },
+  {
+    "en": "Node download integrity verification failed.",
+    "zh": "Node 下载完整性校验失败",
+    "tw": "Node 下載完整性校驗失敗"
+  },
+  {
+    "en": "Invalid path in the runtime archive.",
+    "zh": "运行时归档路径非法",
+    "tw": "執行環境封存檔路徑無效"
+  },
+  {
+    "en": "Invalid link in the runtime archive.",
+    "zh": "运行时归档链接非法",
+    "tw": "執行環境封存檔連結無效"
+  },
+  {
+    "en": "The session has ended or does not exist.",
+    "zh": "会话已结束或不存在",
+    "tw": "會話已結束或不存在"
+  },
+  {
+    "en": "%s: Execution record is missing.",
+    "zh": "%s：执行记录丢失",
+    "tw": "%s：執行記錄遺失"
+  },
+  {
+    "en": "Preparing pinned version %s",
+    "zh": "正在准备固定版本 %s",
+    "tw": "正在準備固定版本 %s"
+  },
+  {"en":"Provider request invalid","zh":"供应商请求无效","tw":"供應商請求無效"},
+  {"en":"Provider connection failed or timed out","zh":"供应商连接失败或超时","tw":"供應商連接失敗或超時"},
+  {"en":"Provider returned HTTP %d; check authorization or rate limits","zh":"供应商返回 HTTP %d，请检查授权或限流","tw":"供應商返回 HTTP %d，請檢查授權或限流"},
+  {"en":"Provider response too large","zh":"供应商响应过大","tw":"供應商響應過大"},
+  {"en":"Provider response is invalid","zh":"供应商响应无效","tw":"供應商響應無效"},
+  {"en":"Use browser authorization for Gmail and GitHub","zh":"Gmail 和 GitHub 请使用浏览器授权","tw":"Gmail 和 GitHub 請使用瀏覽器授權"},
+  {"en":"Provider did not return a verified authorization destination","zh":"供应商未返回可验证的授权地址","tw":"供應商未返回可驗證的授權地址"},
+  {"en":"System credential storage is unavailable","zh":"系统凭证库不可用","tw":"系統憑證庫不可用"},
+  {"en":"Account credential unavailable; connect again","zh":"账号凭证不可用，请重新连接","tw":"帳號憑證不可用，請重新連接"},
+  {"en":"Provider account ownership mismatch","zh":"供应商账号归属不匹配","tw":"供應商帳號歸屬不匹配"},
+  {"en":"Provider account is not active","zh":"供应商账号尚未激活或已失效","tw":"供應商帳號尚未激活或已失效"},
+  {"en":"Upstream returned HTTP %d","zh":"上游返回 HTTP %d","tw":"上游返回 HTTP %d"},
+  {"en":"Upstream response invalid","zh":"上游响应无效","tw":"上游響應無效"},
+  {"en":"Gmail identity could not be verified. The preview auth config must include gmail.readonly as well as the separately selected gmail.send scope","zh":"无法核验 Gmail 身份。预览版授权配置需要 gmail.readonly；发送另需选择 gmail.send 范围","tw":"無法核驗 Gmail 身份。預覽版授權配置需要 gmail.readonly；發送另需選擇 gmail.send 範圍"},
+  {"en":"Invalid Gmail message reference","zh":"Gmail 邮件引用无效","tw":"Gmail 郵件引用無效"},
+  {"en":"Message no longer belongs to the selected label","zh":"邮件已不属于所选标签","tw":"郵件已不屬於所選標籤"},
+  {"en":"Use a stable GitHub repository ID","zh":"请使用稳定的 GitHub 仓库 ID","tw":"請使用穩定的 GitHub 倉庫 ID"},
+  {"en":"Repository identity mismatch","zh":"仓库身份不匹配","tw":"倉庫身份不匹配"},
+  {"en":"Unsupported mail read","zh":"不支持此邮件读取操作","tw":"不支持此郵件讀取操作"},
+  {"en":"Invalid issue","zh":"Issue 无效","tw":"Issue 無效"},
+  {"en":"Invalid PR","zh":"PR 无效","tw":"PR 無效"},
+  {"en":"Unsupported GitHub action","zh":"不支持此 GitHub 操作","tw":"不支持此 GitHub 操作"},
+  {"en":"Cross-repository PR references are outside this permission","zh":"跨仓库 PR 引用超出了许可范围","tw":"跨倉庫 PR 引用超出了許可範圍"},
+  {"en":"Invalid response","zh":"响应无效","tw":"響應無效"},
+  {"en":"Unsupported write","zh":"不支持此写入操作","tw":"不支持此寫入操作"},
+  {"en":"Reply recipient does not match the original message","zh":"回复收件人与原信不匹配","tw":"回復收件人與原信不匹配"},
+  {"en":"Original message has no valid Message-ID","zh":"原信缺少有效的 Message-ID","tw":"原信缺少有效的 Message-ID"},
+  {"en":"Provide a title and bounded complete body","zh":"请提供标题及大小受限的完整正文","tw":"請提供標題及大小受限的完整正文"},
+  {"en":"GitHub updates are disabled: this provider has no verified atomic conditional update","zh":"GitHub 更新暂未开放：尚未验证供应商的原子条件写能力","tw":"GitHub 更新暫未開放：尚未驗證供應商的原子條件寫能力"},
+  {"en":"Choose distinct existing branches from this repository","zh":"请选择该仓库中两条不同的已有分支","tw":"請選擇該倉庫中兩條不同的已有分支"},
+  {"en":"Branch version unavailable","zh":"无法取得分支版本","tw":"無法取得分支版本"},
+  {"en":"Credential unavailable; revoke from the provider","zh":"凭证不可用，请到供应商处撤销授权","tw":"憑證不可用，請到供應商處撤銷授權"},
+  {"en":"Authorization attempt expired; try again","zh":"本次授权尝试已过期，请重试","tw":"本次授權嘗試已過期，請重試"},
+  {"en":"Mailbox credential unavailable; connect again","zh":"邮箱凭证不可用，请重新连接","tw":"郵箱憑證不可用，請重新連接"},
+  {"en":"IMAP connection failed. Check your network, VPN or firewall allows port 993, then retry. This does not indicate an invalid authorization code.","zh":"无法连接 IMAP 服务器。请检查网络、VPN 或防火墙是否允许连接邮箱服务器的 993 端口，然后重试。此错误不代表授权码有误。","tw":"無法連接 IMAP 伺服器。請檢查網路、VPN 或防火牆是否允許連接郵箱伺服器的 993 連接埠，然後重試。此錯誤不代表授權碼有誤。"},
+  {"en":"IMAP server did not respond normally. Try again later; if this persists, check your network or mailbox service status.","zh":"IMAP 服务器未能正常响应。请稍后重试；若持续失败，请检查网络或邮箱服务状态。","tw":"IMAP 伺服器未能正常回應。請稍後重試；若持續失敗，請檢查網路或郵箱服務狀態。"},
+  {"en":"IMAP sign-in rejected. Open mailbox settings and enable IMAP/SMTP; POP3/SMTP alone is not enough. If already enabled, verify the email address and its current client authorization code, then retry.","zh":"邮箱拒绝了 IMAP 登录。请点击「打开邮箱设置」，确认「IMAP/SMTP服务」已开启（仅开启「POP3/SMTP服务」不够）。若已开启，请核对邮箱地址和该账号当前有效的客户端授权码，然后重试。","tw":"郵箱拒絕了 IMAP 登入。請點擊「開啟郵箱設定」，確認「IMAP/SMTP服務」已開啟（僅開啟「POP3/SMTP服務」不夠）。若已開啟，請核對郵箱地址及該帳號目前有效的客戶端授權碼，然後重試。"},
+  {"en":"SMTP connection failed. Check your network, VPN or firewall allows port 465, then retry. This does not indicate an invalid authorization code.","zh":"无法连接 SMTP 服务器。请检查网络、VPN 或防火墙是否允许连接邮箱服务器的 465 端口，然后重试。此错误不代表授权码有误。","tw":"無法連接 SMTP 伺服器。請檢查網路、VPN 或防火牆是否允許連接郵箱伺服器的 465 連接埠，然後重試。此錯誤不代表授權碼有誤。"},
+  {"en":"SMTP server did not respond normally. Try again later; if this persists, check your network or mailbox service status.","zh":"SMTP 服务器未能正常响应。请稍后重试；若持续失败，请检查网络或邮箱服务状态。","tw":"SMTP 伺服器未能正常回應。請稍後重試；若持續失敗，請檢查網路或郵箱服務狀態。"},
+  {"en":"SMTP sign-in rejected. Open mailbox settings and enable IMAP/SMTP or POP3/SMTP. If already enabled, verify the email address and its current client authorization code, then retry.","zh":"邮箱拒绝了 SMTP 登录。请点击「打开邮箱设置」，确认「IMAP/SMTP服务」或「POP3/SMTP服务」已开启。若已开启，请核对邮箱地址和该账号当前有效的客户端授权码，然后重试。","tw":"郵箱拒絕了 SMTP 登入。請點擊「開啟郵箱設定」，確認「IMAP/SMTP服務」或「POP3/SMTP服務」已開啟。若已開啟，請核對郵箱地址及該帳號目前有效的客戶端授權碼，然後重試。"},
+  {"en":"%s connection interrupted. Check your network, VPN or firewall, then retry.","zh":"%s 连接中断或超时。请检查网络、VPN 或防火墙，然后重试。此错误不代表授权码有误。","tw":"%s 連接中斷或逾時。請檢查網路、VPN 或防火牆，然後重試。此錯誤不代表授權碼有誤。"},
+  {"en":"Use an @%s.com account","zh":"请使用 @%s.com 账号","tw":"請使用 @%s.com 帳號"},
+  {"en":"Provide a client authorization code, not the web login password","zh":"请输入客户端授权码，不要输入网页登录密码","tw":"請輸入客戶端授權碼，不要輸入網頁登錄密碼"},
+  {"en":"System credential storage is unavailable; the authorization code was not saved","zh":"系统凭证库不可用，授权码未保存","tw":"系統憑證庫不可用，授權碼未保存"},
+  {"en":"Message reference expired or belongs to another mailbox or folder","zh":"邮件引用已失效，或属于另一个邮箱、文件夹","tw":"郵件引用已失效，或屬於另一個郵箱、文件夾"},
+  {"en":"Selected folder is unavailable","zh":"所选文件夹不可用","tw":"所選文件夾不可用"},
+  {"en":"IMAP fetch failed","zh":"IMAP 邮件读取失败","tw":"IMAP 郵件讀取失敗"},
+  {"en":"Message exceeds the supported size","zh":"邮件超出支持的大小","tw":"郵件超出支持的大小"},
+  {"en":"Message is no longer available","zh":"邮件已不可用","tw":"郵件已不可用"},
+  {"en":"Message format is unsupported","zh":"不支持该邮件格式","tw":"不支持該郵件格式"},
+  {"en":"Message nesting exceeds the supported limit","zh":"邮件嵌套层数超出支持范围","tw":"郵件嵌套層數超出支持範圍"},
+  {"en":"Invalid multipart message","zh":"多部分邮件格式无效","tw":"多部分郵件格式無效"},
+  {"en":"Message decoding failed","zh":"邮件解码失败","tw":"郵件解碼失敗"},
+  {"en":"Unsupported mail search","zh":"不支持此邮件搜索操作","tw":"不支持此郵件搜索操作"},
+  {"en":"IMAP search failed","zh":"IMAP 搜索失败","tw":"IMAP 搜索失敗"},
+  {"en":"IMAP envelope fetch failed","zh":"IMAP 邮件摘要读取失败","tw":"IMAP 郵件摘要讀取失敗"},
+  {"en":"Invalid reply address","zh":"回复地址无效","tw":"回復地址無效"},
+  {"en":"Reply requires exactly one verified address","zh":"回复必须使用一个经过核验的地址","tw":"回復必須使用一個經過核驗的地址"},
+  {"en":"Unsupported mail action","zh":"不支持此邮件操作","tw":"不支持此郵件操作"},
+  {"en":"Reply address changed or is not the approved recipient","zh":"回复地址已改变或不属于获准收件人","tw":"回復地址已改變或不屬於獲准收件人"},
+  {"en":"Invalid mail content","zh":"邮件内容无效","tw":"郵件內容無效"},
+  {"en":"Invalid reply Message-ID","zh":"回复的 Message-ID 无效","tw":"回復的 Message-ID 無效"},
+  {"en":"Unsupported mail write","zh":"不支持此邮件写入操作","tw":"不支持此郵件寫入操作"},
+  {"en":"SMTP envelope rejected","zh":"SMTP 信封被拒绝","tw":"SMTP 信封被拒絕"},
+  {"en":"SMTP recipient rejected","zh":"SMTP 收件人被拒绝","tw":"SMTP 收件人被拒絕"},
+  {"en":"SMTP DATA rejected","zh":"SMTP DATA 被拒绝","tw":"SMTP DATA 被拒絕"},
+  {"en":"SMTP submission result unknown","zh":"SMTP 提交结果未知，请到邮箱核对，切勿直接重发","tw":"SMTP 提交結果未知，請到郵箱核對，切勿直接重發"},
+  {"en":"Credential unavailable","zh":"凭证不可用","tw":"憑證不可用"},
+  {"en":"System credential storage is unavailable. Connector approval cannot be saved.","zh":"系统凭证库不可用，无法保存连接器审批","tw":"系統憑證庫不可用，無法保存連接器審批"},
+  {"en":"Connector encryption key unavailable","zh":"连接器加密密钥不可用","tw":"連接器加密密鑰不可用"},
+  {"en":"Approval content unavailable","zh":"审批内容不可用","tw":"審批內容不可用"},
+  {"en":"Approval content unavailable; reconnect and prepare again","zh":"审批内容不可用，请重新连接并重新准备","tw":"審批內容不可用，請重新連接並重新準備"},
+  {"en":"Provide apiKey, userId and authConfigs in the setup JSON","zh":"请在配置 JSON 中提供 apiKey、userId 和 authConfigs","tw":"請在配置 JSON 中提供 apiKey、userId 和 authConfigs"},
+  {"en":"Unknown connector","zh":"未知连接器","tw":"未知連接器"},
+  {"en":"This connector is not configured","zh":"尚未配置此连接器","tw":"尚未配置此連接器"},
+  {"en":"Select reading or sending and provide a short alias","zh":"请选择读取或发送权限，并提供简短别名","tw":"請選擇讀取或發送權限，並提供簡短別名"},
+  {"en":"Connection attempt not found","zh":"连接尝试不存在","tw":"連接嘗試不存在"},
+  {"en":"Connector unavailable","zh":"连接器不可用","tw":"連接器不可用"},
+  {"en":"Provider could not verify account identity","zh":"供应商无法核验账号身份","tw":"供應商無法核驗帳號身份"},
+  {"en":"Application was removed","zh":"应用已移除","tw":"應用已移除"},
+  {"en":"Attempt has already ended","zh":"本次尝试已结束","tw":"本次嘗試已結束"},
+  {"en":"Account is not connected","zh":"账号未连接","tw":"帳號未連接"},
+  {"en":"Connection not found","zh":"连接不存在","tw":"連接不存在"},
+  {"en":"Provider unavailable","zh":"供应商服务不可用","tw":"供應商服務不可用"},
+  {"en":"Provide a short account alias","zh":"请提供简短的账号别名","tw":"請提供簡短的帳號別名"},
+  {"en":"Account changed; refresh first","zh":"账号已改变，请先刷新","tw":"帳號已改變，請先刷新"},
+  {"en":"Exactly one plain email address is required","zh":"必须填写一个明确的邮件地址","tw":"必須填寫一個明確的郵件地址"},
+  {"en":"Permission selection is too large","zh":"许可选择范围过大","tw":"許可選擇範圍過大"},
+  {"en":"Unknown connector action","zh":"未知连接器操作","tw":"未知連接器操作"},
+  {"en":"Account does not have read access","zh":"账号没有读取权限","tw":"帳號沒有讀取權限"},
+  {"en":"Account does not have write access","zh":"账号没有写入权限","tw":"帳號沒有寫入權限"},
+  {"en":"Reply also requires reading the original message","zh":"回复还需要原信读取权限","tw":"回復還需要原信讀取權限"},
+  {"en":"Invalid resource","zh":"资源无效","tw":"資源無效"},
+  {"en":"Use lowercase, explicit recipient addresses","zh":"请使用小写的明确收件地址","tw":"請使用小寫的明確收件地址"},
+  {"en":"Select at least one resource","zh":"请至少选择一个资源","tw":"請至少選擇一個資源"},
+  {"en":"Select allowed recipients","zh":"请选择允许的收件人","tw":"請選擇允許的收件人"},
+  {"en":"Bot or connected account not found","zh":"Bot 或已连接账号不存在","tw":"Bot 或已連接帳號不存在"},
+  {"en":"Resource is not available to this account","zh":"此账号无法访问所选资源","tw":"此帳號無法訪問所選資源"},
+  {"en":"Permission changed; refresh first","zh":"许可已改变，请先刷新","tw":"許可已改變，請先刷新"},
+  {"en":"Connector authorization is no longer valid","zh":"连接器授权已失效","tw":"連接器授權已失效"},
+  {"en":"Action is outside this Bot's permission","zh":"操作超出了此 Bot 的许可范围","tw":"操作超出了此 Bot 的許可範圍"},
+  {"en":"Upstream account permission is insufficient","zh":"上游账号权限不足","tw":"上游帳號權限不足"},
+  {"en":"Resource is outside this work's permission","zh":"资源超出了本工作的许可范围","tw":"資源超出了本工作的許可範圍"},
+  {"en":"Recipient is outside this work's permission","zh":"收件人超出了本工作的许可范围","tw":"收件人超出了本工作的許可範圍"},
+  {"en":"Reply requires reading the original message","zh":"回复需要原信读取权限","tw":"回復需要原信讀取權限"},
+  {"en":"Provide a request ID","zh":"请提供请求 ID","tw":"請提供請求 ID"},
+  {"en":"Connection request not found","zh":"连接请求不存在","tw":"連接請求不存在"},
+  {"en":"This request has already ended","zh":"本次请求已结束","tw":"本次請求已結束"},
+  {"en":"Work has already been routed for this message.","zh":"这条消息已经交给工作执行。","tw":"這則訊息已經交由工作執行。"},
+  {"en":"Choose an active work item and provide an instruction.","zh":"请选择正在执行的工作并提供指令。","tw":"請選擇正在執行的工作並提供指令。"},
+  {"en":"Choose an account for the requested application","zh":"请选择所请求应用的账号","tw":"請選擇所請求應用的帳號"},
+  {"en":"This work is no longer waiting for this request","zh":"此工作已不再等待这次请求","tw":"此工作已不再等待這次請求"},
+  {"en":"Account disconnected","zh":"账号已断开","tw":"帳號已斷開"},
+  {"en":"Connector arguments are too large","zh":"连接器参数过大","tw":"連接器參數過大"},
+  {"en":"Unsupported connector arguments","zh":"不支持的连接器参数","tw":"不支持的連接器參數"},
+  {"en":"Invalid connector arguments","zh":"连接器参数无效","tw":"連接器參數無效"},
+  {"en":"This connector session has ended","zh":"本次连接器会话已结束","tw":"本次連接器會話已結束"},
+  {"en":"Invalid access request","zh":"访问请求无效","tw":"訪問請求無效"},
+  {"en":"Run stopped","zh":"执行已停止","tw":"執行已停止"},
+  {"en":"Choose one account before calling this tool","zh":"请先选择一个账号，再调用此工具","tw":"請先選擇一個帳號，再調用此工具"},
+  {"en":"Tool is not available to this work","zh":"本工作无权使用此工具","tw":"本工作無權使用此工具"},
+  {"en":"Invalid mail subject or body","zh":"邮件主题或正文无效","tw":"郵件主題或正文無效"},
+  {"en":"Provider read failed. Check the connection, selected resource and rate limit.","zh":"供应商读取失败，请检查连接、所选资源和限流","tw":"供應商讀取失敗，請檢查連接、所選資源和限流"},
+  {"en":"Provider returned too much data","zh":"供应商返回的数据过多","tw":"供應商返回的數據過多"},
+  {"en":"Run ended","zh":"执行已结束","tw":"執行已結束"},
+  {"en":"This work already has a pending connector action","zh":"本工作已有待处理的连接器操作","tw":"本工作已有待處理的連接器操作"},
+  {"en":"This operation already has an intent. Inspect its receipt; do not send it again","zh":"此操作已有记录，请查看回执，不要重发","tw":"此操作已有記錄，請查看回執，不要重發"},
+  {"en":"Approval not found","zh":"审批不存在","tw":"審批不存在"},
+  {"en":"Account not found","zh":"账号不存在","tw":"帳號不存在"},
+  {"en":"Approval content changed","zh":"审批内容已改变","tw":"審批內容已改變"},
+  {"en":"Approval expired or already handled","zh":"审批已过期或已处理","tw":"審批已過期或已處理"},
+  {"en":"Intent is not dispatchable","zh":"当前操作不允许派发","tw":"當前操作不允許派發"},
+  {"en":"Intent state changed","zh":"操作状态已改变","tw":"操作狀態已改變"},
+  {"en":"Choose at most four applications","zh":"最多选择四个应用","tw":"最多選擇四個應用"},
+  {"en":"Invalid application selection","zh":"应用选择无效","tw":"應用選擇無效"},
+  {"en":"Selected account is unavailable","zh":"所选账号不可用","tw":"所選帳號不可用"},
+  {"en":"This action has already been dispatched. Check its receipt.","zh":"此操作已派发，请查看回执。","tw":"此操作已派發，請查看回執。"},
+  {"en":"Wait for the current connector turn to finish before revising it","zh":"请等待本轮连接器工作结束后再提出修改","tw":"請等待本輪連接器工作結束後再提出修改"},
+  {"en":"Invalid connection attempt.","zh":"连接尝试无效","tw":"連接嘗試無效"},
+  {"en":"Invalid authorization destination.","zh":"授权地址无效","tw":"授權地址無效"},
+  {"en":"Invalid connector authorization method","zh":"此连接器不支持所选的授权方式","tw":"此連接器不支援所選的授權方式"},
+  {"en":"Choose a connector authorization method","zh":"请选择一种连接方式","tw":"請選擇一種連線方式"},
+  {"en":"Connector schema is too large","zh":"连接器工具定义过大","tw":"連接器工具定義過大"},
+  {"en":"Expected a connector input object","zh":"连接器参数必须是一个对象","tw":"連接器參數必須是物件"},
+  {"en":"Invalid connector action","zh":"连接器操作无效","tw":"連接器操作無效"},
+  {"en":"This account has not been enabled for cloud connectors","zh":"此账号尚未开通云连接器","tw":"此帳號尚未開通雲端連接器"},
+  {"en":"This connection method is not available","zh":"此连接方式暂不可用","tw":"此連線方式暫不可用"},
+  {"en":"Check the connection credentials and try again","zh":"请检查连接凭据后重试","tw":"請檢查連線憑證後重試"},
+  {"en":"Choose tools supported by this connection method","zh":"请选择此连接方式支持的工具","tw":"請選擇此連線方式支援的工具"},
+  {"en":"An authorization is already in progress","zh":"已有授权正在进行","tw":"已有授權正在進行"},
+  {"en":"Provider confirmed the operation.","zh":"服务商已确认操作完成。","tw":"服務商已確認操作完成。"},
+  {"en":"GitHub object created","zh":"已在 GitHub 创建对象","tw":"已在 GitHub 建立物件"},
+  {"en":"Gmail accepted the message","zh":"Gmail 已接受邮件","tw":"Gmail 已接受郵件"},
+  {"en":"SMTP accepted the message; delivery is unconfirmed","zh":"SMTP 已接受邮件，送达尚未确认","tw":"SMTP 已接受郵件，尚未確認送達"},
+  {"en":"Mailbox operation completed","zh":"邮箱操作已完成","tw":"信箱操作已完成"},
+  {"en":"This connection was disabled on this device.","zh":"本机已停用。","tw":"已在此裝置停用。"},
+  {"en":"Choose the account, resources and permissions for this work.","zh":"请选择本次工作的账号、资源与许可。","tw":"請選擇這項工作的帳號、資源與授權。"},
+  {"en":"The result is unknown. Check the provider; Yobo will not retry.","zh":"操作结果待核实。请在上游核对；Yobo 不会自动重发。","tw":"操作結果有待確認。請向服務商確認；Yobo 不會自動重送。"},
+  {"en":"The provider rejected the operation. Nothing was written. Check the connection or resource permissions before trying again.","zh":"供应商已明确拒绝操作，未完成写入。请检查连接或资源权限后重新发起。","tw":"服務商已拒絕操作，未完成寫入。請檢查連線或資源權限後再試。"},
+  {"en":"Yobo restarted after dispatch. The result is unknown and the operation will not be retried.","zh":"Yobo 在派发后重启。结果待核实，不会重发。","tw":"Yobo 在派送後重新啟動。結果有待確認，不會重送。"},
+  {"en":"Select at least one connector tool","zh":"请至少启用一个工具","tw":"請至少啟用一個工具"},
+  {"en":"NetEase Mail authorization code must be 16 characters","zh":"网易邮箱授权码必须为 16 位","tw":"網易信箱授權碼必須為 16 碼"},
+  {"en":"IMAP mutation result unknown: %w","zh":"IMAP 操作结果未知：%w","tw":"IMAP 操作結果未知：%w"},
+  {"en":"This tool is disabled for the account","zh":"此账号未启用该工具","tw":"此帳號未啟用此工具"},
+  {"en":"Expected a command target.","zh":"请指定操作对象。","tw":"請指定操作對象。"},
+  {"en":"Expected one to four read calls.","zh":"一次可提交 1 至 4 个读取请求。","tw":"一次可提交 1 至 4 個讀取請求。"},
+  {"en":"Each call must specify read_file or list_files and a path.","zh":"每项请求都需要指定 read_file 或 list_files 以及读取路径。","tw":"每項請求都需要指定 read_file 或 list_files 以及讀取路徑。"},
+  {"en":"Codex did not return the requested structured final answer.","zh":"Codex 未按指定格式返回最终答复。","tw":"Codex 未依指定格式傳回最終答覆。"},
+  {"en":"The Router returned an invalid work assignment.","zh":"Router 返回的任务分派格式有误。","tw":"Router 傳回的工作指派格式有誤。"},
+  {"en":"The executor returned an invalid structured answer.","zh":"执行器返回的答复格式有误。","tw":"執行器傳回的答覆格式有誤。"},
+  {"en":"The executor returned an invalid reply.","zh":"执行器返回的回复内容无效。","tw":"執行器傳回的回覆內容無效。"},
+  {"en":"The executor returned an invalid work report.","zh":"执行器返回的工作报告格式有误。","tw":"執行器傳回的工作報告格式有誤。"},
+  {"en":"The executor returned an incomplete work report.","zh":"执行器返回的工作报告缺少必填项。","tw":"執行器傳回的工作報告缺少必填項目。"},
+  {"en":"The executor returned an invalid mention.","zh":"执行器返回的 @ 提及信息无效。","tw":"執行器傳回的 @ 提及資訊無效。"},
+  {"en":"The executor returned an empty work result.","zh":"执行器返回的工作结果为空。","tw":"執行器傳回的工作結果是空白的。"},
+  {"en":"Invalid approval mode.","zh":"授权模式无效。","tw":"授權模式無效。"},
+  {"en":"This engine does not support the selected approval mode.","zh":"此执行器不支持所选授权模式。","tw":"此執行器不支援所選授權模式。"},
+  {"en":"OpenCode V2 is required. Install the current OpenCode and try again.","zh":"需要 OpenCode V2。请安装最新版 OpenCode 后重试。","tw":"需要 OpenCode V2。請安裝最新版 OpenCode 後再試。"},
+  {"en":"This OpenCode version does not provide the API that Yobo requires. Update OpenCode and try again.","zh":"此 OpenCode 版本未提供 Yobo 所需的接口。请更新 OpenCode 后重试。","tw":"此 OpenCode 版本未提供 Yobo 所需的介面。請更新 OpenCode 後再試。"},
+  {"en":"OpenCode is not installed or its version is unsupported. Install OpenCode V2, add it to PATH or set its path here.","zh":"未安装 OpenCode 或其版本不受支持。请安装 OpenCode V2，加入 PATH 或在此处设置路径。","tw":"未安裝 OpenCode 或其版本不受支援。請安裝 OpenCode V2，加入 PATH 或在此處設定路徑。"},
+  {"en":"OpenCode could not start: %s","zh":"OpenCode 无法启动：%s","tw":"OpenCode 無法啟動：%s"},
+  {"en":"OpenCode did not start its API: %s","zh":"OpenCode 未能启动其接口：%s","tw":"OpenCode 未能啟動其介面：%s"},
+  {"en":"OpenCode did not become ready.","zh":"OpenCode 未能就绪。","tw":"OpenCode 未能就緒。"},
+  {"en":"OpenCode exited before it was ready: %s","zh":"OpenCode 在就绪前退出：%s","tw":"OpenCode 在就緒前結束：%s"},
+  {"en":"OpenCode did not serve its API description.","zh":"OpenCode 未提供其接口说明。","tw":"OpenCode 未提供其介面說明。"},
+  {"en":"OpenCode did not connect Yobo's tools: %s","zh":"OpenCode 未能连接 Yobo 的工具：%s","tw":"OpenCode 未能連接 Yobo 的工具：%s"},
+  {"en":"OpenCode did not create a session: %s","zh":"OpenCode 未能创建会话：%s","tw":"OpenCode 未能建立工作階段：%s"},
+  {"en":"OpenCode did not return a session ID.","zh":"OpenCode 没有返回会话标识","tw":"OpenCode 沒有返回會話標識"},
+  {"en":"OpenCode did not accept the instructions: %s","zh":"OpenCode 未接受指令：%s","tw":"OpenCode 未接受指示：%s"},
+  {"en":"Invalid OpenCode model.","zh":"OpenCode 模型无效。","tw":"OpenCode 模型無效。"},
+  {"en":"The OpenCode process ended unexpectedly: %s","zh":"OpenCode 进程意外结束：%s","tw":"OpenCode 處理程序意外結束：%s"},
+  {"en":"OpenCode did not accept the message: %s","zh":"OpenCode 未接受这条消息：%s","tw":"OpenCode 未接受這則訊息：%s"},
+  {"en":"OpenCode execution failed: %s","zh":"OpenCode 执行失败：%s","tw":"OpenCode 執行失敗：%s"},
+  {"en":"OpenCode execution did not complete: %s","zh":"OpenCode 执行未完成：%s","tw":"OpenCode 執行未完成：%s"},
+  {"en":"OpenCode did not list its models: %s","zh":"OpenCode 未能列出模型：%s","tw":"OpenCode 未能列出模型：%s"},
+  {"en":"OpenCode did not return any model. Check its configuration and try again.","zh":"OpenCode 没有返回任何模型。请检查其配置后重试。","tw":"OpenCode 沒有回傳任何模型。請檢查其設定後再試。"},
+  {"en":"OpenCode did not offer the selected model. Choose another one.","zh":"OpenCode 未提供所选模型。请更换一个模型。","tw":"OpenCode 未提供所選模型。請更換一個模型。"},
+  {"en":"OpenCode observation is unavailable. Check the Agent in Settings.","zh":"OpenCode 观察不可用。请在设置中检查该执行器。","tw":"OpenCode 觀察無法使用。請在設定中檢查該執行器。"},
+  {"en":"OpenCode observation failed: %s","zh":"OpenCode 观察失败：%s","tw":"OpenCode 觀察失敗：%s"},
+  {"en":"reading the OpenCode result: %s","zh":"读取 OpenCode 结果时：%s","tw":"讀取 OpenCode 結果時：%s"}
+]
