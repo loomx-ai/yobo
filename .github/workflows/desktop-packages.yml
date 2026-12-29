@@ -193,7 +193,7 @@ jobs:
           for suffix in mac-arm64-preview.dmg win-x64-preview.exe linux-x64-preview.AppImage; do
             file="Yobo-$VERSION-$suffix"
             test -s "$file"
-            sha256sum "$file" | diff - "$file.sha256"
+            sha256sum "$file" | diff - <(sed 's/ \*/  /' "$file.sha256")
           done
           test "$(find . -type f | wc -l)" -eq 6
       - name: Publish verified release candidate
