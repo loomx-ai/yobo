@@ -1,4 +1,5 @@
 name: Cut release
+run-name: 'chore(release): ${{ inputs.dry_run && ''rehearse'' || ''prepare'' }} Yobo ${{ inputs.version || inputs.kind }} from ${{ github.ref_name }}'
 
 on:
   workflow_dispatch:
@@ -56,7 +57,7 @@ jobs:
             (cd apps && npm version "$version" --ignore-scripts --no-git-tag-version)
             git config user.name 'github-actions[bot]'
             git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-            git commit -m "Release Yobo v$version" -- apps/package.json apps/package-lock.json
+            git commit -m "chore(release): bump Yobo to v$version" -- apps/package.json apps/package-lock.json
           fi
           echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           echo "Yobo v$version from $GITHUB_SHA (dry run $DRY_RUN)" >> "$GITHUB_STEP_SUMMARY"
