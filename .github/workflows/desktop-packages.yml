@@ -1,26 +1,93 @@
-name: Desktop packages
+name: Cut release
 
 on:
-  push:
-    branches: [main]
-    tags: ['v*']
   workflow_dispatch:
+    inputs:
+      kind:
+        type: choice
+        options: [rc, patch, minor, major]
+        default: rc
+        required: true
+      version:
+        description: Optional version override (X.Y.Z or X.Y.Z-rc.N)
+        type: string
+      dry_run:
+        description: Test and package without creating a tag or release
+        type: boolean
+        default: true
+        required: true
 
 permissions:
   contents: read
 
 concurrency:
-  group: desktop-packages-${{ github.ref }}
-  cancel-in-progress: true
+  group: cut-release
+  cancel-in-progress: false
 
 jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    outputs:
+      revision: ${{ steps.plan.outputs.revision }}
+      version: ${{ steps.plan.outputs.version }}
+    steps:
+      - name: Require main for publication
+        if: ${{ !inputs.dry_run && github.ref != 'refs/heads/main' }}
+        run: exit 1
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22.22.2'
+          package-manager-cache: false
+      - id: plan
+        env:
+          KIND: ${{ inputs.kind }}
+          VERSION: ${{ inputs.version }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          version=$(node apps/scripts/release-version.cjs)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [[ "$DRY_RUN" == false ]]; then
+            (cd apps && npm version "$version" --ignore-scripts --no-git-tag-version)
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m "Release Yobo v$version" -- apps/package.json apps/package-lock.json
+          fi
+          echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "Yobo v$version from $GITHUB_SHA (dry run $DRY_RUN)" >> "$GITHUB_STEP_SUMMARY"
+      - name: Tag version commit and open draft
+        if: ${{ !inputs.dry_run }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v${{ steps.plan.outputs.version }}
+          KIND: ${{ inputs.kind }}
+        run: |
+          gh auth setup-git
+          git push origin "HEAD:refs/tags/$TAG"
+          flags=()
+          if [[ "$KIND" == rc ]]; then flags+=(--prerelease); fi
+          gh release create "$TAG" --verify-tag --draft "${flags[@]}" --title "Yobo $TAG" --generate-notes
+
+  preflight:
+    needs: prepare
+    uses: ./.github/workflows/unit-tests.yml
+    with:
+      revision: ${{ needs.prepare.outputs.revision }}
+      version: ${{ needs.prepare.outputs.version }}
+
   package:
+    needs: [prepare, preflight]
     name: Package ${{ matrix.platform }}
     strategy:
       fail-fast: false
       matrix:
         include:
-          - os: macos-latest
+          - os: macos-15
             platform: mac-arm64
             extension: dmg
           - os: windows-latest
@@ -41,6 +108,7 @@ jobs:
           GIT_CONFIG_KEY_0: core.autocrlf
           GIT_CONFIG_VALUE_0: 'false'
         with:
+          ref: ${{ needs.prepare.outputs.revision }}
           persist-credentials: false
       - uses: actions/setup-go@v7
         with:
@@ -51,6 +119,11 @@ jobs:
           node-version: '22.22.2'
           cache: npm
           cache-dependency-path: apps/package-lock.json
+      - name: Set candidate version
+        working-directory: apps
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: npm version "$VERSION" --allow-same-version --ignore-scripts --no-git-tag-version
       - name: Select redistributable sources
         run: |
           version=$(node -p "require('./apps/package.json').version")
@@ -99,3 +172,40 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
+
+  verify:
+    needs: [prepare, package]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.prepare.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: Yobo-*-preview
+          merge-multiple: true
+          path: artifacts
+      - name: Verify all three installers
+        working-directory: artifacts
+        run: |
+          for suffix in mac-arm64-preview.dmg win-x64-preview.exe linux-x64-preview.AppImage; do
+            file="Yobo-$VERSION-$suffix"
+            test -s "$file"
+            sha256sum "$file" | diff - "$file.sha256"
+          done
+          test "$(find . -type f | wc -l)" -eq 6
+      - name: Publish verified release candidate
+        if: ${{ !inputs.dry_run && inputs.kind == 'rc' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          tag="v$VERSION"
+          test "$(gh release view "$tag" --json isDraft --jq .isDraft)" = true
+          gh release upload "$tag" artifacts/* --clobber
+          gh release edit "$tag" --draft=false --prerelease --latest=false \
+            --title "Yobo $tag (preview, no notarization or production signatures)"
+      - name: Leave stable draft for local signing
+        if: ${{ !inputs.dry_run && inputs.kind != 'rc' }}
+        run: echo "Sign and verify v$VERSION locally before uploading production files. See RELEASING.md." >> "$GITHUB_STEP_SUMMARY"

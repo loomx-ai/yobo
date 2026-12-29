@@ -201,7 +201,12 @@ test("switching Bots restores the last reading position and follows the bottom t
     await waitFor("the sidebar scrollbar hides with a stationary pointer", bothHidden);
     win.webContents.sendInputEvent({ type: "mouseWheel", ...point, deltaY: -60 });
     await waitFor("wheel scrolling reveals the sidebar scrollbar", `${sidebarList}.scrollTop > 0 && ${visible(sidebarList)}`);
-    await run(`${local}.scrollTop += 40`);
+    await run(`(() => {
+      for (const area of [${sidebarList}, ${local}]) {
+        const limit = area.scrollHeight - area.clientHeight;
+        area.scrollTop += area.scrollTop >= limit / 2 ? -40 : 40;
+      }
+    })()`);
     await waitFor("the sidebar and chat scrollbars both appear while scrolling", `${visible(local)} && ${visible(sidebarList)}`);
     if (process.env.YOBO_SCROLLBAR_SCREENSHOT_DIR) {
       fs.writeFileSync(path.join(process.env.YOBO_SCROLLBAR_SCREENSHOT_DIR, "scrollbars.png"), (await win.webContents.capturePage()).toPNG());

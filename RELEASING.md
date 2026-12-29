@@ -4,11 +4,18 @@ Build on the target operating system. From the repository root, run `npm --prefi
 
 `npm --prefix apps run package` packages the current build as a directory under `release/`. To rebuild and create a local Linux AppImage or Windows NSIS installer, run `npm --prefix apps run dist` on that platform. These commands disable publishing. Keep the whole unpacked directory together, including `resources/yobo-server` on Linux or `resources/yobo-server.exe` on Windows. The installers need separate signing and distribution checks before public release.
 
-## CI preview packages
+## Cut a release
 
-The **Desktop packages** workflow runs on pushes to `main`, tags beginning with `v`, and manual runs from Actions. Download the macOS arm64 DMG, Windows x64 NSIS installer or Linux x64 AppImage from the run's artifacts within 14 days. Extract the artifact and verify its checksum with `shasum -a 256 -c *.sha256` on macOS, `sha256sum -c *.sha256` on Linux, or compare `Get-FileHash *.exe` with the checksum file on Windows. Run `chmod +x *.AppImage` before launching on Linux.
+Branch pushes and pull requests run **Desktop tests**. Pushing a tag does not start a release. Open **Actions → Cut release → Run workflow** on `main`. Leave `dry_run` selected to rehearse without writing a tag or creating a release.
 
-These are preview builds. macOS uses ad hoc signing and skips notarization. Windows and Linux installers are unsigned. The workflow never publishes a release or uses production credentials. Check the separate **Desktop tests** run for the same commit before sharing a preview.
+Choose `rc` for the next patch candidate or to increment an existing candidate. Choose `patch` to promote the latest candidate or increment the stable patch. `minor` and `major` start new stable versions. An explicit `version` must exceed the manifest and existing release tags. Use `X.Y.Z-rc.N` for candidates and `X.Y.Z` for stable releases, without `v`.
+
+With `dry_run` cleared, the workflow creates a version commit off the selected main revision, tags it `v<version>` without moving `main`, and opens a draft. All three platforms test the same revision and version. Only after every test job passes do the installer jobs start. If a job fails after preparation, use **Re-run failed jobs** on the original run to keep its version and revision. Never move an existing release tag.
+
+- Candidates publish as GitHub prereleases after all three installer checksums pass. macOS uses ad hoc signing without notarization. Windows and Linux previews are unsigned.
+- Stable releases stay in draft. Check out the tag, complete the signing and distribution checks below, upload verified production assets and checksums, then publish the draft. Keep preview installers out of stable releases.
+
+Download the macOS arm64 DMG, Windows x64 NSIS installer or Linux x64 AppImage from the run's artifacts within 14 days. Extract the artifact and verify its checksum with `shasum -a 256 -c *.sha256` on macOS, `sha256sum -c *.sha256` on Linux, or compare `Get-FileHash *.exe` with the checksum file on Windows. Run `chmod +x *.AppImage` before launching on Linux.
 
 ## macOS builds
 
