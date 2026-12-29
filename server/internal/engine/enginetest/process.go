@@ -468,6 +468,13 @@ func acpProcess() {
 			go func(s *session, id json.RawMessage, prompt, owner string) {
 				defer s.wg.Done()
 				complete := func(reason string) { send(object{"id": id, "result": object{"stopReason": reason}}) }
+				if prompt == "late-mimo-text" {
+					notify(s.id, "first")
+					complete("end_turn")
+					time.Sleep(8 * time.Millisecond)
+					notify(s.id, " last")
+					return
+				}
 				if prompt == "metered" {
 					usage := object{"inputTokens": 1000, "cachedReadTokens": 300, "cachedWriteTokens": 100, "outputTokens": 250, "thoughtTokens": 80, "totalTokens": 1250}
 					send(object{"method": "session/update", "params": object{"sessionId": "another", "update": object{"sessionUpdate": "token_usage", "usage": usage}}})
