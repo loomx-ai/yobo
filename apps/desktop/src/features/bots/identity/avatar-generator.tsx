@@ -35,7 +35,7 @@ export function AvatarGenerator({ bot, source, saving, onUse }: {
   }, [connection, path]);
   const available = Array.isArray(source) ? source : remote;
   const options = agents.filter((a) => available?.includes(a.engine)).map(({ engine, name }) => ({
-    value: engine, label: t(name) + " · " + (nativeImage(engine) ? t("Image generation") : t("SVG drawing")),
+    value: engine, label: name + " · " + (nativeImage(engine) ? t("Image generation") : t("SVG drawing")),
     icon: <AgentIcon engine={engine} size={16} />,
   }));
   const engine = choice && available?.includes(choice) ? choice : defaultAvatarAgent(bot.engine ?? "", available ?? []);

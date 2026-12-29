@@ -36,7 +36,9 @@ export function AgentSettings({ settings, runtimes, selected, onSelect, onUpdate
     const frame = requestAnimationFrame(() => headingRef.current?.focus());
     return () => cancelAnimationFrame(frame);
   }, [activeEngine]);
-  const pathKey = agents.find((agent) => agent.engine === activeEngine)?.pathKey;
+  const activeAgent = agents.find((agent) => agent.engine === activeEngine);
+  const pathKey = activeAgent?.pathKey;
+  const external = activeAgent && "setup" in activeAgent ? activeAgent : undefined;
   const antigravity = activeEngine === "antigravity";
   const opencode = activeEngine === "opencode";
   const windowsQoder = activeEngine === "qoder" && desktop?.platform === "win32";
@@ -44,7 +46,7 @@ export function AgentSettings({ settings, runtimes, selected, onSelect, onUpdate
   const matches = useSearchMatcher(query);
   const rows = runtimes.map((runtime) => {
     const agent = agents.find(({ engine }) => engine === runtime.engine);
-    return { runtime, name: agent ? t(agent.name) : runtime.engine, searchTerms: agent?.searchTerms };
+    return { runtime, name: agent?.name ?? runtime.engine, searchTerms: agent?.searchTerms };
   });
   const visible = rows.filter(({ runtime, name, searchTerms }) => matches(`${name} ${runtime.engine}`, searchTerms));
   const back = () => {
@@ -76,7 +78,7 @@ export function AgentSettings({ settings, runtimes, selected, onSelect, onUpdate
     <div className="settings-heading settings-detail-heading">
       {runtime && <IconButton icon={ArrowLeft} label={t("Back to agents")} onClick={back} />}
       <h3 id="agent-settings-heading" ref={headingRef} tabIndex={-1}>{rows.find((row) => row.runtime === runtime)?.name ?? t("Agent")}</h3>
-      {(!runtime || antigravity || opencode || windowsQoder) && <IconButton icon={RefreshCw} label={t("Detect agents again")} onClick={onRefresh} />}
+      {(!runtime || external || antigravity || opencode || windowsQoder) && <IconButton icon={RefreshCw} label={t("Detect agents again")} onClick={onRefresh} />}
     </div>
     {runtime ? (
       <section className="agent-details" aria-labelledby="agent-settings-heading">
@@ -84,7 +86,7 @@ export function AgentSettings({ settings, runtimes, selected, onSelect, onUpdate
           <span className="agent-detail-label">{t("Version")}</span>
           <div className="agent-detail-value">
             <span>{runtime.version || t("Not prepared")}</span>
-            {requiresSetup && !opencode && (antigravity ? (
+            {requiresSetup && !opencode && !external && (antigravity ? (
               <a className="secondary agent-download" href="https://antigravity.google/download/" target="_blank" rel="noopener noreferrer">
                 {t("Get Antigravity CLI")}<ExternalLink size={13} />
               </a>
@@ -106,7 +108,9 @@ export function AgentSettings({ settings, runtimes, selected, onSelect, onUpdate
         )}
         <div className="agent-detail-row">
           <span className="agent-detail-label">{t("Account")}</span>
-          {opencode ? (
+          {external ? (
+            <span>{t("Managed by the CLI")}</span>
+          ) : opencode ? (
             <span>{runtime.authenticated ? t("Uses the models configured in OpenCode") : t("Not prepared")}</span>
           ) : runtime.authenticated ? <span className="success-text">{t("Connected")}</span> : antigravity ? (
             <span className="agent-detail-value">
@@ -131,14 +135,16 @@ export function AgentSettings({ settings, runtimes, selected, onSelect, onUpdate
             </button>
           )}
         </div>
-        {opencode && (
+        {external && runtime.status !== "ready" && <p className="agent-feedback">{external.setup}</p>}
+        {(opencode || external) && (
           <p className="agent-feedback">{t("This agent has no automatic reviewer. In Automatic mode every request still needs your approval.")}</p>
         )}
-        {pathKey && <label className="agent-path">
+        {(pathKey || external) && <label className="agent-path">
           {t("Path")}
-          <input aria-label={t("Executable path")} value={settings[pathKey] || ""}
+          <input aria-label={t("Executable path")} value={(pathKey ? settings[pathKey] : settings.acpPaths?.[runtime.engine]) || ""}
             placeholder={runtime.path || t("Detect local installation automatically")}
-            onChange={(event) => onUpdate({ [pathKey]: event.target.value }, true)} onBlur={onFlush} />
+            onChange={(event) => onUpdate(pathKey ? { [pathKey]: event.target.value }
+              : { acpPaths: { ...settings.acpPaths, [runtime.engine]: event.target.value } }, true)} onBlur={onFlush} />
         </label>}
         {notice && <p className="agent-feedback" role="status">{notice}</p>}
       </section>

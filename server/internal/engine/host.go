@@ -140,6 +140,9 @@ func (h *Host) Execute(ctx context.Context, in Input) (string, error) {
 	if err != nil {
 		return "", err
 	}
+	if _, ok := externalAgents[in.Engine]; ok {
+		return h.executeACP(ctx, in.Engine, info, in)
+	}
 	switch in.Engine {
 	case "opencode":
 		return h.executeOpencode(ctx, info, in)

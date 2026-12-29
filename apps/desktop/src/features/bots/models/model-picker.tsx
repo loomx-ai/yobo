@@ -116,7 +116,7 @@ export function ModelPicker({ bot: confirmed, executionRevision, runtimes, host,
     const status = host ? hostRuntimes?.[agent.engine] : runtimes?.find((runtime) => runtime.engine === agent.engine)?.status;
     return status === "ready";
   });
-  const filteredAgents = readyAgents.filter((agent) => matches(`${agent.engine} ${t(agent.name)} ${agent.searchTerms}`));
+  const filteredAgents = readyAgents.filter((agent) => matches(`${agent.engine} ${agent.name} ${agent.searchTerms}`));
   const hostAgentsLoading = !!host && !hostRuntimes && loading;
   const visibleError = view === "models" || (host && !hostRuntimes) ? error || lookupError?.message : "";
 
@@ -216,7 +216,7 @@ export function ModelPicker({ bot: confirmed, executionRevision, runtimes, host,
                 search.current?.focus();
               }}>
                 <AgentIcon engine={draftEngine} size={18} />
-                <strong>{agent ? t(agent.name) : draftEngine}</strong>
+                <strong>{agent?.name ?? draftEngine}</strong>
                 <ChevronRight size={14} aria-hidden="true" />
               </button>
               <button type="button" className="icon-button model-refresh" aria-label={t("Refresh models")}
@@ -243,7 +243,7 @@ export function ModelPicker({ bot: confirmed, executionRevision, runtimes, host,
           {view === "agents" ? filteredAgents.map((agent) => (
             <button type="button" role="option" aria-selected={agent.engine === draftEngine} key={agent.engine} disabled={disabled || saving} onClick={() => showModels(agent.engine)}>
               <AgentIcon engine={agent.engine} size={22} />
-              <span className="agent-option-label">{t(agent.name)}</span>
+              <span className="agent-option-label">{agent.name}</span>
               {agent.engine === draftEngine && <Check size={15} />}
             </button>
           )) : rows.map((option) => (

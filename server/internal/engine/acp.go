@@ -19,11 +19,12 @@ type acpServer struct {
 	client                          *rpc
 	dir, engine, identity, provider string
 	// leases is protected by Host.acpMu, including model-catalog sessions.
-	leases    int
-	mu        sync.Mutex
-	sessions  map[string]*acpSession
-	unhealthy error
-	images    bool
+	leases                      int
+	mu                          sync.Mutex
+	sessions                    map[string]*acpSession
+	unhealthy                   error
+	images                      bool
+	isolated, canClose, httpMCP bool
 }
 
 type acpSession struct {
@@ -42,6 +43,20 @@ type acpSession struct {
 // acquireACP lazily creates one process per engine. Changing credentials or the
 // executable never kills another bot: recycle only once all leases are released.
 func (a *Host) acquireACP(ctx context.Context, engine string, info RuntimeInfo) (*acpServer, func(), error) {
+	return a.acquireACPIn(ctx, engine, info, "")
+}
+
+func (a *Host) acquireACPIn(ctx context.Context, engine string, info RuntimeInfo, workdir string) (*acpServer, func(), error) {
+	if _, ok := externalAgents[engine]; ok {
+		server, err := a.startACP(ctx, engine, info, "", workdir)
+		if err != nil {
+			return nil, nil, err
+		}
+		return server, func() {
+			server.client.Close()
+			_ = os.RemoveAll(server.dir)
+		}, nil
+	}
 	a.acpMu.Lock()
 	defer a.acpMu.Unlock()
 	if err := ctx.Err(); err != nil {
@@ -81,7 +96,7 @@ func (a *Host) acquireACP(ctx context.Context, engine string, info RuntimeInfo) 
 	}
 	if s == nil {
 		var err error
-		s, err = a.startACP(ctx, engine, info, key)
+		s, err = a.startACP(ctx, engine, info, key, a.dataDir)
 		if err != nil {
 			return nil, nil, err
 		}
@@ -92,7 +107,7 @@ func (a *Host) acquireACP(ctx context.Context, engine string, info RuntimeInfo) 
 	return s, func() { a.acpMu.Lock(); s.leases--; a.acpMu.Unlock() }, nil
 }
 
-func (a *Host) startACP(ctx context.Context, engine string, info RuntimeInfo, key string) (*acpServer, error) {
+func (a *Host) startACP(ctx context.Context, engine string, info RuntimeInfo, key, workdir string) (*acpServer, error) {
 	dir, err := os.MkdirTemp("", "yobo-"+engine+"-")
 	if err != nil {
 		return nil, err
@@ -105,9 +120,19 @@ func (a *Host) startACP(ctx context.Context, engine string, info RuntimeInfo, ke
 	case "antigravity":
 		cmd = antigravityACPCommand(info.Path, a.runtimes.Path(), a.dataDir)
 	default:
-		cmd = exec.Command(info.Path, "--acp")
-		cmd.Dir = a.dataDir
-		cmd.Env = append(os.Environ(), "PATH="+a.runtimes.Path())
+		args := []string{"--acp"}
+		searchPath := a.runtimes.Path()
+		if profile, ok := externalAgents[engine]; ok {
+			args = profile.Args
+			searchPath = deepseekPath(info.Path, searchPath)
+			s.isolated = true
+			if workdir == "" {
+				workdir = dir
+			}
+		}
+		cmd = exec.Command(info.Path, args...)
+		cmd.Dir = workdir
+		cmd.Env = append(os.Environ(), "PATH="+searchPath)
 	}
 	if err != nil {
 		_ = os.RemoveAll(dir)
@@ -123,7 +148,7 @@ func (a *Host) startACP(ctx context.Context, engine string, info RuntimeInfo, ke
 	close(ready)
 	initCtx, cancel := context.WithTimeout(ctx, 45*time.Second)
 	defer cancel()
-	s.images, err = initializeACP(initCtx, client, engine)
+	err = s.initialize(initCtx)
 	if err != nil {
 		client.Close()
 		_ = os.RemoveAll(dir)
@@ -132,14 +157,15 @@ func (a *Host) startACP(ctx context.Context, engine string, info RuntimeInfo, ke
 	return s, nil
 }
 
-func initializeACP(ctx context.Context, client *rpc, engine string) (bool, error) {
+func (s *acpServer) initialize(ctx context.Context) error {
+	engine := s.engine
 	capabilities := object{"session": object{"tokenUsage": object{}}}
 	if engine == "antigravity" {
 		capabilities["_meta"] = object{"antigravity": object{"turnUsage": true}}
 	}
-	raw, err := client.Call(ctx, "initialize", object{"protocolVersion": 1, "clientCapabilities": capabilities, "clientInfo": object{"name": "yobo", "version": "0.1.0"}})
+	raw, err := s.client.Call(ctx, "initialize", object{"protocolVersion": 1, "clientCapabilities": capabilities, "clientInfo": object{"name": "yobo", "version": "0.1.0"}})
 	if err != nil {
-		return false, err
+		return err
 	}
 	want := "qoder-cli"
 	switch engine {
@@ -150,16 +176,25 @@ func initializeACP(ctx context.Context, client *rpc, engine string) (bool, error
 	}
 	result := decode(raw)
 	caps := obj(result, "agentCapabilities")
+	s.canClose = obj(obj(caps, "sessionCapabilities"), "close") != nil
+	s.httpMCP = obj(caps, "mcpCapabilities")["http"] == true
+	s.images = obj(caps, "promptCapabilities")["image"] == true
+	if s.isolated {
+		if result["protocolVersion"] != float64(1) || caps == nil {
+			return fmt.Errorf("%s did not negotiate ACP version 1.", externalAgents[engine].Name)
+		}
+		return nil
+	}
 	if engine == "antigravity" && result["protocolVersion"] != float64(1) {
-		return false, errors.New("Antigravity did not negotiate ACP version 1.")
+		return errors.New("Antigravity did not negotiate ACP version 1.")
 	}
 	if str(obj(result, "agentInfo"), "name") != want {
-		return false, fmt.Errorf("%s ACP protocol identity verification failed.", engine)
+		return fmt.Errorf("%s ACP protocol identity verification failed.", engine)
 	}
-	if obj(obj(caps, "sessionCapabilities"), "close") == nil || obj(caps, "mcpCapabilities")["http"] != true {
-		return false, fmt.Errorf("%s does not support session closing and HTTP MCP required for shared processes. Update the engine.", engine)
+	if !s.canClose || !s.httpMCP {
+		return fmt.Errorf("%s does not support session closing and HTTP MCP required for shared processes. Update the engine.", engine)
 	}
-	return obj(caps, "promptCapabilities")["image"] == true, nil
+	return nil
 }
 
 func (a *Host) closeACP() {
@@ -195,7 +230,7 @@ func (s *acpServer) dispatch(m wire) {
 					if s.engine == "antigravity" {
 						tool, prefix = str(call, "name"), "mcp_yobo_"
 					}
-					internal := strings.HasPrefix(tool, prefix) && session.tools[strings.TrimPrefix(tool, prefix)]
+					internal := !s.isolated && strings.HasPrefix(tool, prefix) && session.tools[strings.TrimPrefix(tool, prefix)]
 					session.mu.Unlock()
 					if active && (internal || session.approve != nil) {
 						for _, value := range array(p, "options") {
@@ -262,6 +297,10 @@ func (s *acpServer) closeSession(ctx context.Context, sid string) error {
 		session.closed = true
 		session.mu.Unlock()
 	}
+	if s.isolated && !s.canClose {
+		s.client.Close()
+		return nil
+	}
 	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
 	defer cancel()
 	_, err := s.client.Call(ctx, "session/close", object{"sessionId": sid})
@@ -281,6 +320,10 @@ func (s *acpServer) newSession(ctx context.Context, dir string, mcp []any) (obje
 		err = fmt.Errorf("%s did not return a session ID.", s.engine)
 	}
 	if err != nil {
+		var auth rpcAuthRequiredError
+		if s.isolated && errors.As(err, &auth) {
+			return nil, errors.New(ExternalSetup(s.engine))
+		}
 		// A timed-out creation may still publish a remote session whose ID we
 		// never received. Retire this connection after other sessions drain.
 		s.mu.Lock()
@@ -292,22 +335,28 @@ func (s *acpServer) newSession(ctx context.Context, dir string, mcp []any) (obje
 }
 
 func (a *Host) executeACP(ctx context.Context, engine string, info RuntimeInfo, in Input) (result string, resultErr error) {
-	s, release, err := a.acquireACP(ctx, engine, info)
+	dir := in.Directory
+	if dir == "" && ExternalSetup(engine) == "" {
+		dir = a.dataDir
+	}
+	s, release, err := a.acquireACPIn(ctx, engine, info, dir)
 	if err != nil {
 		return "", err
 	}
 	defer release()
+	if dir == "" {
+		dir = s.dir
+	}
 	promptCtx, promptCancel := context.WithCancel(a.ctx)
 	defer promptCancel()
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
-	dir := in.Directory
-	if dir == "" {
-		dir = a.dataDir
-	}
 	mcp := []any{}
 	closeTools := func() {}
 	if len(in.Tools) > 0 {
+		if !s.httpMCP {
+			return "", fmt.Errorf("%s does not support HTTP MCP tools. Update the CLI.", engine)
+		}
 		url, token, closeServer, err := toolServer(ctx, in)
 		if err != nil {
 			return "", err
@@ -317,7 +366,11 @@ func (a *Host) executeACP(ctx context.Context, engine string, info RuntimeInfo, 
 	}
 	defer closeTools()
 	// Retain the returned session ID even when the caller cancels during creation.
-	setupCtx, setupCancel := context.WithTimeout(a.ctx, 45*time.Second)
+	setupParent := a.ctx
+	if s.isolated {
+		setupParent = ctx
+	}
+	setupCtx, setupCancel := context.WithTimeout(setupParent, 45*time.Second)
 	defer setupCancel()
 	created, err := s.newSession(setupCtx, dir, mcp)
 	if err != nil {
@@ -443,6 +496,10 @@ func (a *Host) executeACP(ctx context.Context, engine string, info RuntimeInfo, 
 				return "", ctx.Err()
 			case answer := <-done:
 				if answer.err != nil {
+					var auth rpcAuthRequiredError
+					if s.isolated && errors.As(answer.err, &auth) {
+						return "", errors.New(ExternalSetup(engine))
+					}
 					return "", answer.err
 				}
 				response := decode(answer.raw)
@@ -489,6 +546,15 @@ func (a *Host) executeACP(ctx context.Context, engine string, info RuntimeInfo, 
 func (s *acpServer) setModel(ctx context.Context, sid, model string, created object) error {
 	if model == "" {
 		return nil
+	}
+	if s.isolated {
+		if config := modelConfig(created); str(config, "id") != "" {
+			if str(config, "currentValue") == model {
+				return nil
+			}
+			_, err := s.client.Call(ctx, "session/set_config_option", object{"sessionId": sid, "configId": str(config, "id"), "value": model})
+			return err
+		}
 	}
 	if s.engine != "deepseek" {
 		_, err := s.client.Call(ctx, "session/set_model", object{"sessionId": sid, "modelId": model})

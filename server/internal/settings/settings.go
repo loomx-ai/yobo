@@ -8,15 +8,16 @@ import (
 )
 
 type Settings struct {
-	Workdir         string `json:"workdir"`
-	Theme           string `json:"theme"`
-	Language        string `json:"language"`
-	CodexPath       string `json:"codexPath"`
-	DeepSeekPath    string `json:"deepseekPath"`
-	QoderPath       string `json:"qoderPath"`
-	AntigravityPath string `json:"antigravityPath,omitempty"`
-	OpencodePath    string `json:"opencodePath"`
-	DefaultEngine   string `json:"defaultEngine"`
+	Workdir         string            `json:"workdir"`
+	Theme           string            `json:"theme"`
+	Language        string            `json:"language"`
+	CodexPath       string            `json:"codexPath"`
+	DeepSeekPath    string            `json:"deepseekPath"`
+	QoderPath       string            `json:"qoderPath"`
+	AntigravityPath string            `json:"antigravityPath,omitempty"`
+	OpencodePath    string            `json:"opencodePath"`
+	ACPPaths        map[string]string `json:"acpPaths,omitempty"`
+	DefaultEngine   string            `json:"defaultEngine"`
 }
 
 func (s Settings) Validated() (Settings, error) {

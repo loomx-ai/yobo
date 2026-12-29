@@ -10,7 +10,7 @@ func ValidApprovalMode(mode string) bool {
 }
 
 func SupportsApprovalModes(name string) bool {
-	return name == "codex" || name == "qoder" || name == "antigravity" || name == "opencode"
+	return name == "codex" || name == "qoder" || name == "antigravity" || name == "opencode" || ExternalSetup(name) != ""
 }
 
 func codexApproval(mode string, turn bool) object {
@@ -35,6 +35,9 @@ func codexApproval(mode string, turn bool) object {
 // ACP engines without a native reviewer leave residual requests to the host.
 func (s *acpServer) setApprovalMode(ctx context.Context, sid, mode string, created object) error {
 	if mode == "" {
+		return nil
+	}
+	if s.isolated {
 		return nil
 	}
 	available := array(obj(created, "modes"), "availableModes")

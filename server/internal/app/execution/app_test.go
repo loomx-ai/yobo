@@ -15,6 +15,11 @@ import (
 
 func testApp(t *testing.T) *Service {
 	t.Helper()
+	return configuredTestApp(t, nil)
+}
+
+func configuredTestApp(t *testing.T, configure func(*State)) *Service {
+	t.Helper()
 	dir := t.TempDir()
 	// Ordinary regressions must not discover user installations or download
 	// runtimes. Real acceptance uses realApp with explicit installed paths.
@@ -25,7 +30,11 @@ func testApp(t *testing.T) *Service {
 	err = s.Update("test.configured", "", "", func(st *State) error {
 		missing := filepath.Join(dir, "not-installed")
 		st.Settings.CodexPath, st.Settings.DeepSeekPath, st.Settings.QoderPath = missing, missing, missing
-		st.Settings.OpencodePath = missing
+		st.Settings.OpencodePath, st.Settings.AntigravityPath = missing, missing
+		st.Settings.ACPPaths = fixtureACPPaths(missing)
+		if configure != nil {
+			configure(st)
+		}
 		return nil
 	})
 	closeErr := s.Close()

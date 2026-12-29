@@ -154,7 +154,7 @@ func (a *Host) loadModels(ctx context.Context, engine string) ([]ModelOption, er
 			{ID: "deepseek-v4-pro", Label: "DeepSeek-V4-Pro"},
 			{ID: "deepseek-v4-flash", Label: "DeepSeek-V4-Flash", IsDefault: preferred == "deepseek-v4-flash"}}, nil
 	}
-	if engine == "qoder" || engine == "antigravity" {
+	if engine == "qoder" || engine == "antigravity" || ExternalSetup(engine) != "" {
 		return a.acpModels(ctx, engine, info)
 	}
 	ctx, cancel := context.WithTimeout(ctx, 15*time.Second)

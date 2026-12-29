@@ -3546,6 +3546,12 @@
       "Settings": {
         "additionalProperties": false,
         "properties": {
+          "acpPaths": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
           "antigravityPath": {
             "type": "string"
           },

@@ -19,7 +19,7 @@ func (a *Service) SaveSettings(settings settings.Settings) error {
 		st.Settings = settings
 		return nil
 	})
-	if err == nil && runtimePaths(previous.Settings) != runtimePaths(settings) {
+	if err == nil && !runtimePaths(previous.Settings).Equal(runtimePaths(settings)) {
 		a.runtimes.Detect(runtimePaths(settings))
 	}
 	return err
@@ -83,7 +83,7 @@ func (a *Service) selectInitialEngine(detection *engine.Detection) {
 				chosen := "codex"
 				for _, info := range a.runtimes.Infos() {
 					// OpenCode is chosen deliberately; onboarding never selects it.
-					if info.Status == "ready" && info.Engine != "opencode" {
+					if info.Status == "ready" && info.Engine != "opencode" && engine.ExternalSetup(info.Engine) == "" {
 						chosen = info.Engine
 						break
 					}
@@ -133,6 +133,12 @@ func (a *Service) recheckMigratedModels() {
 func (a *Service) PrepareRuntime(name string) error {
 	if !engine.Supported(name) {
 		return errors.New("Unsupported engine.")
+	}
+	if setup := engine.ExternalSetup(name); setup != "" {
+		if _, err := a.runtimes.Get(name); err != nil {
+			return errors.New(setup)
+		}
+		return nil
 	}
 	if name == "opencode" {
 		// There is no managed installation for OpenCode.

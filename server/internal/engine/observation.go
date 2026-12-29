@@ -26,7 +26,7 @@ func (h *Host) ObserveCodeReview(ctx context.Context, in Input) (string, error) 
 }
 
 func (h *Host) observe(ctx context.Context, in Input, budget time.Duration) (string, error) {
-	if !Supported(in.Engine) {
+	if !Supported(in.Engine) || ExternalSetup(in.Engine) != "" {
 		return "", errors.New("Unsupported observation Agent.")
 	}
 	if in.Engine == "antigravity" {

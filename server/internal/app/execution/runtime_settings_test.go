@@ -18,6 +18,18 @@ import (
 // their separate three-second response deadlines after the fixture is ready.
 const runtimeFixtureTimeout = 10 * time.Second
 
+func fixtureACPPaths(path string) map[string]string {
+	manager := newRuntimes(filepath.Dir(path))
+	defer manager.Close()
+	paths := map[string]string{}
+	for _, info := range manager.Infos() {
+		if engine.ExternalSetup(info.Engine) != "" {
+			paths[info.Engine] = path
+		}
+	}
+	return paths
+}
+
 func runtimeProbeFixture(t *testing.T) (path, started, release string) {
 	t.Helper()
 	dir := t.TempDir()
@@ -47,6 +59,7 @@ func TestRuntimeSettingsSaveAndRefreshKeepLatestConfiguration(t *testing.T) {
 	settings.CodexPath, settings.DeepSeekPath, settings.QoderPath = pathA, pathA, pathA
 	settings.AntigravityPath = pathA
 	settings.OpencodePath = pathA + ".unselected"
+	settings.ACPPaths = fixtureACPPaths(pathA)
 	if err := s.Update("fixture", "", "", func(st *State) error { st.Settings = settings; return nil }); err != nil {
 		t.Fatal(err)
 	}
@@ -65,6 +78,7 @@ func TestRuntimeSettingsSaveAndRefreshKeepLatestConfiguration(t *testing.T) {
 			if i%2 == 0 {
 				p.CodexPath, p.DeepSeekPath, p.QoderPath = pathB, pathB, pathB
 				p.AntigravityPath = pathB
+				p.ACPPaths = fixtureACPPaths(pathB)
 			}
 			if err := a.SaveSettings(p); err != nil {
 				t.Error(err)
@@ -202,6 +216,7 @@ func testStartupCatchUp(t *testing.T, restore bool, key string) {
 		st.Settings.CodexPath, st.Settings.DeepSeekPath, st.Settings.QoderPath = missing, path, missing
 		st.Settings.AntigravityPath = missing
 		st.Settings.OpencodePath = missing
+		st.Settings.ACPPaths = fixtureACPPaths(missing)
 		st.Settings.DefaultEngine, st.Bots[0].Engine = "deepseek", "deepseek"
 		st.Routines = append(st.Routines, Routine{
 			ID: ID(), BotID: st.Bots[0].ID, ConversationID: st.Conversations[0].ID,
@@ -290,6 +305,7 @@ func TestQueuedRoutineWaitsForRuntimeDetection(t *testing.T) {
 	t.Cleanup(a.runtimes.Close)
 	detection := a.runtimes.Detect(engine.Paths{
 		CodexPath: path, DeepSeekPath: missing, QoderPath: missing, AntigravityPath: missing, OpencodePath: missing,
+		ACPPaths: fixtureACPPaths(missing),
 	})
 	a.execute = func(context.Context, engineInput) (string, error) { return "done", nil }
 	a.DispatchNext()
