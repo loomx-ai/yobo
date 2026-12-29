@@ -35,6 +35,7 @@ type acpSession struct {
 	progress      func(string)
 	nativeEvent   func(string, json.RawMessage)
 	output        strings.Builder
+	textUpdates   chan struct{}
 	closed        bool
 	configOptions []any
 	approve       func(context.Context, string, json.RawMessage) error
@@ -280,6 +281,12 @@ func (s *acpServer) dispatch(m wire) {
 	}
 	text := str(obj(u, "content"), "text")
 	session.output.WriteString(text)
+	if session.textUpdates != nil && text != "" {
+		select {
+		case session.textUpdates <- struct{}{}:
+		default:
+		}
+	}
 	if session.progress != nil {
 		session.progress(text)
 	}
@@ -378,6 +385,9 @@ func (a *Host) executeACP(ctx context.Context, engine string, info RuntimeInfo, 
 	}
 	sid := str(created, "sessionId")
 	session := &acpSession{ctx: ctx, progress: in.Progress, nativeEvent: in.NativeEvent, configOptions: array(created, "configOptions"), approve: in.Approve}
+	if engine == "mimo" {
+		session.textUpdates = make(chan struct{}, 1)
+	}
 	if in.Usage != nil {
 		session.meter = &acpMeter{}
 	}
@@ -509,6 +519,11 @@ func (a *Host) executeACP(ctx context.Context, engine string, info RuntimeInfo, 
 				if reason := str(response, "stopReason"); reason != "end_turn" {
 					return "", fmt.Errorf("%s execution did not complete: %s", engine, reason)
 				}
+				if session.textUpdates != nil {
+					if err := waitForMiMoText(ctx, session.textUpdates); err != nil {
+						return "", err
+					}
+				}
 				finished = true
 				continue
 			}
@@ -540,6 +555,26 @@ func (a *Host) executeACP(ctx context.Context, engine string, info RuntimeInfo, 
 		session.mu.Unlock()
 		finished = false
 		startPrompt(items, update.Accepted)
+	}
+}
+
+func waitForMiMoText(ctx context.Context, updates <-chan struct{}) error {
+	const quiet = 75 * time.Millisecond
+	idle := time.NewTimer(quiet)
+	defer idle.Stop()
+	deadline := time.NewTimer(time.Second)
+	defer deadline.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-updates:
+			idle.Reset(quiet)
+		case <-idle.C:
+			return nil
+		case <-deadline.C:
+			return errors.New("MiMo Code kept streaming after the end of the turn.")
+		}
 	}
 }
 
