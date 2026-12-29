@@ -531,6 +531,9 @@ func acpProcess() {
 						return
 					}
 					notify(s.id, str(array(result, "content")[0].(map[string]any), "text"))
+				} else if strings.Contains(prompt, "Reply with CHAT-"+engine) {
+					notify(s.id, "CHAT-")
+					notify(s.id, engine)
 				} else if prompt == "antigravity-selection" {
 					notify(s.id, s.model+"/"+s.effort)
 				} else if prompt == "NEW_DIRECTION" {

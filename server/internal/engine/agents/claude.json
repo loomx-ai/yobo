@@ -1,0 +1,8 @@
+{
+  "id": "claude",
+  "name": "Claude Code",
+  "binary": "claude-agent-acp",
+  "npmPackage": "@agentclientprotocol/claude-agent-acp",
+  "args": [],
+  "setup": "Install @agentclientprotocol/claude-agent-acp with npm, then run claude-agent-acp --cli auth login."
+}
