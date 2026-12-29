@@ -4,7 +4,7 @@ A local-first desktop app for your AI agents. Give each Bot a job, bring another
 
 [Website](https://loomx.ai/yobo/) · [Get started](GETTING_STARTED.md) · [简体中文](README.zh-CN.md)
 
-![Yobo asks Scout to check launch numbers and drafts a team update using sample data](assets/yobo.gif)
+![Yobo asks Scout to analyze a sample CSV and explain why orders fell despite higher traffic](assets/yobo.gif)
 
 ### Run from source
 

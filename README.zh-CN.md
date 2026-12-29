@@ -4,7 +4,7 @@
 
 [产品官网](https://loomx.ai/zh/yobo/) · [上手指南](GETTING_STARTED.md#中文) · [English](README.md)
 
-![Yobo 请 Scout 核对示例数据，起草一份团队周报](assets/yobo.gif)
+![Yobo 请 Scout 分析示例 CSV，找出流量增加但订单减少的原因](assets/yobo.gif)
 
 ### 从源码启动
 
