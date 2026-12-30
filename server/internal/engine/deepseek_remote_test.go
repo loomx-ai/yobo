@@ -219,6 +219,15 @@ func TestDeepSeekRemoteShutdown(t *testing.T) {
 			if !errors.Is(err, context.Canceled) || errors.Is(err, ErrExecutionUnknown) != forced {
 				t.Fatal("incorrect native shutdown state", err)
 			}
+			cancellations := 0
+			for _, message := range acpLog(t, log) {
+				if message.Method == "session/cancel" {
+					cancellations++
+				}
+			}
+			if cancellations != 1 {
+				t.Fatalf("got %d session cancellations, want 1", cancellations)
+			}
 		})
 	}
 }

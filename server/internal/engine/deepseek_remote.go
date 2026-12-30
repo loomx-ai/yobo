@@ -305,20 +305,26 @@ func (a *Host) deepseekRemote(ctx context.Context, info RuntimeInfo, in Input) (
 	}
 	var permissions sync.WaitGroup
 	defer func() { cancel(); permissions.Wait() }()
+	cancelSession := func() error {
+		stopCtx, stop := context.WithTimeout(context.Background(), 3*time.Second)
+		defer stop()
+		_, _ = c.call(stopCtx, "session/cancel", object{"request": object{"sessionId": sid}})
+		return ctx.Err()
+	}
 	idle := false
 	cursor := -1.0
 	for {
 		select {
 		case <-ctx.Done():
-			stopCtx, stop := context.WithTimeout(context.Background(), 3*time.Second)
-			_, _ = c.call(stopCtx, "session/cancel", object{"request": object{"sessionId": sid}})
-			stop()
-			return "", ctx.Err()
+			return "", cancelSession()
 		case update := <-in.Followups:
 			if err := steer(update); err != nil {
 				return "", err
 			}
 		case frame, ok := <-events:
+			if ctx.Err() != nil {
+				return "", cancelSession()
+			}
 			if !ok {
 				return "", errors.New("DeepSeek Session Remote stream disconnected.")
 			}
