@@ -1,0 +1,103 @@
+.sidebar-bottom .icon-button.update-button {
+  position: relative;
+  color: var(--blue);
+  padding: 0;
+}
+.sidebar-bottom .update-button[data-phase="failed"] {
+  color: var(--red);
+}
+.sidebar-bottom .update-button[aria-disabled] {
+  cursor: default;
+}
+.update-ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+  font-variant-numeric: tabular-nums;
+}
+.update-ring svg {
+  position: absolute;
+  inset: 0;
+}
+.update-label, .update-success {
+  position: absolute;
+  z-index: 46;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 9px 13px;
+  font-size: 13px;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  width: max-content;
+  max-width: min(260px, 100vw - 32px);
+}
+.update-label {
+  bottom: calc(100% + 10px);
+  left: -90px;
+  text-align: left;
+}
+.sidebar-collapsed .update-label {
+  left: -12px;
+}
+.update-button[data-phase="downloading"]:not(:hover, :focus-visible) .update-label[data-pinned="false"] {
+  display: none;
+}
+.update-button[data-phase="failed"] .update-label {
+  color: var(--red);
+}
+.update-success {
+  bottom: 62px;
+  left: 14px;
+}
+.update-success svg {
+  color: var(--green);
+}
+.modal.update-modal {
+  width: 360px;
+  text-align: center;
+}
+.update-modal .bot-avatar {
+  display: block;
+  margin: 0 auto 7px;
+}
+.update-modal h2 {
+  font-size: 16px;
+  line-height: 1.4;
+}
+.update-version {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+  color: var(--secondary);
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.update-modal p {
+  margin: 15px 0 19px;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.update-actions {
+  display: flex;
+  gap: 8px;
+}
+.update-actions button {
+  flex: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .update-button .spin { animation: none; }
+}

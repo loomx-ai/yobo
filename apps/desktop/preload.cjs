@@ -1,6 +1,26 @@
 const { contextBridge, ipcRenderer } = require("electron");
 contextBridge.exposeInMainWorld("desktop", {
   platform: process.platform,
+  updates: process.platform === "darwin" && process.argv.includes("--yobo-updates") ? {
+    resume: () => ipcRenderer.invoke("yobo-update-resume"),
+    download: version => ipcRenderer.invoke("yobo-update-download", version),
+    finish: (version, context) => ipcRenderer.invoke("yobo-update-finish", version, context),
+    subscribe: callback => {
+      let initial = true;
+      const changed = (_event, state) => {
+        initial = false;
+        callback(state);
+      };
+      ipcRenderer.on("yobo-update-changed", changed);
+      void ipcRenderer.invoke("yobo-update-status").then(state => {
+        if (initial) callback(state);
+      }).catch(() => {});
+      return () => {
+        initial = false;
+        ipcRenderer.removeListener("yobo-update-changed", changed);
+      };
+    },
+  } : undefined,
   statistics: (op, value) => ipcRenderer.invoke("statistics", op, value),
   onSystemResume: (callback) => {
     const resume = () => callback();

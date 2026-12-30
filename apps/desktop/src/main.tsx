@@ -1,6 +1,7 @@
 import { createRoot } from "react-dom/client";
 import { App } from "./app/App";
 import { getDesktop, initializeDesktopSession } from "./platform/desktop";
+import { stageMigrationDraft } from "./features/devices/migration";
 import "@fontsource-variable/geist";
 import "./style.css";
 
@@ -28,5 +29,14 @@ appRoot.addEventListener("pointerover", ({ target, relatedTarget }) => {
   if (area && !(relatedTarget instanceof Node && area.contains(relatedTarget))) showScrollbar(area);
 }, { passive: true });
 
-initializeDesktopSession();
-createRoot(appRoot).render(<App />);
+async function start() {
+  initializeDesktopSession();
+  const restored = await getDesktop()?.updates?.resume().catch(() => undefined);
+  if (restored) {
+    if (restored.botId) localStorage.setItem("yobo-bot", restored.botId);
+    if (restored.address && restored.draft) stageMigrationDraft(restored.address, restored.draft);
+    sessionStorage.setItem("yobo-updated", restored.version);
+  }
+  createRoot(appRoot).render(<App />);
+}
+void start();
