@@ -84,18 +84,6 @@
 .settings-group {
   padding: 6px 12px;
 }
-.statistics-notice {
-  position: fixed;
-  bottom: 18px;
-  right: 18px;
-  z-index: 1000;
-  max-width: min(420px, 88vw);
-  max-height: 70vh;
-  overflow: auto;
-  padding: 16px;
-  box-shadow: 0 6px 32px #0003;
-  font-size: 13px;
-}
 .statistics p {
   margin: 0 0 10px;
   color: var(--secondary);
@@ -103,7 +91,6 @@
   line-height: 1.55;
   overflow-wrap: anywhere;
 }
-.statistics-notice strong { display: block; margin-bottom: 8px; }
 .statistics .setting-row { min-height: 38px; }
 .statistics .setting-row label { flex: 1; cursor: pointer; }
 .statistics-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
@@ -272,6 +259,10 @@
 }
 .engine-logo.deepseek {
   background: #6988e615;
+}
+.engine-logo:is(.codex, .antigravity) .agent-icon {
+  width: 27px;
+  height: 27px;
 }
 .agent-identity {
   display: flex;

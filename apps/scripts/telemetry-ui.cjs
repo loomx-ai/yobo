@@ -40,6 +40,7 @@ async function run() {
     throw Error("UI timeout");
   }
   const notice = `document.querySelector(".statistics-notice")`;
+  const privacy = `document.querySelector(".settings-content .statistics")`;
   const toggle = `document.querySelector('.settings-content .statistics [role="switch"]')`;
   const database = path.join(local.statistics.dir, "telemetry.sqlite");
   async function openPrivacy() {
@@ -56,16 +57,19 @@ async function run() {
   stage = 1;
   await load();
   stage = 2;
-  await until(`!!${notice}?.querySelector('button[aria-expanded]')`);
+  await until(`!!document.querySelector(".app") && window.desktop.statistics("status").then(status => status.enabled)`);
+  assert.ok(await read(`!${notice}`));
   assert.equal(readChoice(local.statistics.dir), "on");
   stage = 3;
-  await read(`${notice}.querySelector('button[aria-expanded]').click()`);
-  await until(`${notice}?.querySelector("pre")?.textContent.includes("distinct_id")`);
-  const preview = await read(`${notice}.querySelector("pre").textContent`);
+  await openPrivacy();
+  assert.equal(await read(`${toggle}.checked`), true);
+  await read(`${privacy}.querySelector('button[aria-expanded]').click()`);
+  await until(`${privacy}?.querySelector("pre")?.textContent.includes("distinct_id")`);
+  const preview = await read(`${privacy}.querySelector("pre").textContent`);
   assert.ok(!preview.includes(local.statistics.secret) && !preview.includes(local.token));
   stage = 4;
-  await read(`Array.from(${notice}.querySelectorAll("button")).find(button => ${JSON.stringify(labels("Turn off"))}.includes(button.textContent)).click()`);
-  await until(`!${notice}`);
+  await read(`${toggle}.click()`);
+  await until(`!${toggle}.disabled && !${toggle}.checked`);
   assert.equal(readChoice(local.statistics.dir), "off");
   assert.ok(!fs.existsSync(database));
   stage = 5;

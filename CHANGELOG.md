@@ -6,7 +6,7 @@
 - Support for Codex, DeepSeek Harness, Qoder, Antigravity and OpenCode V2.
 - Native chat with Claude Code, Gemini CLI, GitHub Copilot CLI, CodeBuddy, Grok CLI, Qwen Code, Kimi Code, MiMo Code, MiniMax Code and Cursor CLI.
 - Official macOS builds ask before downloading an update. The sidebar shows download progress and offers a retry after an interruption. Yobo waits for active work to finish before restarting and restores the selected local Bot and its text draft.
-- The official build shows a usage statistics notice on first use. You can inspect pending events or turn off sharing in **Settings → General → Privacy**. See [Privacy](PRIVACY.md).
+- The official macOS build enables usage statistics by default. You can inspect pending events or turn off sharing in **Settings → General → Privacy**. See [Privacy](PRIVACY.md).
 - Agent detection leaves missing tools uninstalled. Install compatible versions from Settings.
 - Supported agents now request approval by default. Older versions saved full access even when you never chose it. On the first upgrade, all Bots with full access return to request approval. Re-enable full access individually if needed. Historical runs retain their recorded permissions.
 - After upgrading, open the assistant to review how reminders use the selected model. Background checks resume after the notice appears and only consider new messages from the last seven days.

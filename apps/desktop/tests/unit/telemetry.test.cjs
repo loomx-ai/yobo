@@ -51,13 +51,12 @@ test("ordinary builds cannot enable statistics and DNT retains the explicit choi
   for (const invoke of [bridge(false, true), bridge(true, false)]) {
     assert.deepEqual(await invoke("status"), { enabled: false, unavailable: true });
     await invoke("on");
-    await invoke("shown");
+    await invoke("ready");
     assert.equal(readChoice(dir), "new");
   }
   process.env.DO_NOT_TRACK = "1";
   const invoke = bridge(true, true);
   assert.deepEqual(await invoke("ready"), { enabled: false, blocked: true });
-  await invoke("shown");
   assert.equal(readChoice(dir), "new");
   writeChoice(dir, "on");
   assert.deepEqual(await invoke("status"), { enabled: true, blocked: true });
@@ -68,7 +67,7 @@ test("ordinary builds cannot enable statistics and DNT retains the explicit choi
   assert.deepEqual(calls, ["suspend", "off"]);
 });
 
-test("stable statistics wait for the notice and revoke before clearing", async context => {
+test("stable statistics start on ready for new profiles and revoke before clearing", async context => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "yobo-stats-"));
   context.after(() => fs.rmSync(root, { recursive: true }));
   const dir = path.join(root, "telemetry");
@@ -92,14 +91,24 @@ test("stable statistics wait for the notice and revoke before clearing", async c
     assert.deepEqual(calls.map(call => call.op), ["suspend"]);
     return;
   }
-  assert.ok((await invoke(event, "ready")).notice);
+  assert.deepEqual(await invoke(event, "status"), { enabled: false, invalid: false });
+  assert.equal(readChoice(dir), "new");
   assert.equal(calls.length, 0);
-  assert.ok((await invoke(event, "shown")).enabled);
+  assert.deepEqual(await invoke(event, "ready"), { enabled: true, invalid: false });
+  assert.equal(readChoice(dir), "on");
   assert.equal(calls[0].op, "renew");
+  assert.equal(calls[0].source, "default");
   await invoke(event, "action", "usage/raw-prompt");
   assert.ok(!JSON.stringify(calls).includes("raw-prompt"));
   await invoke(event, "off");
   assert.equal(readChoice(dir), "off");
   assert.equal((await invoke(event, "ready")).enabled, false);
   assert.equal(calls.at(-1).op, "off");
+  writeChoice(dir, "pending");
+  assert.equal((await invoke(event, "ready")).enabled, false);
+  assert.equal(readChoice(dir), "off");
+  writeChoice(dir, "bad");
+  assert.deepEqual(await invoke(event, "ready"), { enabled: false, invalid: true });
+  assert.equal(readChoice(dir), "invalid");
+  assert.equal(calls.filter(call => call.op === "renew").length, 1);
 });

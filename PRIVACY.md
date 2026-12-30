@@ -15,7 +15,7 @@
 
 ## Usage statistics
 
-Official stable desktop builds enable statistics by default after showing a notice on first use. Turn them off in the notice or in **Settings → General → Privacy → Share usage statistics**. Source builds, local previews and ordinary packages have no reporting configuration. `DO_NOT_TRACK=1` or `YOBO_TELEMETRY_DISABLED=1` pauses collection and sending without changing the saved choice. A background host needs a renewable desktop lease. If the desktop disappears unexpectedly the lease expires within 90 seconds.
+The official stable macOS build enables statistics by default. Turn them off in **Settings → General → Privacy → Share usage statistics**. Windows and Linux builds, source builds, local previews and ordinary packages have no reporting configuration. `DO_NOT_TRACK=1` or `YOBO_TELEMETRY_DISABLED=1` pauses collection and sending without changing the saved choice. A background host needs a renewable desktop lease. If the desktop disappears unexpectedly the lease expires within 90 seconds.
 
 Yobo generates a random local profile ID and a separate UUID per event. These allow repeated use to be measured over time. Events include UTC times, version, platform, architecture, language, setup progress, feature and interaction counts, coarse input and file sizes, model families, available token counts, tool and approval categories, automation, connection and delivery outcomes, error categories and timings. Yobo samples 5% of requests and 1% of generation attempts, capped at 20 and 30 selections per UTC day. It can send the first example of each observed fault category each day, up to five. Samples can combine multiple measurements. Rare combinations may be identifying.
 

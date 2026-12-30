@@ -42,8 +42,11 @@ function verifyVersion(current, tags, kind, version) {
 if (require.main === module) {
   const tags = execFileSync("git", ["tag", "-l", "v[0-9]*"], { encoding: "utf8" })
     .split("\n").filter(Boolean).map(tag => tag.slice(1));
-  const resolve = process.argv[2] === "--verify" ? verifyVersion : nextVersion;
-  console.log(resolve(require("../package.json").version, tags, process.env.KIND, process.env.VERSION));
+  const current = require("../package.json").version;
+  const { DRY_RUN, KIND, VERSION } = process.env;
+  const rehearseCurrent = DRY_RUN === "true" && KIND === "patch" && VERSION === current;
+  const resolve = process.argv[2] === "--verify" || rehearseCurrent ? verifyVersion : nextVersion;
+  console.log(resolve(current, tags, KIND, VERSION));
 }
 
 module.exports = { nextVersion, verifyVersion };

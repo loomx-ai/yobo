@@ -542,15 +542,24 @@ test("settings and model controls follow authoritative state through pending req
     await waitFor("document.querySelector('.agent-grid')");
     await waitFor("document.activeElement.getAttribute('aria-label') === 'Codex'");
 
+    const profiles = path.resolve(__dirname, "../../../../server/internal/engine/agents");
+    const extraEngines = ["opencode", ...fs.readdirSync(profiles).filter(file => file.endsWith(".json"))
+      .map(file => JSON.parse(fs.readFileSync(path.join(profiles, file), "utf8")).id)];
+    await update(`window.snapshot.runtimes.push(...${JSON.stringify(extraEngines)}.map(engine => ({engine, status:'missing'})))`);
+    await waitFor(`document.querySelectorAll('.agent-card img.agent-icon').length === ${4 + extraEngines.length}`);
+    await waitFor(`[...document.querySelectorAll('.agent-card img.agent-icon')].every(image => image.naturalWidth > 0)`);
+    const logoNames = await run(`[...document.querySelectorAll('.agent-card img.agent-icon')].map(image =>
+      new URL(image.currentSrc).pathname.split('/').at(-1).split('-icon')[0])`);
+    assert.deepEqual(logoNames, await run("window.snapshot.runtimes.map(runtime => runtime.engine)"));
+
     if (process.env.YOBO_SETTINGS_SCREENSHOT_DIR) {
       await settle();
       fs.writeFileSync(path.join(process.env.YOBO_SETTINGS_SCREENSHOT_DIR, 'agent-list.png'), (await win.webContents.capturePage()).toPNG());
     }
+    await update("window.snapshot.runtimes.splice(4)");
 
     // Close flushes a pending path edit; a rejected save restores the canonical
     // value when the Agent detail is reopened.
-    await waitFor("document.querySelector('.agent-card[aria-label=Codex] img')?.naturalWidth > 0");
-    assert.match(await run("document.querySelector('.agent-card[aria-label=Codex] img').currentSrc"), /codex-icon/);
     await run("document.querySelector('.agent-card[aria-label=Codex]').click()");
     await waitFor("document.querySelector('.agent-path input')");
     await run(`{
