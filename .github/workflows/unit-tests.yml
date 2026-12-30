@@ -65,6 +65,9 @@ jobs:
         with:
           version: ${{ inputs.version }}
           tree: ${{ inputs.tree }}
+      - name: Install a signed test update and verify the relaunched version
+        if: runner.os == 'macOS'
+        run: bash .github/scripts/test-mac-upgrade.sh
       - name: Install Linux desktop dependencies
         if: runner.os == 'Linux'
         run: |

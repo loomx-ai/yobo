@@ -15,6 +15,8 @@ Use GitHub Issues for reproducible bugs and feature requests. Check [priorities]
 
 The first job runs `make check`, offline release recovery tests, frontend type checks and unit tests. Then Linux and macOS run Go race tests, and Windows compiles the Go suite and exercises native integration tests. All three platforms build the app, test startup and restart, run the Electron suite and check the unpacked app's resources.
 
+macOS also installs a signed test update and verifies that the new app launches. To reproduce it on Apple silicon, install the desktop dependencies and Homebrew OpenSSL 3, then run `bash .github/scripts/test-mac-upgrade.sh`. The test creates a temporary signing identity and removes its keychain on exit.
+
 Use **Desktop checks passed** as the required status check. It requires both the first job and the full platform matrix to succeed. Inspect the individual jobs for failure details.
 
 For a current same-repository pull request or `main` push, [runner recovery](.github/workflows/recover-desktop-runner.yml) can requeue an unassigned macOS job once. It requires a GitHub capacity error, no runner, no executed steps and no other failed test job. It reads GitHub metadata without checking out code. Test failures, cancelled workflows and release runs need manual review.

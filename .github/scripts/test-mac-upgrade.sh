@@ -3,7 +3,9 @@ set -euo pipefail
 umask 077
 
 repo=$(pwd -P)
-fixture=$(mktemp -d "${TMPDIR:-/tmp}/yobo-upgrade.XXXXXXXX")
+fixture=$(mktemp -d "${RUNNER_TEMP:-${TMPDIR:-/tmp}}/yobo-upgrade.XXXXXXXX")
+cd "$fixture"
+fixture=$(pwd -P)
 keychain="$fixture/test.keychain-db"
 identifier="ai.loomx.yobo.upgradetest.${fixture##*.}"
 cleanup() {
@@ -14,9 +16,13 @@ trap cleanup EXIT
 
 openssl_bin="$(brew --prefix openssl@3)/bin/openssl"
 password=$("$openssl_bin" rand -hex 24)
+keychains=("$keychain")
+while IFS= read -r entry; do
+  keychains+=("$entry")
+done < <(security list-keychains -d user | sed -n 's/^[[:space:]]*"\(.*\)"$/\1/p')
 security create-keychain -p "$password" "$keychain"
+security list-keychains -d user -s "${keychains[@]}"
 security unlock-keychain -p "$password" "$keychain"
-cd "$fixture"
 "$openssl_bin" req -newkey rsa:2048 -nodes -keyout private.pem -x509 -days 1 -subj "/CN=Yobo Upgrade Test ${fixture##*.}" \
   -addext 'basicConstraints=critical,CA:FALSE' -addext 'keyUsage=critical,digitalSignature' \
   -addext 'extendedKeyUsage=critical,codeSigning' -out cert.pem
@@ -24,6 +30,8 @@ cd "$fixture"
 security import fixture.p12 -k "$keychain" -T /usr/bin/codesign -P "$password"
 security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$password" "$keychain" >/dev/null
 identity=$("$openssl_bin" x509 -in cert.pem -noout -fingerprint -sha1 | cut -d= -f2 | tr -d ':')
+security find-identity -p codesigning "$keychain" | grep -F "$identity"
+security find-identity -p codesigning | grep -F "$identity"
 
 make_bundle() {
   local bundle="$fixture/$1/Upgrade.app" version=$2
@@ -36,12 +44,12 @@ make_bundle() {
   plutil -replace CFBundleName -string 'Yobo Upgrade Test' "$info"
   plutil -replace CFBundleVersion -string "$version" "$info"
   plutil -replace CFBundleShortVersionString -string "$version" "$info"
-  node - "$repo" "$bundle" "$identity" "$keychain" <<'NODE'
-const [repo, app, identity, keychain] = process.argv.slice(2);
+  node - "$repo" "$bundle" "$identity" <<'NODE'
+const [repo, app, identity] = process.argv.slice(2);
 const { createRequire } = require("node:module");
 const local = createRequire(`${repo}/apps/package.json`);
 const { signAsync } = createRequire(local.resolve("app-builder-lib/package.json"))("@electron/osx-sign");
-signAsync({ app, identity, keychain, identityValidation: false, platform: "darwin",
+signAsync({ app, identity, identityValidation: false, platform: "darwin",
   preAutoEntitlements: false, preEmbedProvisioningProfile: false,
   optionsForFile: () => ({ hardenedRuntime: false, timestamp: "none" }) })
   .catch(error => { console.error(error.message); process.exitCode = 1; });
