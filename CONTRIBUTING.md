@@ -6,8 +6,18 @@ Use GitHub Issues for reproducible bugs and feature requests. Check [priorities]
 
 1. Follow [Get started](GETTING_STARTED.md). Run `make dev` for renderer hot reload. Restart when changing Go, Electron main or preload code.
 2. Keep the change small. Add a regression test near the behavior it exercises. Use synthetic data and English source text. Keep translations and non-English fixtures in resource files.
-3. On macOS or Linux, use `make test` for static checks, generated contracts, Go race tests and frontend tests. Use `make verify` in a graphical session for the production build, Electron suite and restart check. Linux desktop tests need an unlocked Secret Service keyring and a window manager. On Windows, run `npm --prefix apps test`, `npm --prefix apps run build:desktop`, `npm --prefix apps run test:smoke` and `npm --prefix apps run test:desktop`. The Windows suite skips `lan-device-group` and `routines` because their fixtures require `/bin/sh` and `python3`. The Windows job in `.github/workflows/unit-tests.yml` also exercises native process, shell, storage and runtime behavior. Desktop tests may use the clipboard. Live integration tests are opt-in and can use real credentials, network calls and paid usage.
+3. On macOS or Linux, run `make check` for the source language, architecture, generated contracts and `go vet`. Run `make test` to include Go race tests and frontend tests. Use `make verify` in a graphical session for the production build, Electron suite and restart check. Linux desktop tests need an unlocked Secret Service keyring and a window manager. On Windows, run `npm --prefix apps test`, `npm --prefix apps run build:desktop`, `npm --prefix apps run test:smoke` and `npm --prefix apps run test:desktop`. The Windows suite skips `lan-device-group` and `routines` because their fixtures require `/bin/sh` and `python3`. Desktop tests may use the clipboard. Live integration tests are opt-in and can use real credentials, network calls and paid usage.
 4. Describe the user-visible result and the commands you ran in the pull request. Redact account details and private paths from screenshots. Only contribute material you have permission to distribute under the applicable license.
+
+## Continuous integration
+
+[Desktop tests](.github/workflows/unit-tests.yml) runs on pull requests, merge groups and pushes to `main`. Use **Actions → Desktop tests → Run workflow** to check a branch before opening a pull request. A new revision supersedes the previous run for the same pull request or `main` push. Merge groups, manual checks and release rehearsals run independently.
+
+The first job runs `make check`, offline release recovery tests, frontend type checks and unit tests. Then Linux and macOS run Go race tests, and Windows compiles the Go suite and exercises native integration tests. All three platforms build the app, test startup and restart, run the Electron suite and check the unpacked app's resources.
+
+Use **Desktop checks passed** as the required status check. It requires both the first job and the full platform matrix to succeed. Inspect the individual jobs for failure details.
+
+For a current same-repository pull request or `main` push, [runner recovery](.github/workflows/recover-desktop-runner.yml) can requeue an unassigned macOS job once. It requires a GitHub capacity error, no runner, no executed steps and no other failed test job. It reads GitHub metadata without checking out code. Test failures, cancelled workflows and release runs need manual review.
 
 ## Commit messages
 

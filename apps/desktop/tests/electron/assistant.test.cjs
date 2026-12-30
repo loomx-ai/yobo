@@ -79,7 +79,7 @@ test("a proactive reminder supports chat actions and a single on/off switch", as
     });
     fs.writeFileSync(path.join(out, "index.html"), '<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="app.css"><div id="root"></div><script src="app.js"></script>');
     await app.whenReady();
-    win = new BrowserWindow({ width: 1100, height: 800, webPreferences: { partition: "assistant-test" } });
+    win = new BrowserWindow({ width: 1100, height: 800, webPreferences: { partition: "assistant-test", backgroundThrottling: false } });
     win.webContents.on("console-message", (event) => {
       if (event.level === "error") console.error(event.message);
     });
@@ -93,14 +93,16 @@ test("a proactive reminder supports chat actions and a single on/off switch", as
         if (await run(script)) return;
         await new Promise((resolve) => setTimeout(resolve, 25));
       }
-      assert.fail("Timed out: " + label);
+      const focus = await run("({ visible: !document.hidden, focused: document.hasFocus(), active: document.activeElement?.id || document.activeElement?.tagName })");
+      assert.fail(`Timed out: ${label} ${JSON.stringify({ windowVisible: win.isVisible(), ...focus })}`);
     };
     app.focus({ steal: true });
     win.show();
     win.focus();
-    await waitFor("workspace ready", "!!window.events && !!window.openNotification && !!document.querySelector('.bot-row.active')");
+    await waitFor("workspace ready", "!document.hidden && document.hasFocus() && !!window.events && !!window.openNotification && !!document.querySelector('.bot-row.active')");
     assert.equal(await run("document.querySelector('.bot-row.active').getAttribute('aria-label')"), "Yobo");
     await run("document.querySelector('.chat-pill').click()");
+    await waitFor("details panel open", "!!document.querySelector('#bot-details[aria-hidden=false]')");
     assert.equal(await run("!!document.querySelector('.assistant-details')"), false);
     assert.deepEqual(await run("commands"), []);
 

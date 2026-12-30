@@ -2,12 +2,13 @@ name: Desktop tests
 
 on:
   push:
-    branches: ['**']
+    branches: [main]
   pull_request:
+  merge_group:
   workflow_dispatch:
   workflow_call:
     inputs:
-      revision:
+      tree:
         type: string
         required: true
       version:
@@ -18,11 +19,37 @@ permissions:
   contents: read
 
 concurrency:
-  group: desktop-tests-${{ inputs.revision && github.run_id || github.ref }}
-  cancel-in-progress: true
+  group: desktop-tests-${{ (github.event_name == 'pull_request' || github.event_name == 'push') && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || github.event_name == 'push' }}
+
+env:
+  GIT_CONFIG_COUNT: '1'
+  GIT_CONFIG_KEY_0: core.autocrlf
+  GIT_CONFIG_VALUE_0: 'false'
 
 jobs:
+  checks:
+    name: Source, contracts and unit tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-desktop
+        with:
+          version: ${{ inputs.version }}
+          tree: ${{ inputs.tree }}
+          electron: 'false'
+      - name: Check source, generated contracts and Go vet
+        run: make check
+      - name: Test release recovery without contacting GitHub
+        run: bash .github/scripts/test-publish-desktop.sh
+      - name: Check types and run frontend tests
+        run: npm --prefix apps test
+
   test:
+    needs: checks
     name: Desktop (${{ matrix.os }})
     strategy:
       fail-fast: false
@@ -33,36 +60,20 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ inputs.revision || github.sha }}
           persist-credentials: false
-      - uses: actions/setup-go@v7
+      - uses: ./.github/actions/setup-desktop
         with:
-          go-version-file: server/go.mod
-          cache-dependency-path: server/go.sum
-      - uses: actions/setup-node@v7
-        with:
-          node-version: '22.22.2'
-          cache: npm
-          cache-dependency-path: apps/package-lock.json
-      - name: Set candidate version
-        if: inputs.version
-        shell: bash
-        working-directory: apps
-        env:
-          VERSION: ${{ inputs.version }}
-        run: npm version "$VERSION" --allow-same-version --ignore-scripts --no-git-tag-version
+          version: ${{ inputs.version }}
+          tree: ${{ inputs.tree }}
       - name: Install Linux desktop dependencies
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends xvfb xauth dbus-x11 openbox gnome-keyring fonts-noto-cjk libgtk-3-0t64 libnss3 libasound2t64 libgbm1
-      - name: Install dependencies and Electron
-        run: |
-          npm --prefix apps ci --include=dev
-          npm --prefix apps exec --no -- install-electron
-      - name: Check contracts and run Go race and frontend tests
+          sudo apt-get install -y --no-install-recommends xvfb xauth x11-utils dbus-x11 openbox gnome-keyring fonts-noto-cjk libgtk-3-0t64 libnss3 libasound2t64 libgbm1
+      - name: Run Go tests with the race detector
         if: runner.os != 'Windows'
-        run: make test
+        working-directory: server
+        run: go test -race -count=1 ./...
       - name: Compile all Go tests and exercise Windows integration
         if: runner.os == 'Windows'
         working-directory: server
@@ -71,9 +82,9 @@ jobs:
           go test -run '^$' ./...
           go test -count=1 ./cmd/yobo ./internal/platform ./internal/process ./internal/state ./internal/workspace
           go test -count=1 -run '^(TestWindows.*|TestRPCWriteTimer)$' ./internal/engine ./internal/app/execution ./internal/eventsource
-      - name: Run Windows frontend tests
-        if: runner.os == 'Windows'
-        run: npm --prefix apps test
+      - name: Run native frontend unit tests
+        if: runner.os != 'Linux'
+        run: npm --prefix apps run test:unit
       - name: Build the native service and renderer
         run: npm --prefix apps run build:desktop
       - name: Test Linux startup, restart and desktop interactions
@@ -81,9 +92,12 @@ jobs:
         run: |
           sudo chown root:root apps/node_modules/electron/dist/chrome-sandbox
           sudo chmod 4755 apps/node_modules/electron/dist/chrome-sandbox
-          dbus-run-session -- xvfb-run -a -s '-screen 0 1600x1050x24' bash -e <<'DESKTOP'
+          XDG_DATA_HOME=$(mktemp -d)
+          export XDG_DATA_HOME
+          xvfb-run -a -s '-screen 0 1600x1050x24' dbus-run-session -- bash -eo pipefail <<'DESKTOP'
           openssl rand -hex 32 | gnome-keyring-daemon --unlock --components=secrets
           openbox &
+          timeout 15s bash -c 'until xprop -root _NET_SUPPORTING_WM_CHECK | grep -q "window id"; do sleep 0.1; done'
           npm --prefix apps run test:smoke
           npm --prefix apps run test:desktop
           DESKTOP
@@ -108,3 +122,20 @@ jobs:
           test -s "$resources/dist/index.html"
           test -s "$resources/licenses/LICENSE"
           test -s "$resources/$server"
+
+  verify:
+    name: Desktop checks passed
+    if: always()
+    needs: [checks, test]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Require all checks and platforms
+        env:
+          CHECKS: ${{ needs.checks.result }}
+          DESKTOP: ${{ needs.test.result }}
+        run: |
+          echo "Source and unit tests $CHECKS, desktop matrix $DESKTOP" >> "$GITHUB_STEP_SUMMARY"
+          test "$CHECKS" = success
+          test "$DESKTOP" = success

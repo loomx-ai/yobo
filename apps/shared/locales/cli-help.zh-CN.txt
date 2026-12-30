@@ -6,7 +6,8 @@
   dev               启动开发模式；前端支持热更新，修改 Go 后需重启
   start             构建并启动桌面应用
   contracts         生成 API 和事件契约
-  test              检查契约，并运行 Go 竞态测试和前端单元测试
+  check             检查源码语言、架构和契约，并运行 go vet
+  test              运行静态检查、Go 竞态测试和前端单元测试
   test-integration  运行明确选中的真实执行器、下载或网络检查
   test-desktop      运行 Electron 界面和宿主回归测试
   verify            运行所有离线检查和生产构建

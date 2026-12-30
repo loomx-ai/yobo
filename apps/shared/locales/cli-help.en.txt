@@ -6,7 +6,8 @@ Usage: make <target>
   dev               Start development mode with frontend hot reload; restart for Go changes
   start             Build and start the desktop app
   contracts         Generate API and event contracts
-  test              Check contracts, run Go race tests, and run frontend unit tests
+  check             Check source language, architecture and contracts, and run go vet
+  test              Run static checks, Go race tests and frontend unit tests
   test-integration  Run explicitly selected live engine, download, or network checks
   test-desktop      Run Electron UI and host regression tests
   verify            Run all offline checks and build for production

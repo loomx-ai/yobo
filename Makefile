@@ -1,4 +1,4 @@
-.PHONY: help install check-ready build dev start contracts test test-integration test-desktop verify package preview release-mac
+.PHONY: help install check-ready build dev start contracts check test test-integration test-desktop verify package preview release-mac
 install:
 	npm --prefix apps ci --include=dev
 	npm --prefix apps exec --no -- install-electron
@@ -15,10 +15,12 @@ dev: build
 	node apps/scripts/dev.mjs
 contracts:
 	cd server && go run ./scripts --root ..
-test: check-ready
+check: check-ready
 	node apps/scripts/check-source-language.mjs
 	node apps/scripts/check-architecture.mjs
 	server/scripts/check-contracts.sh
+	cd server && go vet ./...
+test: check
 	cd server && go test -race -count=1 ./...
 	npm --prefix apps test
 test-integration: TEST_RUN ?= ^(TestRealHarness|TestRealAntigravityChat|TestRealWorkflow|TestRealSyncHarnessSwitchAndRewind|TestRealCodexWorkerResultResumesChat|TestRealQoderInstall|TestLinkPreviewLive)$$

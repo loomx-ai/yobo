@@ -1,0 +1,45 @@
+name: Set up desktop
+description: Install the locked tools and check the source tree used for release builds
+inputs:
+  version:
+    description: Candidate version for a release or rehearsal
+    required: false
+    default: ''
+  tree:
+    description: Expected Git tree after applying the candidate version
+    required: false
+    default: ''
+  electron:
+    description: Download the native Electron runtime
+    required: false
+    default: 'true'
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-go@v7
+      with:
+        go-version-file: server/go.mod
+        cache-dependency-path: server/go.sum
+    - uses: actions/setup-node@v7
+      with:
+        node-version: '22.22.2'
+        cache: npm
+        cache-dependency-path: apps/package-lock.json
+    - name: Check candidate tree
+      if: inputs.version != '' || inputs.tree != ''
+      shell: bash
+      env:
+        VERSION: ${{ inputs.version }}
+        TREE: ${{ inputs.tree }}
+      run: |
+        test -n "$VERSION"
+        test -n "$TREE"
+        bash .github/scripts/stage-desktop.sh "$VERSION"
+        test "$(git write-tree)" = "$TREE"
+    - name: Install locked dependencies
+      shell: bash
+      run: npm --prefix apps ci --include=dev --no-audit --no-fund
+    - name: Install Electron
+      if: inputs.electron == 'true'
+      shell: bash
+      run: npm --prefix apps exec --no -- install-electron

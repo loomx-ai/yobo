@@ -289,7 +289,7 @@ func testStartupCatchUp(t *testing.T, restore bool, key string) {
 	if len(st.Occurrences) != 1 || st.Occurrences[0].Disposition != "dispatched" || st.Occurrences[0].ScheduledFor != at || len(st.WorkItems) != 1 {
 		t.Fatalf("startup did not dispatch the original occurrence exactly once: %+v", st.Occurrences)
 	}
-	w := waitWork(t, a, st.WorkItems[0].ID, "completed")
+	w := waitWorkContext(t, ctx, a, st.WorkItems[0].ID, "completed")
 	if !strings.Contains(w.Result, "Offline routine") {
 		t.Fatal("the native fixture did not receive the catch-up prompt")
 	}

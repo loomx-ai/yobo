@@ -17,6 +17,7 @@ function compare(left, right) {
 }
 
 function nextVersion(current, tags, kind, explicit) {
+  if (!["rc", "patch", "minor", "major"].includes(kind)) throw Error("Unknown release kind");
   const latest = tags.reduce((best, tag) => compare(tag, best) > 0 ? tag : best, current);
   const [major, minor, patch, candidate] = parseVersion(latest);
   const stable = `${major}.${minor}.${patch}`;
@@ -27,15 +28,22 @@ function nextVersion(current, tags, kind, explicit) {
     rc: candidate === Infinity ? `${major}.${minor}.${patch + 1}-rc.1` : `${stable}-rc.${candidate + 1}`,
   };
   const version = explicit || versions[kind];
-  if (compare(version, latest) <= 0) throw Error("Release version must increase");
+  const initial = tags.length === 0 && kind === "patch" && explicit === current;
+  if (!initial && compare(version, latest) <= 0) throw Error("Release version must increase");
   if ((kind === "rc") !== version.includes("-rc.")) throw Error("Version does not match release channel");
   return version;
+}
+
+function verifyVersion(current, tags, kind, version) {
+  if (!version) throw Error("Missing planned version");
+  return nextVersion(current, tags.filter(tag => tag !== version), kind, version);
 }
 
 if (require.main === module) {
   const tags = execFileSync("git", ["tag", "-l", "v[0-9]*"], { encoding: "utf8" })
     .split("\n").filter(Boolean).map(tag => tag.slice(1));
-  console.log(nextVersion(require("../package.json").version, tags, process.env.KIND, process.env.VERSION));
+  const resolve = process.argv[2] === "--verify" ? verifyVersion : nextVersion;
+  console.log(resolve(require("../package.json").version, tags, process.env.KIND, process.env.VERSION));
 }
 
-module.exports = { nextVersion };
+module.exports = { nextVersion, verifyVersion };

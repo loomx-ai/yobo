@@ -468,15 +468,17 @@ test('hosted catalog opens a new provider and links only the selected account to
     sequence++;
     for (const response of events) response.write('data: {}\n\n');
     win.setSize(640, 650);
-    await wait("document.querySelector('[data-connection-request=access] button')");
+    await wait("window.innerWidth <= 640 && document.querySelector('[data-connection-request=access] button:enabled')");
     await run("document.querySelector('[data-connection-request=access] button').click()");
     await wait(trigger('Choose an account'));
     await run(`${trigger('Choose an account')}.scrollIntoView({block:'center'}); ${trigger('Choose an account')}.click()`);
     await choose('Slack test · U01');
     await run("document.querySelector('[data-connection-request=access] input[type=checkbox]').click()");
     await run(`${trigger('Access duration')}.scrollIntoView({block:'end'}); ${trigger('Access duration')}.click()`);
+    await wait(`document.activeElement.matches('${menu}[aria-label="Access duration"] [aria-selected=true]')`);
+    await run("new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))");
     const point = await run(`(() => {
-      const option = ${options}.at(-1);
+      const option = ${options}.find(item => item.textContent.trim() === 'Also allow this Bot in future');
       const rect = option.getBoundingClientRect();
       const x = Math.round((rect.left + rect.right) / 2);
       const y = Math.round((rect.top + rect.bottom) / 2);

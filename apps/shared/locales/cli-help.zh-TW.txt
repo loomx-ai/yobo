@@ -6,7 +6,8 @@
   dev               啟動開發模式；前端支援熱更新，修改 Go 後需重新啟動
   start             建置並啟動桌面應用程式
   contracts         產生 API 和事件契約
-  test              檢查契約，並執行 Go 競爭條件測試和前端單元測試
+  check             檢查原始碼語言、架構和契約，並執行 go vet
+  test              執行靜態檢查、Go 競爭條件測試和前端單元測試
   test-integration  執行指定的實際執行器、下載或網路檢查
   test-desktop      執行 Electron 介面和宿主回歸測試
   verify            執行所有離線檢查和正式版建置
