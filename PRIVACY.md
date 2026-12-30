@@ -9,7 +9,8 @@
 | You connect an app | LoomX handles sign-in, connection setup and authorized tool calls. The hosted gateway and provider receive the required credentials, arguments, files and results. Yobo uses OS credential storage for sensitive local secrets. Disconnect the app and revoke access with the provider to stop future access. |
 | You pair devices or enable a channel | Shared chats, commands, results and selected files can reach paired devices. Account-backed sync uses LoomX services. DingTalk receives messages sent through its channel. Review the sharing scope before enabling either. |
 | You open links or request previews | External sites can receive requests including the requesting device's network address. |
-| You install an official stable build | At startup and daily, the Electron update service receives your current version, platform, CPU architecture and network address. Signed updates download from GitHub. Source builds and local previews skip this check. |
+| You install an official stable macOS build | At startup and daily, Yobo asks GitHub for the latest release. GitHub receives your network address. After you confirm, Yobo requests the signed ZIP for the new version and your CPU architecture. Source builds and local previews skip this check. |
+| Yobo restarts for an update | Yobo saves the target version, local Bot ID and encrypted local chat draft text on this device. It removes that record when the new version restores the session. |
 | Usage statistics are on | The local service sends usage and reliability events over HTTPS to PostHog Cloud in the United States. See the controls and details below. |
 
 ## Usage statistics

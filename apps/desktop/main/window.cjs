@@ -1,6 +1,6 @@
 const path = require("node:path");
 
-module.exports = function createWindow({ BrowserWindow, Menu, shell, icon, dev, nativeText, getSession, isQuitting }) {
+module.exports = function createWindow({ BrowserWindow, Menu, shell, icon, dev, nativeText, getSession, isQuitting, updatesEnabled }) {
   const mac = process.platform === "darwin";
   const window = new BrowserWindow({
     width: 1280,
@@ -16,6 +16,7 @@ module.exports = function createWindow({ BrowserWindow, Menu, shell, icon, dev, 
     icon,
     webPreferences: {
       preload: path.join(__dirname, "..", "preload.cjs"),
+      additionalArguments: updatesEnabled ? ["--yobo-updates"] : [],
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,

@@ -58,6 +58,7 @@ async function desktop(platform = "darwin", startup, notifications) {
   }
   const electron = {
     app, BrowserWindow, powerMonitor,
+    autoUpdater: startup?.autoUpdater,
     Notification: notifications?.Notification,
     safeStorage: startup?.safeStorage,
     ipcMain: { handle: (name, handler) => handlers.set(name, handler) },
@@ -68,7 +69,8 @@ async function desktop(platform = "darwin", startup, notifications) {
   const context = {
     require: (name) => {
       if (name === "electron") return electron;
-      if (name === "../package.json") return {};
+      if (name === "../package.json") return startup?.manifest ?? {};
+      if (startup?.updates && name === path.join(context.__dirname, "main/updates.cjs")) return startup.updates;
       if (name === path.join(context.__dirname, "background-host.cjs")) {
         return ({ supported }) => startup?.background ?? {
           supported, enabled: async () => false, reachable: async () => undefined,
@@ -463,6 +465,39 @@ test("a busy host explains why the switch must wait", async () => {
   });
   await assert.rejects(invoke("yobo-background-switch", false), { message: reason });
   assert.deepEqual(navigations, [first.url + "/#token=first"]);
+});
+
+test("only official macOS updates can restart through the close-to-hide handler", async context => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "yobo-update-quit-"));
+  context.after(() => fs.rmSync(directory, { force: true, recursive: true }));
+  let attempts = 0, installs = 0;
+  const startup = {
+    resourcesPath: directory,
+    env: { YOBO_DATA_DIR: directory },
+    manifest: { yoboUpdates: "example/yobo" },
+    updates: ({ restart }) => ({ finish: restart }),
+    autoUpdater: { quitAndInstall() { installs++; assert.equal(window.close(), false); } },
+  };
+  const { window, invoke, quits } = await desktop("darwin", startup, {
+    fetch: async url => {
+      assert.ok(url.endsWith("/v1/device-sync/handover"));
+      if (++attempts === 1) return Response.json({ error: "Finish active work before switching host services." }, { status: 409 });
+      return Response.json({ ok: true });
+    },
+  });
+  assert.ok(window.options.webPreferences.additionalArguments.includes("--yobo-updates"));
+  const session = { botId: "bot", address: "host/conversation", draft: "" };
+  assert.equal(await invoke("yobo-update-finish", "0.10.0", session), false);
+  assert.equal(installs, 0);
+  assert.equal(window.close(), true);
+  assert.equal(await invoke("yobo-update-finish", "0.10.0", session), true);
+  assert.equal(installs, 1);
+  assert.equal(quits(), 0);
+  for (const platform of ["linux", "win32", "darwin"]) {
+    const preview = await desktop(platform, platform === "darwin" ? { ...startup, manifest: {} } : startup);
+    assert.equal(preview.window.options.webPreferences.additionalArguments.length, 0);
+    assert.equal(await preview.invoke("yobo-update-finish", "0.10.0", session), undefined);
+  }
 });
 
 test("explicit quit closes the desktop while the background host stays online", async () => {

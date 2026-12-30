@@ -542,7 +542,7 @@
   background: var(--button-surface);
   color: var(--secondary);
 }
-.profile-button.profile-guest:is(:hover, :focus-visible:not(:where([data-pointer-input] *)), :has(+ .icon-button + .profile-menu:popover-open)) {
+.profile-button.profile-guest:is(:hover, :focus-visible:not(:where([data-pointer-input] *)), :has(~ .profile-menu:popover-open)) {
   background: var(--hover);
   color: var(--ink);
 }

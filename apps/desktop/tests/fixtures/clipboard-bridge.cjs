@@ -24,7 +24,7 @@ function bridge(clipboard) {
       contextBridge: { exposeInMainWorld: (_name, api) => { desktop = api; } },
       ipcRenderer: { invoke: async (name, ...args) => handlers.get(name)(event, ...args) },
     }),
-    process: { platform: process.platform },
+    process: { platform: process.platform, argv: [] },
   });
   return { desktop, handler: handlers.get("copy-text"), event };
 }
