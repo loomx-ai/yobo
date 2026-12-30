@@ -41,6 +41,8 @@ const background = require(path.join(__dirname, "background-host.cjs"))({
 });
 let hostTransition;
 let hostSwitch;
+let updates;
+let restartingForUpdate = false;
 let backgroundProbe = false;
 let { startService, stopService, serviceFiles, childEnvironment, request } = require(path.join(__dirname, "main/service.cjs"))({
   app, background, dev, dialog, nativeError, nativeLocale, profileDir, root, savedKey,
@@ -153,6 +155,41 @@ const statistics = require(path.join(__dirname, "main/telemetry.cjs")).install({
   app, ipcMain, validate, session: () => session, host: () => service ? "child" : "background",
   locale: nativeLocale, stable: !dev && app.isPackaged && require(path.join(__dirname, "../package.json")).yoboStatistics === "stable",
 });
+ipcMain.handle("yobo-update-status", event => {
+  validate(event);
+  return updates?.status();
+});
+ipcMain.handle("yobo-update-download", (event, version) => {
+  validate(event);
+  if (!quitting) void updates?.download(version);
+});
+ipcMain.handle("yobo-update-finish", (event, version, context) => {
+  validate(event);
+  if (!quitting) return updates?.finish(version, context);
+});
+ipcMain.handle("yobo-update-resume", event => {
+  validate(event);
+  if (updates) return require(path.join(__dirname, "main/update-session.cjs")).resume(app, safeStorage, credentialDir);
+});
+async function restartForUpdate(version, context) {
+  if (hostTransition || quitting) return false;
+  hostTransition = "update";
+  try {
+    if (service) await request("/device-sync/handover", {});
+    if (quitting) return false;
+    require(path.join(__dirname, "main/update-session.cjs")).save(safeStorage, credentialDir, version, context);
+    restartingForUpdate = true;
+    require("electron").autoUpdater.quitAndInstall();
+    return true;
+  } catch (error) {
+    restartingForUpdate = false;
+    if (error.code === "HOST_BUSY") return false;
+    if (service) await request("/device-sync/handover", { cancel: true }).catch(() => {});
+    throw error;
+  } finally {
+    if (!restartingForUpdate) hostTransition = undefined;
+  }
+}
 const { restoreAssistantNotifications, deliverAssistantNotification } = require(path.join(__dirname, "main/notifications.cjs"))({
   note: statistics.note,
   app, ipcMain, Notification, nativeText, request, validate, getWindow: () => window, isQuitting: () => quitting,
@@ -361,13 +398,28 @@ if (!app.requestSingleInstanceLock()) {
           }),
         });
       }
+      const repository = !dev && app.isPackaged && process.platform === "darwin" && require("../package.json").yoboUpdates;
       window = require(path.join(__dirname, "main/window.cjs"))({
-        BrowserWindow, Menu, shell, icon, dev, nativeText, getSession: () => session, isQuitting: () => quitting,
+        BrowserWindow, Menu, shell, icon, dev, nativeText, getSession: () => session, isQuitting: () => quitting || restartingForUpdate,
+        updatesEnabled: !!repository,
       });
-      await loadWorkspace();
-      if (app.isPackaged && process.platform === "darwin") {
-        require(path.join(__dirname, "main/updates.cjs"))(app, require("electron").autoUpdater, dialog, nativeText, require("../package.json").yoboUpdates, statistics.note);
+      if (repository) {
+        updates = require(path.join(__dirname, "main/updates.cjs"))({
+          app, updater: require("electron").autoUpdater, repository,
+          note: statistics.note, restart: restartForUpdate,
+          notify: state => {
+            if (restartingForUpdate && state?.phase === "failed") {
+              restartingForUpdate = false;
+              hostTransition = undefined;
+              if (window.isDestroyed()) app.quit();
+              else if (service) void request("/device-sync/handover", { cancel: true }).catch(() => {});
+            }
+            if (!quitting && !window.isDestroyed() && !window.webContents.isDestroyed())
+              window.webContents.send("yobo-update-changed", state);
+          },
+        });
       }
+      await loadWorkspace();
       void restoreAssistantNotifications().catch(() => {});
       setInterval(async () => {
         await reconnectBackgroundHost();
@@ -379,7 +431,7 @@ if (!app.requestSingleInstanceLock()) {
     }
   });
 }
-app.on("window-all-closed", () => app.quit());
+app.on("window-all-closed", () => { if (!restartingForUpdate) app.quit(); });
 app.on("before-quit", (event) => {
   if (hostSwitch) event.preventDefault();
   if (quitting) return;

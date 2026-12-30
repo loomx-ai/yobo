@@ -4,7 +4,23 @@ export function usageAction(action: string) {
   void getDesktop()?.statistics?.("action", action).catch(() => {});
 }
 
+export type DesktopUpdate = {
+  phase: "available" | "downloading" | "installing" | "ready" | "waiting" | "restarting" | "failed";
+  current: string;
+  version: string;
+  size: number;
+  received?: number;
+};
+
+type UpdateSession = { botId: string; address: string; draft: string };
+
 export type DesktopAPI = {
+  updates?: {
+    resume: () => Promise<({ version: string } & Partial<UpdateSession>) | undefined>;
+    subscribe: (callback: (state?: DesktopUpdate) => void) => () => void;
+    download: (version: string) => Promise<void>;
+    finish: (version: string, context: UpdateSession) => Promise<void>;
+  };
   statistics?: (op: "ready" | "status" | "on" | "off" | "shown" | "preview" | "action", value?: string) =>
     Promise<{ enabled: boolean; notice?: boolean; blocked?: boolean; invalid?: boolean; unavailable?: boolean } | undefined>;
   backgroundHostStatus: () => Promise<BackgroundHostStatus>;

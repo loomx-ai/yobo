@@ -15,6 +15,7 @@ import { MigrationDialog, migrationBlocker, type MigrationDialogRequest } from "
 import type { conversationOwners } from "../../features/devices/migration";
 import { CreateGroupDialog, SidebarDialog } from "./sidebar-dialog";
 import { GroupNameEditor } from "./group-name-editor";
+import { UpdateButton } from "../../features/updates/update-button";
 import { useDesktopHistorySearch, type RemoteAddress, type RemoteBot, type useDesktopConnections } from "../../features/devices/desktop";
 import {
   SIDEBAR_COLLAPSED,
@@ -568,6 +569,7 @@ export function Sidebar({
         >
           {signedIn ? <><AccountAvatar url={account?.avatarUrl} /><span className="profile-name">{accountLabel}</span></> : <User size={18} aria-hidden="true" />}
         </button>
+        <UpdateButton botId={botId} address={botId && localEnvironment ? `${localEnvironment}/${localConversation(botId)}` : ""} />
         <IconButton icon={LayoutGrid} label={t("Apps")} onClick={onConnectors} />
         <div
           className="floating-menu profile-menu"
