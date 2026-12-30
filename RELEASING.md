@@ -14,6 +14,8 @@ An explicit `version` must exceed the manifest and existing release tags. For th
 
 Both modes use the same checks. Preparation records the source commit, version and Git tree after updating the manifest and lockfile. Each test and installer job applies that version and verifies the tree before installing dependencies. The three installer builds start after **Desktop checks passed**. Verification requires exactly one installer and matching SHA-256 file per platform. A rehearsal stops here.
 
+The macOS job signs two isolated Electron test apps with a temporary identity. It uses the release's updater against a simulated GitHub response, retries an incomplete download, waits for active work and verifies the native installer relaunches the second version. The test keychain is removed on exit. Production signing stays local.
+
 Only the final publication job can write to the repository. It checks the tested tree again, creates a version commit from the selected revision, tags it `v<version>` without moving `main`, and opens a draft.
 
 - Candidates publish as GitHub prereleases after the downloaded files match the verified set and all six uploaded file digests match GitHub's records. macOS uses ad hoc signing without notarization. Windows and Linux previews are unsigned.

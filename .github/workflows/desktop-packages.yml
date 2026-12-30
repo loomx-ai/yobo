@@ -105,6 +105,9 @@ jobs:
           test ! -e apps/desktop/src/features/connectors/icons.webp
           test "$(node -p "require('./apps/package.json').version")" = "$VERSION"
           test "$(node -p 'process.arch')" = "${{ matrix.platform == 'mac-arm64' && 'arm64' || 'x64' }}"
+      - name: Install a signed test update and verify the relaunched version
+        if: runner.os == 'macOS'
+        run: bash .github/scripts/test-mac-upgrade.sh
       - name: Build preview installer
         run: |
           if [[ "$RUNNER_OS" == macOS ]]; then
