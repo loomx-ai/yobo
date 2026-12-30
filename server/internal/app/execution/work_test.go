@@ -32,8 +32,13 @@ func activeRunCount(a *Service) int {
 }
 func waitWork(t *testing.T, a *Service, id, status string) WorkItem {
 	t.Helper()
-	until := time.Now().Add(3 * time.Second)
-	for time.Now().Before(until) {
+	ctx, cancel := context.WithTimeout(t.Context(), 3*time.Second)
+	defer cancel()
+	return waitWorkContext(t, ctx, a, id, status)
+}
+func waitWorkContext(t *testing.T, ctx context.Context, a *Service, id, status string) WorkItem {
+	t.Helper()
+	for ctx.Err() == nil {
 		st, _ := a.store.Snapshot()
 		w := st.WorkItem(id)
 		if w != nil && w.Status == status {

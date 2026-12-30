@@ -13,7 +13,7 @@ npm --prefix apps start
 
 On macOS and Linux, `make install` followed by `make start` also works. On Linux and Windows, closing the last window stops the local service.
 
-1. Open **Settings → Agent**. Choose Codex, DeepSeek Harness, Qoder, Antigravity or OpenCode V2. If detection missed an installation, set the executable path. Clear a broken path to restore detection. Select **Set up a compatible version** when offered.
+1. Open **Settings → Agent**. Choose an installed agent, such as Codex, Claude Code, Gemini CLI or DeepSeek Harness. If detection missed an installation, set the executable path. Clear a broken path to restore detection. Select **Set up a compatible version** when offered.
 2. Complete the selected provider's sign-in or configure its API key. OpenCode uses its own model configuration. Refresh detection and check that the agent is ready. Provider fees may apply.
 3. Select a ready agent in the chat. Start with a disposable working folder. Ask Yobo to summarize a short note. Use `+` to add another Bot and `@` to bring it into a task. Review any requests for permission.
 
@@ -36,7 +36,7 @@ npm --prefix apps start
 
 在 macOS 和 Linux 上也可以依次运行 `make install`、`make start`。Linux 和 Windows 关闭最后一个窗口会停止本地服务。
 
-1. 打开「设置 → Agent」，选择已安装的 Codex、DeepSeek Harness、Qoder、Antigravity 或 OpenCode V2。未检测到时可以填写路径。若界面提供「安装兼容版本」按钮，也可直接安装。
+1. 打开「设置 → Agent」，选择已安装的工具，例如 Codex、Claude Code、Gemini CLI 或 DeepSeek Harness。未检测到时可以填写路径。若界面提供「安装兼容版本」按钮，也可直接安装。
 2. 完成对应服务的登录或密钥配置，再重新检测。OpenCode 使用自己的模型配置。模型调用可能收费。
 3. 在对话中选择已就绪的 Agent，用临时工作目录试着总结一段笔记。用 `+` 新建 Bot，再用 `@` 邀请它协作。
 

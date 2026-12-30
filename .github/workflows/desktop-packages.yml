@@ -22,16 +22,15 @@ permissions:
   contents: read
 
 concurrency:
-  group: cut-release
+  group: cut-release-${{ inputs.dry_run && github.run_id || 'publish' }}
   cancel-in-progress: false
 
 jobs:
   prepare:
     runs-on: ubuntu-24.04
-    permissions:
-      contents: write
+    timeout-minutes: 5
     outputs:
-      revision: ${{ steps.plan.outputs.revision }}
+      tree: ${{ steps.plan.outputs.tree }}
       version: ${{ steps.plan.outputs.version }}
     steps:
       - name: Require main for publication
@@ -52,33 +51,18 @@ jobs:
           DRY_RUN: ${{ inputs.dry_run }}
         run: |
           version=$(node apps/scripts/release-version.cjs)
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          bash .github/scripts/stage-desktop.sh "$version"
+          tree=$(git write-tree)
           echo "version=$version" >> "$GITHUB_OUTPUT"
-          if [[ "$DRY_RUN" == false ]]; then
-            (cd apps && npm version "$version" --ignore-scripts --no-git-tag-version)
-            git config user.name 'github-actions[bot]'
-            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-            git commit -m "chore(release): bump Yobo to v$version" -- apps/package.json apps/package-lock.json
-          fi
-          echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-          echo "Yobo v$version from $GITHUB_SHA (dry run $DRY_RUN)" >> "$GITHUB_STEP_SUMMARY"
-      - name: Tag version commit and open draft
-        if: ${{ !inputs.dry_run }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: v${{ steps.plan.outputs.version }}
-          KIND: ${{ inputs.kind }}
-        run: |
-          gh auth setup-git
-          git push origin "HEAD:refs/tags/$TAG"
-          flags=()
-          if [[ "$KIND" == rc ]]; then flags+=(--prerelease); fi
-          gh release create "$TAG" --verify-tag --draft "${flags[@]}" --title "Yobo $TAG" --generate-notes
+          echo "tree=$tree" >> "$GITHUB_OUTPUT"
+          echo "Yobo v$version from $GITHUB_SHA, tree $tree (dry run $DRY_RUN)" >> "$GITHUB_STEP_SUMMARY"
 
   preflight:
     needs: prepare
     uses: ./.github/workflows/unit-tests.yml
     with:
-      revision: ${{ needs.prepare.outputs.revision }}
+      tree: ${{ needs.prepare.outputs.tree }}
       version: ${{ needs.prepare.outputs.version }}
 
   package:
@@ -99,51 +83,30 @@ jobs:
             extension: AppImage
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
+    env:
+      VERSION: ${{ needs.prepare.outputs.version }}
+      GIT_CONFIG_COUNT: '1'
+      GIT_CONFIG_KEY_0: core.autocrlf
+      GIT_CONFIG_VALUE_0: 'false'
     defaults:
       run:
         shell: bash
     steps:
       - uses: actions/checkout@v7
-        env:
-          GIT_CONFIG_COUNT: '1'
-          GIT_CONFIG_KEY_0: core.autocrlf
-          GIT_CONFIG_VALUE_0: 'false'
         with:
-          ref: ${{ needs.prepare.outputs.revision }}
           persist-credentials: false
-      - uses: actions/setup-go@v7
+      - uses: ./.github/actions/setup-desktop
         with:
-          go-version-file: server/go.mod
-          cache-dependency-path: server/go.sum
-      - uses: actions/setup-node@v7
-        with:
-          node-version: '22.22.2'
-          cache: npm
-          cache-dependency-path: apps/package-lock.json
-      - name: Set candidate version
-        working-directory: apps
-        env:
-          VERSION: ${{ needs.prepare.outputs.version }}
-        run: npm version "$VERSION" --allow-same-version --ignore-scripts --no-git-tag-version
-      - name: Select redistributable sources
+          tree: ${{ needs.prepare.outputs.tree }}
+          version: ${{ needs.prepare.outputs.version }}
+      - name: Check public sources, version and architecture
         run: |
-          version=$(node -p "require('./apps/package.json').version")
-          root=.
-          if [[ -f tools/public/export.py ]]; then
-            python3 tools/public/export.py
-            python3 -m zipfile -e "release/Yobo-$version-source.zip" build
-            root="build/Yobo-$version"
-          fi
-          test -f "$root/apps/package.json"
-          test ! -e "$root/apps/desktop/src/features/connectors/icons.webp"
+          test ! -e tools/public/export.py
+          test ! -e apps/desktop/src/features/connectors/icons.webp
+          test "$(node -p "require('./apps/package.json').version")" = "$VERSION"
           test "$(node -p 'process.arch')" = "${{ matrix.platform == 'mac-arm64' && 'arm64' || 'x64' }}"
-          echo "BUILD_ROOT=$root" >> "$GITHUB_ENV"
-          echo "VERSION=$version" >> "$GITHUB_ENV"
       - name: Build preview installer
         run: |
-          cd "$BUILD_ROOT"
-          npm --prefix apps ci --include=dev
-          npm --prefix apps exec --no -- install-electron
           if [[ "$RUNNER_OS" == macOS ]]; then
             make preview
           else
@@ -152,7 +115,7 @@ jobs:
       - name: Check installer and generate checksum
         run: |
           shopt -s nullglob
-          installers=("$BUILD_ROOT"/release/*.${{ matrix.extension }})
+          installers=(release/*.${{ matrix.extension }})
           test "${#installers[@]}" -eq 1
           test -s "${installers[0]}"
           mkdir artifacts
@@ -168,7 +131,7 @@ jobs:
           fi
       - uses: actions/upload-artifact@v7
         with:
-          name: Yobo-${{ matrix.platform }}-preview
+          name: Yobo-${{ env.VERSION }}-${{ matrix.platform }}-preview
           path: artifacts/
           if-no-files-found: error
           compression-level: 0
@@ -177,36 +140,68 @@ jobs:
   verify:
     needs: [prepare, package]
     runs-on: ubuntu-24.04
-    permissions:
-      contents: write
+    timeout-minutes: 10
+    outputs:
+      digest: ${{ steps.verify.outputs.digest }}
     env:
       VERSION: ${{ needs.prepare.outputs.version }}
     steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/download-artifact@v8
         with:
-          pattern: Yobo-*-preview
-          merge-multiple: true
+          pattern: Yobo-${{ env.VERSION }}-*-preview
           path: artifacts
       - name: Verify all three installers
-        working-directory: artifacts
+        id: verify
+        shell: bash
         run: |
-          for suffix in mac-arm64-preview.dmg win-x64-preview.exe linux-x64-preview.AppImage; do
-            file="Yobo-$VERSION-$suffix"
-            test -s "$file"
-            sha256sum "$file" | diff - <(sed 's/ \*/  /' "$file.sha256")
-          done
-          test "$(find . -type f | wc -l)" -eq 6
-      - name: Publish verified release candidate
-        if: ${{ !inputs.dry_run && inputs.kind == 'rc' }}
+          digest=$(bash .github/scripts/verify-desktop.sh)
+          sha256sum artifacts/*/* >> "$GITHUB_STEP_SUMMARY"
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+
+  publish:
+    if: ${{ !inputs.dry_run && github.ref == 'refs/heads/main' }}
+    needs: [prepare, verify]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      KIND: ${{ inputs.kind }}
+      VERSION: ${{ needs.prepare.outputs.version }}
+      TREE: ${{ needs.prepare.outputs.tree }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22.22.2'
+          package-manager-cache: false
+      - uses: actions/download-artifact@v8
+        if: inputs.kind == 'rc'
+        with:
+          pattern: Yobo-${{ env.VERSION }}-*-preview
+          path: artifacts
+      - name: Match verified release assets
+        if: inputs.kind == 'rc'
+        shell: bash
+        env:
+          DIGEST: ${{ needs.verify.outputs.digest }}
+        run: |
+          test -n "$DIGEST"
+          test "$(bash .github/scripts/verify-desktop.sh)" = "$DIGEST"
+      - name: Prepare the exact tested tree
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+          test "$(node apps/scripts/release-version.cjs --verify)" = "$VERSION"
+          bash .github/scripts/stage-desktop.sh "$VERSION"
+          test "$(git write-tree)" = "$TREE"
+      - name: Tag the verified commit and create the release
         env:
           GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        run: |
-          tag="v$VERSION"
-          test "$(gh release view "$tag" --json isDraft --jq .isDraft)" = true
-          gh release upload "$tag" artifacts/* --clobber
-          gh release edit "$tag" --draft=false --prerelease --latest=false \
-            --title "Yobo $tag (preview, no notarization or production signatures)"
-      - name: Leave stable draft for local signing
-        if: ${{ !inputs.dry_run && inputs.kind != 'rc' }}
-        run: echo "Sign and verify v$VERSION locally before uploading production files. See RELEASING.md." >> "$GITHUB_STEP_SUMMARY"
+        run: bash .github/scripts/publish-desktop.sh

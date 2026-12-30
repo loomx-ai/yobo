@@ -293,9 +293,11 @@ func automaticRestoreFixture(t *testing.T, scenario string) (string, string) {
 	return dir, original.Sync.EnvironmentID
 }
 
+const restoreCrashTimeout = 15 * time.Second
+
 func killDuringAutomaticRestore(t *testing.T, dir, stage string) string {
 	t.Helper()
-	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), restoreCrashTimeout)
 	defer cancel()
 	child := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestAutomaticRestoreCrashProcess$")
 	child.Env = append(os.Environ(), "YOBO_TEST_AUTO_RESTORE_DIR="+dir, "YOBO_TEST_AUTO_RESTORE_STAGE="+stage)
@@ -329,8 +331,8 @@ func TestAutomaticRestoreCrashProcess(t *testing.T) {
 		if err := process.Kill(); err != nil {
 			t.Fatal(err)
 		}
-		// Signal delivery can lag Kill's return. Don't commit or print more output.
-		select {}
+		time.Sleep(restoreCrashTimeout)
+		t.Fatal("child survived forced termination")
 	}
 	stage := os.Getenv("YOBO_TEST_AUTO_RESTORE_STAGE")
 	store, err := Open(dir, func() State { return State{} }, func(st *State) error {

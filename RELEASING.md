@@ -6,14 +6,22 @@ Build on the target operating system. From the repository root, run `npm --prefi
 
 ## Cut a release
 
-Branch pushes and pull requests run **Desktop tests**. Pushing a tag does not start a release. Open **Actions → Cut release → Run workflow** on `main`. Leave `dry_run` selected to rehearse without writing a tag or creating a release.
+Open **Actions → Cut release → Run workflow**. Tag pushes do not start a release. Keep the default `dry_run` selected to rehearse on a branch with read-only repository permissions. To create a release, select `main` and clear `dry_run`.
 
-Choose `rc` for the next patch candidate or to increment an existing candidate. Choose `patch` to promote the latest candidate or increment the stable patch. `minor` and `major` start new stable versions. An explicit `version` must exceed the manifest and existing release tags. Use `X.Y.Z-rc.N` for candidates and `X.Y.Z` for stable releases, without `v`.
+Choose `rc` for the next patch candidate or to increment an existing candidate. Choose `patch` to promote the latest candidate or increment the stable patch. `minor` and `major` start new stable versions. Use `X.Y.Z-rc.N` for candidates and `X.Y.Z` for stable releases, without `v`.
 
-With `dry_run` cleared, the workflow creates a version commit off the selected main revision, tags it `v<version>` without moving `main`, and opens a draft. All three platforms test the same revision and version. Only after every test job passes do the installer jobs start. If a job fails after preparation, use **Re-run failed jobs** on the original run to keep its version and revision. Never move an existing release tag.
+An explicit `version` must exceed the manifest and existing release tags. For the first stable release only, if there are no version tags, choose `patch` and enter the exact stable version already in the manifest. This preserves the source tree and records the run ID in a separate release commit.
 
-- Candidates publish as GitHub prereleases after all three installer checksums pass. macOS uses ad hoc signing without notarization. Windows and Linux previews are unsigned.
+Both modes use the same checks. Preparation records the source commit, version and Git tree after updating the manifest and lockfile. Each test and installer job applies that version and verifies the tree before installing dependencies. The three installer builds start after **Desktop checks passed**. Verification requires exactly one installer and matching SHA-256 file per platform. A rehearsal stops here.
+
+The macOS job signs two isolated Electron test apps with a temporary identity. It uses the release's updater against a simulated GitHub response, retries an incomplete download, waits for active work and verifies the native installer relaunches the second version. The test keychain is removed on exit. Production signing stays local.
+
+Only the final publication job can write to the repository. It checks the tested tree again, creates a version commit from the selected revision, tags it `v<version>` without moving `main`, and opens a draft.
+
+- Candidates publish as GitHub prereleases after the downloaded files match the verified set and all six uploaded file digests match GitHub's records. macOS uses ad hoc signing without notarization. Windows and Linux previews are unsigned.
 - Stable releases stay in draft. Check out the tag, complete the signing and distribution checks below, upload verified production assets and checksums, then publish the draft. Keep preview installers out of stable releases.
+
+If a job fails after preparation, use **Re-run failed jobs** on the original run to retain its version and source. An existing tag must match the run ID, parent commit and tested tree. Recovery can resume a matching draft and upload missing files. A newer release tag blocks publication of a superseded version. Stop and investigate a conflicting tag, a published release or mismatched assets. Never move a release tag or overwrite uploaded files.
 
 Download the macOS arm64 DMG, Windows x64 NSIS installer or Linux x64 AppImage from the run's artifacts within 14 days. Extract the artifact and verify its checksum with `shasum -a 256 -c *.sha256` on macOS, `sha256sum -c *.sha256` on Linux, or compare `Get-FileHash *.exe` with the checksum file on Windows. Run `chmod +x *.AppImage` before launching on Linux.
 
