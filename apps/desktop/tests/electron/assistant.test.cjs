@@ -1,11 +1,14 @@
 const assert = require("node:assert/strict");
+const { once } = require("node:events");
 const test = require("node:test");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
+const { app, BrowserWindow } = require("electron");
+
+if (process.platform === "linux") app.disableHardwareAcceleration();
 
 test("a proactive reminder supports chat actions and a single on/off switch", async () => {
-  const { app, BrowserWindow } = require("electron");
   const { buildRenderer } = require("./renderer-build.cjs");
   const out = fs.mkdtempSync(path.join(os.tmpdir(), "yobo-assistant-"));
   let win;
@@ -79,11 +82,12 @@ test("a proactive reminder supports chat actions and a single on/off switch", as
     });
     fs.writeFileSync(path.join(out, "index.html"), '<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="app.css"><div id="root"></div><script src="app.js"></script>');
     await app.whenReady();
-    win = new BrowserWindow({ width: 1100, height: 800, webPreferences: { partition: "assistant-test", backgroundThrottling: false } });
+    win = new BrowserWindow({ show: false, width: 1100, height: 800, webPreferences: { partition: "assistant-test", backgroundThrottling: false } });
     win.webContents.on("console-message", (event) => {
       if (event.level === "error") console.error(event.message);
     });
-    await win.loadFile(path.join(out, "index.html"));
+    const painted = once(win, "ready-to-show", { signal: AbortSignal.timeout(10000) });
+    await Promise.all([painted, win.loadFile(path.join(out, "index.html"))]);
     win.webContents.debugger.attach("1.3");
     await win.webContents.debugger.sendCommand("Emulation.setFocusEmulationEnabled", { enabled: true });
     const run = (script) => win.webContents.executeJavaScript(script);
@@ -93,7 +97,12 @@ test("a proactive reminder supports chat actions and a single on/off switch", as
         if (await run(script)) return;
         await new Promise((resolve) => setTimeout(resolve, 25));
       }
-      const focus = await run("({ visible: !document.hidden, focused: document.hasFocus(), active: document.activeElement?.id || document.activeElement?.tagName })");
+      const focus = await run(`({
+        visible: !document.hidden, focused: document.hasFocus(),
+        active: document.activeElement?.id || document.activeElement?.tagName,
+        target: document.getElementById("chat-message-notice-message")?.checkVisibility(),
+        introduced: state.assistant.introduced, unread: state.messages.at(-1).unread,
+      })`);
       assert.fail(`Timed out: ${label} ${JSON.stringify({ windowVisible: win.isVisible(), ...focus })}`);
     };
     app.focus({ steal: true });
@@ -102,7 +111,10 @@ test("a proactive reminder supports chat actions and a single on/off switch", as
     await waitFor("workspace ready", "!document.hidden && document.hasFocus() && !!window.events && !!window.openNotification && !!document.querySelector('.bot-row.active')");
     assert.equal(await run("document.querySelector('.bot-row.active').getAttribute('aria-label')"), "Yobo");
     await run("document.querySelector('.chat-pill').click()");
-    await waitFor("details panel open", "!!document.querySelector('#bot-details[aria-hidden=false]')");
+    await waitFor("details panel open", `(() => {
+      const panel = document.querySelector('#bot-details[aria-hidden=false]');
+      return panel?.checkVisibility({ visibilityProperty: true }) && !panel.getAnimations().length;
+    })()`);
     assert.equal(await run("!!document.querySelector('.assistant-details')"), false);
     assert.deepEqual(await run("commands"), []);
 
