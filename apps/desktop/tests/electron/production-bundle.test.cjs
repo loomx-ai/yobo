@@ -1,3 +1,4 @@
+const agentCatalog = require("../../../shared/agent-catalog.json");
 const chinese = require("../../../shared/test-data/chinese.json");
 const simplified = require("../../../shared/locales/zh-CN.json");
 const errors = require("../../../shared/error-messages.json");
@@ -21,7 +22,12 @@ test("production chunks load the workspace, native remote Bots, Markdown and set
       build: { outDir: out, emptyOutDir: true },
       logLevel: "warn",
     });
-    const chunks = [result].flat().flatMap((build) => build.output).filter((asset) => asset.type === "chunk");
+    const output = [result].flat().flatMap((build) => build.output);
+    const artwork = new Set(output.filter(asset => asset.type === "asset" && /\.(png|svg)$/.test(asset.fileName))
+      .map(asset => createHash("sha256").update(asset.source).digest("hex")));
+    for (const { id, sha256 } of agentCatalog)
+      assert.ok(artwork.has(sha256), id + " must ship its original mark as a separate offline asset");
+    const chunks = output.filter((asset) => asset.type === "chunk");
     assert.ok(chunks.length > 1, "production JavaScript is split into independently cached chunks");
     for (const chunk of chunks)
       assert.ok(Buffer.byteLength(chunk.code) < 500_000, `${chunk.fileName} must stay below the default chunk warning threshold`);
@@ -75,7 +81,7 @@ test("production chunks load the workspace, native remote Bots, Markdown and set
     const lanURL = "https://lan.yobo.test:8443";
     let sharedSettings;
     let nativeMode = false;
-    const mime = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".woff2": "font/woff2", ".webmanifest": "application/manifest+json" };
+    const mime = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".webmanifest": "application/manifest+json" };
     server = http.createServer((request, response) => {
       const url = new URL(request.url, "http://localhost");
       const json = (value) => { response.setHeader("Content-Type", "application/json"); response.end(JSON.stringify(value)); };

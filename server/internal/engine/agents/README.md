@@ -15,3 +15,9 @@ The managed installer handles the following dependencies. For a custom installat
 - Qoder CLI (China) discovers `qoderclicn` or `qodercn` and uses its own login. The international Qoder entry is configured separately.
 
 Cursor CLI uses ACP with a signed-in account. For read-only text chat with a local provider, set the executable path to `cursor-agent-local` or `agent-local`. Configure the provider and trust the workspace in Cursor first. The local variant uses Cursor’s streaming Ask mode and accepts `CURSOR_MODEL` as its default model. It does not receive Yobo tools or image attachments.
+
+## Adding a brand icon
+
+Include the provider's mark as `<id>-icon.svg` or `<id>-icon.png` under [agent-logos](../../../../apps/desktop/src/components/agent-logos/) and import it in [AgentIcon](../../../../apps/desktop/src/components/agent-icon.tsx). Record the source in the [third-party notices](../../../../THIRD_PARTY_NOTICES.md). Set dark-mode inversion or a shared product mark in [agent-brand.ts](../../../../apps/desktop/src/components/agent-brand.ts).
+
+Run `make contracts` after adding or renaming an agent or changing artwork. The [public catalog](../../../../apps/shared/agent-catalog.json) supplies the website with display names, icon filenames, theme treatment and content hashes. `make check` verifies the catalog against the native agents, these profiles and the artwork. The Electron settings test checks that every card loads the expected image.

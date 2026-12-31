@@ -1,6 +1,6 @@
 import { defineConfig, searchForWorkspaceRoot } from "vite";
 import react from "@vitejs/plugin-react";
-import { resolve } from "node:path";
+import { basename, dirname, resolve } from "node:path";
 export default defineConfig({
   root: resolve(import.meta.dirname, "desktop"),
   plugins: [react()],
@@ -25,6 +25,10 @@ export default defineConfig({
   build: {
     outDir: resolve(import.meta.dirname, "dist"),
     emptyOutDir: true,
+    // Keep even small logos out of startup JavaScript as the catalog grows.
+    assetsInlineLimit(file) {
+      if (basename(dirname(file)) === "agent-logos") return false;
+    },
     rollupOptions: {
       input: {
         desktop: resolve(import.meta.dirname, "desktop/index.html"),
