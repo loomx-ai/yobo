@@ -14,7 +14,7 @@ For publication, an explicit `version` must exceed the manifest and existing rel
 
 Both modes use the same checks. Preparation records the source commit, version and Git tree after updating the manifest and lockfile. Each test and installer job applies that version and verifies the tree before installing dependencies. The three installer builds start after **Desktop checks passed**. Verification requires exactly one installer and matching SHA-256 file per platform. A rehearsal stops here.
 
-The macOS job signs two isolated Electron test apps with a temporary identity. It uses the release's updater against a simulated GitHub response, retries an incomplete download, waits for active work and verifies the native installer relaunches the second version. The test keychain is removed on exit. Production signing stays local.
+The macOS job signs two isolated Electron test apps with a temporary identity. The update includes the real dependency notices. It uses the release's updater against a simulated GitHub response, retries an incomplete download, waits for active work and verifies the native installer relaunches the second version. The test keychain is removed on exit. Production signing stays local.
 
 Only the final publication job can write to the repository. It checks the tested tree again, creates a version commit from the selected revision, tags it `v<version>` without moving `main`, and opens a draft.
 
@@ -47,5 +47,7 @@ Use the public source distribution on an Apple silicon Mac. Run `make install` a
 Before distributing an official stable build, verify the bundle ID and signing team, check the licenses and connector material, test an upgrade on a separate Mac, and verify the hashes with `shasum -a 256 -c` from the output directory. Keep signing credentials out of Git and pull request workflows.
 
 Official macOS builds check the latest public GitHub release at startup and daily. Match the `v` tag to the version in `apps/package.json` and attach the signed `Yobo-<version>-mac-arm64.zip` alongside the DMG. Verify the release asset has an uploaded state, positive size and SHA-256 digest. The desktop compares the downloaded ZIP with that size and digest before handing the local archive to Electron for signature verification and installation.
+
+Extract the final update ZIP with `ditto -x -k` into an empty directory. Inside it, `find Yobo.app -type f ! -perm -200` must print nothing. ShipIt updates metadata on every file during installation. Read-only copies of notices from the Go module cache can prevent the update even when the app passes signature and notarization checks.
 
 Test two signed versions on a separate Mac before distribution. Confirm **Later** leaves the archive untouched. Choose **Download update** and check the sidebar progress, retry after a network interruption, automatic restart after active work completes, and the installed version. Forks should use a different bundle ID, signing identity and release repository.

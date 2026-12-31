@@ -37,6 +37,11 @@ make_bundle() {
   local bundle="$fixture/$1/Upgrade.app" version=$2
   local info="$bundle/Contents/Info.plist" entry="$bundle/Contents/Resources/app"
   ditto "$repo/apps/node_modules/electron/dist/Electron.app" "$bundle"
+  if [[ "$1" == new ]]; then
+    # Exercise ShipIt with real dependency notices, including the read-only Go module cache.
+    node "$repo/apps/scripts/bundle-notices.mjs"
+    ditto "$repo/dist/licenses" "$bundle/Contents/Resources/licenses"
+  fi
   mkdir "$entry"
   cp "$repo/.github/scripts/upgrade.cjs" "$repo/apps/desktop/main/updates.cjs" "$entry/"
   printf '{"name":"yobo-upgrade-test","version":"%s","main":"upgrade.cjs"}\n' "$version" > "$entry/package.json"

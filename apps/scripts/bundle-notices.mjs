@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync } from "node:fs";
+import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
 const apps = resolve(import.meta.dirname, "..");
@@ -21,7 +21,8 @@ function collect(name, directory) {
   if (!notices.length) throw Error(`No license text found for ${name}`);
   const target = join(output, name);
   mkdirSync(target, { recursive: true });
-  for (const file of notices) copyFileSync(join(directory, file), join(target, file));
+  // Write fresh files so ShipIt can update metadata without inheriting read-only module cache modes.
+  for (const file of notices) writeFileSync(join(target, file), readFileSync(join(directory, file)), { mode: 0o644 });
 }
 
 const lock = JSON.parse(readFileSync(join(apps, "package-lock.json"), "utf8"));
