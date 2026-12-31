@@ -326,6 +326,8 @@ test("settings and model controls follow authoritative state through pending req
     assert.equal(await run("document.querySelector('.model-pill').disabled"), false);
     await run("document.querySelector('.model-pill').click()");
     await waitFor("document.querySelector('.model-menu:popover-open .model-speed .select-trigger')");
+    // Opening the picker schedules focus on the next frame, before the slider takes keyboard input.
+    await waitFor("document.activeElement === document.querySelector('.model-menu .model-search input')");
     const openSpeed = async () => {
       await run("document.querySelector('.model-speed .select-trigger').click()");
       await waitFor("document.querySelector('.model-speed .select-menu:popover-open')");
@@ -589,8 +591,8 @@ test("settings and model controls follow authoritative state through pending req
     await waitFor(`[...document.querySelectorAll('.agent-card img.agent-icon')].every(image => image.naturalWidth > 0)`);
     const logoNames = await run(`[...document.querySelectorAll('.agent-card img.agent-icon')].map(image =>
       new URL(image.currentSrc).pathname.split('/').at(-1).split('-icon')[0])`);
-    const branded = ["qoder", "codex", "deepseek", "antigravity", "opencode", "claude", "codebuddy", "copilot", "cursor", "gemini", "grok", "kimi", "mimo", "minimax", "qwen"];
-    assert.deepEqual(logoNames, branded);
+    const expected = ["qoder", "codex", "deepseek", "antigravity", ...extraEngines];
+    assert.deepEqual(logoNames, expected.map(logoName));
 
     if (process.env.YOBO_SETTINGS_SCREENSHOT_DIR) {
       await settle();
@@ -752,6 +754,18 @@ test("settings and model controls follow authoritative state through pending req
   }
 });
 
+function logoName(engine) {
+  if (engine === "opencode2") return "opencode";
+  if (engine === "qoder-cn") return "qoder";
+  return engine;
+}
+
+async function verifySetupLogo(run, waitFor, engine) {
+  await waitFor("document.querySelector('.setup-logo img.agent-icon')?.naturalWidth > 0");
+  const src = await run("document.querySelector('.setup-logo img.agent-icon').currentSrc");
+  assert.equal(new URL(src).pathname.split('/').at(-1).split('-icon')[0], logoName(engine));
+}
+
 async function verifyAllAgents({ run, update, waitFor, settle, win }) {
   const original = await run("window.snapshot.runtimes");
   assert.equal(original.length, 29);
@@ -765,6 +779,7 @@ async function verifyAllAgents({ run, update, waitFor, settle, win }) {
     await waitFor(`document.querySelector('#agent-status-${engine}.missing')`);
     await click(`#agent-status-${engine}`);
     await waitFor(`document.querySelector('.setup-header .primary')?.textContent === ${JSON.stringify(speedLabels["Download and install"])}`);
+    await verifySetupLogo(run, waitFor, engine);
     assert.equal(await run("document.querySelectorAll('.agent-setup .primary').length"), 1, engine);
     assert.deepEqual(await run(`(() => {
       const button = document.querySelector('.setup-toolbar .icon-button');
@@ -837,6 +852,7 @@ async function verifyClaudeSetup({ run, update, waitFor, settle, win }) {
   await waitFor("document.querySelector('#agent-status-claude')");
   await run("document.querySelector('#agent-status-claude').closest('button').click()");
   await expectAction('Download and install');
+  await verifySetupLogo(run, waitFor, "claude");
   await waitFor("document.activeElement.id === 'agent-settings-heading'");
   assert.doesNotMatch(await run("document.querySelector('.agent-setup').textContent"), /npm|--cli|claude-agent-acp/);
   assert.equal(await run("document.querySelectorAll('.agent-setup [aria-expanded=false]').length"), 2);

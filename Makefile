@@ -15,10 +15,12 @@ dev: build
 	node apps/scripts/dev.mjs
 contracts:
 	cd server && go run ./scripts --root ..
+	node apps/scripts/agent-catalog.mjs
 check: check-ready
 	node apps/scripts/check-source-language.mjs
 	node apps/scripts/check-architecture.mjs
 	server/scripts/check-contracts.sh
+	node apps/scripts/agent-catalog.mjs --check
 	cd server && go vet ./...
 test: check
 	cd server && go test -race -count=1 ./...
