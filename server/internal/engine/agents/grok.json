@@ -3,6 +3,5 @@
   "name": "Grok CLI",
   "binary": "grok",
   "binDir": ".grok/bin",
-  "args": ["agent", "stdio"],
-  "setup": "Install xAI's Grok CLI and run grok login or set XAI_API_KEY."
+  "args": ["agent", "stdio"]
 }

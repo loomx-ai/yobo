@@ -10,9 +10,11 @@ import (
 	"time"
 )
 
+const antigravityDataDir = "yobo-antigravity-cli"
+
 func antigravityACPCommand(path, searchPath, dir string) *exec.Cmd {
 	// Antigravity requires a worker per session for client-supplied HTTP MCP.
-	cmd := exec.Command(path, "acp", "--process-per-session", "--app-data-dir", "yobo-antigravity-cli")
+	cmd := exec.Command(path, "acp", "--process-per-session", "--app-data-dir", antigravityDataDir)
 	cmd.Dir = dir
 	cmd.Env = append(os.Environ(), "PATH="+searchPath)
 	return cmd

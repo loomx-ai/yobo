@@ -74,7 +74,7 @@ export function createModelCatalog(fetchModels: (engine: string) => Promise<Mode
 export const modelCatalog = createModelCatalog((engine) => api<ModelOption[]>(`/runtimes/${engine}/models`));
 
 export function catalogKey(engine: string, runtime?: Runtime) {
-  return JSON.stringify([engine, runtime?.path, runtime?.version, runtime?.authMode, runtime?.status, runtime?.defaultModel]);
+  return JSON.stringify([engine, runtime?.path, runtime?.version, runtime?.authMode, runtime?.status, runtime?.defaultModel, runtime?.account, runtime?.credentialRevision]);
 }
 
 export function selectedModel(options: ModelOption[], model: string) {

@@ -11,14 +11,18 @@ const path = require("node:path");
 test("settings and model controls follow authoritative state through pending requests", async () => {
   const { app, BrowserWindow } = require("electron");
   const { buildRenderer } = require("./renderer-build.cjs");
+  const profiles = path.resolve(__dirname, "../../../../server/internal/engine/agents");
+  const externalAgents = fs.readdirSync(profiles).filter(file => file.endsWith(".json"))
+    .map(file => JSON.parse(fs.readFileSync(path.join(profiles, file), "utf8")));
   const out = fs.mkdtempSync(path.join(os.tmpdir(), "yobo-settings-model-"));
   let win;
   try {
     await buildRenderer({
       entryPoints: [path.resolve(__dirname, "../../src/main.tsx")],
       bundle: true, outfile: path.join(out, "app.js"), jsx: "automatic",
-      define: { "process.env.NODE_ENV": '"production"' },
+      define: { "process.env.NODE_ENV": '"production"', "import.meta.env": "true", "import.meta.glob": "window.agentProfiles" },
       banner: { js: `
+        window.agentProfiles = () => ${JSON.stringify(externalAgents)};
         const now = new Date().toISOString();
         window.snapshot = {sequence:1,streams:{},runtimes:[{
           engine:'qoder',path:'/qoder',version:'1',status:'detecting',authenticated:true,authMode:'account'
@@ -45,6 +49,36 @@ test("settings and model controls follow authoritative state through pending req
         window.fetch = async (url, options = {}) => {
           if (String(url).split("?")[0] === '/v1/state') return Response.json(window.snapshot);
           if (url === '/v1/account') return Response.json({userId:'',email:'',signingIn:false});
+          if (url === '/v1/runtimes/detect' && window.claude) {
+            window.claude.progress = 'Detecting';
+            window.snapshot.sequence++;
+            return Response.json({ok:true});
+          }
+          const agent = window.snapshot.runtimes.find(entry => url.startsWith('/v1/runtimes/' + entry.engine + '/'));
+          if (agent && (url.endsWith('/prepare') || url.endsWith('/cancel-install'))) {
+            agent.status = url.endsWith('/prepare') ? 'installing' : 'missing';
+            window.snapshot.sequence++;
+            return Response.json({ok:true});
+          }
+          if (url === '/v1/runtimes/claude/login') {
+            return new Promise((resolve, reject) => {
+              window.claudeLogin = options.signal;
+              options.signal.addEventListener('abort', () => reject(options.signal.reason));
+              window.finishClaudeLogin = account => {
+                if (!account) return resolve(Response.json({error:'Sign-in did not complete. Please try again.'}, {status:400}));
+                Object.assign(window.claude, {status:'ready', authenticated:true, account});
+                window.snapshot.sequence++;
+                resolve(Response.json({ok:true}));
+              };
+            });
+          }
+          if (agent && (url.endsWith('/login') || url.endsWith('/auth'))) {
+            const request = JSON.parse(options.body);
+            window.lastLogin = { url, ...request };
+            Object.assign(agent, {status:'ready', authenticated:true, authMode:request.key ? 'api_key' : 'cli'});
+            window.snapshot.sequence++;
+            return Response.json({ok:true});
+          }
           if (url === '/v1/settings') {
             const settings = JSON.parse(options.body);
             return new Promise((resolve, reject) => window.settingsRequests.push({
@@ -534,9 +568,10 @@ test("settings and model controls follow authoritative state through pending req
     await waitFor("innerWidth === 1100");
     await run("document.querySelector('.agent-card[aria-label=Codex]').click()");
     await waitFor("document.querySelector('.agent-details')");
-    assert.deepEqual(await run("[...document.querySelectorAll('.agent-details .agent-detail-label, .agent-details .agent-path')].map(node => node.firstChild.textContent)"), [chinese["Version"], chinese["Account"], chinese["Path"]]);
-    assert.equal(await run("[...document.querySelectorAll('.agent-detail-row')].every(node => getComputedStyle(node).borderBottomWidth === '0px')"), true);
-    assert.equal(await run("document.querySelector('.agent-path input').placeholder"), '/codex');
+    assert.equal(await run("document.querySelector('.setup-header .success-text').textContent"), speedLabels.Connected);
+    assert.equal(await run("document.querySelector('.setup-extra input')"), null);
+    await run("document.querySelector('.setup-path').click()");
+    await waitFor("document.querySelector('.setup-extra input')?.placeholder === '/codex'");
     if (process.env.YOBO_SETTINGS_SCREENSHOT_DIR) {
       await settle();
       const directory = process.env.YOBO_SETTINGS_SCREENSHOT_DIR;
@@ -548,22 +583,31 @@ test("settings and model controls follow authoritative state through pending req
     await waitFor("document.querySelector('.agent-grid')");
     await waitFor("document.activeElement.getAttribute('aria-label') === 'Codex'");
 
+    const extraEngines = ["opencode", ...externalAgents.map(agent => agent.id)];
+    await update(`window.snapshot.runtimes.push(...${JSON.stringify(extraEngines)}.map(engine => ({engine, status:'missing'})))`);
+    await waitFor(`document.querySelectorAll('.agent-card img.agent-icon').length === ${4 + extraEngines.length}`);
+    await waitFor(`[...document.querySelectorAll('.agent-card img.agent-icon')].every(image => image.naturalWidth > 0)`);
+    const logoNames = await run(`[...document.querySelectorAll('.agent-card img.agent-icon')].map(image =>
+      new URL(image.currentSrc).pathname.split('/').at(-1).split('-icon')[0])`);
+    assert.deepEqual(logoNames, await run("window.snapshot.runtimes.map(runtime => runtime.engine)"));
+
     if (process.env.YOBO_SETTINGS_SCREENSHOT_DIR) {
       await settle();
       fs.writeFileSync(path.join(process.env.YOBO_SETTINGS_SCREENSHOT_DIR, 'agent-list.png'), (await win.webContents.capturePage()).toPNG());
     }
+    await verifyAllAgents({ run, update, waitFor, settle, win });
+    await update("window.snapshot.runtimes.splice(4)");
 
-    // Close flushes a pending path edit; a rejected save restores the canonical
-    // value when the Agent detail is reopened.
-    await waitFor("document.querySelector('.agent-card[aria-label=Codex] img')?.naturalWidth > 0");
-    assert.match(await run("document.querySelector('.agent-card[aria-label=Codex] img').currentSrc"), /codex-icon/);
     await run("document.querySelector('.agent-card[aria-label=Codex]').click()");
-    await waitFor("document.querySelector('.agent-path input')");
+    await waitFor("document.querySelector('.setup-path')");
+    await run("document.querySelector('.setup-path').click()");
+    await waitFor("document.querySelector('.setup-extra input')");
     await run(`{
-      const input = document.querySelector('.agent-path input');
+      const input = document.querySelector('.setup-extra input');
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, '/custom-codex');
       input.dispatchEvent(new Event('input', {bubbles:true}));
     }`);
+    await run("document.querySelector('.setup-extra button').click()");
     await run(`document.querySelector('[aria-label=${chinese["Close settings"]}]').click()`);
     await waitFor("!document.querySelector('.settings-layout') && window.settingsRequests.length === 5");
     assert.equal(await run("window.settingsRequests[4].settings.codexPath"), '/custom-codex');
@@ -571,37 +615,38 @@ test("settings and model controls follow authoritative state through pending req
     await run("[...document.querySelectorAll('.settings-layout > nav button')].find(button => button.textContent === 'Agent').click()");
     await waitFor("document.querySelector('.agent-card[aria-label=Codex]')");
     await run("document.querySelector('.agent-card[aria-label=Codex]').click()");
-    await waitFor("document.querySelector('.agent-path input')?.value === '/custom-codex'");
+    await waitFor("document.querySelector('.setup-path')");
+    await run("document.querySelector('.setup-path').click()");
+    await waitFor("document.querySelector('.setup-extra input')?.value === '/custom-codex'");
     await update("window.snapshot.runtimes[1].status = 'failed'");
-    await waitFor(`document.querySelector('.agent-detail-value button')?.textContent === ${JSON.stringify(speedLabels["Clear path and detect again"])}`);
+    await waitFor(`document.querySelector('.setup-header button')?.textContent === ${JSON.stringify(speedLabels["Clear path and detect again"])}`);
     await run("window.settingsRequests[4].fail()");
-    await waitFor("document.querySelector('.agent-path input')?.value === ''");
-    await waitFor(`document.querySelector('.agent-detail-value button')?.textContent === ${JSON.stringify(speedLabels["Set up a compatible version"])}`);
+    await waitFor("document.querySelector('.setup-extra input')?.value === ''");
+    await waitFor(`document.querySelector('.setup-header button')?.textContent === ${JSON.stringify(speedLabels.Retry)}`);
     await update("window.snapshot.state.settings.codexPath = '  '");
-    await waitFor(`document.querySelector('.agent-detail-value button')?.textContent === ${JSON.stringify(speedLabels["Clear path and detect again"])}`);
-    await run("document.querySelector('.agent-detail-value button').click()");
+    await waitFor(`document.querySelector('.setup-header button')?.textContent === ${JSON.stringify(speedLabels["Clear path and detect again"])}`);
+    await run("document.querySelector('.setup-header button').click()");
     await waitFor("window.settingsRequests.length === 6");
     assert.equal(await run("window.settingsRequests[5].settings.codexPath"), "");
     await run("window.settingsRequests[5].finish()");
-    await waitFor(`document.querySelector('.agent-detail-value button')?.textContent === ${JSON.stringify(speedLabels["Set up a compatible version"])}`);
+    await waitFor(`document.querySelector('.setup-header button')?.textContent === ${JSON.stringify(speedLabels.Retry)}`);
     await update("window.snapshot.runtimes[1].status = 'ready'");
-    assert.equal(await run("document.querySelector('.agent-path input').placeholder"), '/codex');
+    assert.equal(await run("document.querySelector('.setup-extra input').placeholder"), '/codex');
 
     await run(`document.querySelector('[aria-label=\\"${chinese["Back"]} Agent ${chinese["List"]}\\"]').click()`);
     await waitFor("document.querySelector('.agent-grid')");
-    await update(`window.desktop = { platform: 'win32', loginQoder: async () => { window.qoderLogin = true; return {}; } };
+    await update(`window.desktop = { platform: 'win32' };
       Object.assign(window.snapshot.runtimes[0], { status: 'missing', authenticated: false })`);
     await run("document.querySelector('.agent-card[aria-label=Qoder]').click()");
-    await waitFor(`document.querySelector('.agent-path input') && document.querySelector('[aria-label="${speedLabels["Detect agents again"]}"]')`);
-    assert.equal(await run("document.querySelector('.agent-detail-value button')"), null);
+    await waitFor(`document.querySelector('.setup-header .primary')?.textContent === ${JSON.stringify(speedLabels["Download and install"])}`);
     await update("window.snapshot.state.settings.qoderPath = 'C:/Tools/qoder.exe'");
-    await waitFor(`document.querySelector('.agent-detail-value button')?.textContent === ${JSON.stringify(speedLabels["Clear path and detect again"])}`);
+    await waitFor(`document.querySelector('.setup-header button')?.textContent === ${JSON.stringify(speedLabels["Clear path and detect again"])}`);
     await update("window.snapshot.state.settings.qoderPath = ''; window.snapshot.runtimes[0].status = 'authentication_required'");
-    await waitFor(`document.querySelector('.agent-detail-row button')?.textContent === ${JSON.stringify(speedLabels["Sign in to Qoder"])}`);
-    await run("document.querySelector('.agent-detail-row button').click()");
-    await waitFor("window.qoderLogin");
+    await waitFor(`document.querySelector('.setup-header button')?.textContent === ${JSON.stringify(speedLabels["Sign in to Qoder"])}`);
+    await run("document.querySelector('.setup-header button').click()");
+    await waitFor("window.lastLogin.url === '/v1/runtimes/qoder/login' && document.querySelector('.setup-header .success-text')");
     await update("window.desktop.platform = 'linux'; window.snapshot.runtimes[0].status = 'missing'");
-    await waitFor(`document.querySelector('.agent-detail-value button')?.textContent === ${JSON.stringify(speedLabels["Set up a compatible version"])}`);
+    await waitFor(`document.querySelector('.setup-header button')?.textContent === ${JSON.stringify(speedLabels["Download and install"])}`);
     await update("delete window.desktop; Object.assign(window.snapshot.runtimes[0], { status: 'ready', authenticated: true })");
     await run(`document.querySelector('[aria-label="${speedLabels["Back to agents"]}"]').click()`);
     await waitFor("document.querySelector('.agent-grid')");
@@ -615,22 +660,28 @@ test("settings and model controls follow authoritative state through pending req
     assert.match(antigravityLogo, /antigravity-icon/);
     await run("document.querySelector('.agent-card[aria-label=Antigravity]').click()");
     await waitFor("document.querySelector('#agent-settings-heading').textContent === 'Antigravity'");
-    assert.equal(await run("document.querySelector('.agent-details a').href"), 'https://antigravity.google/download/');
-    assert.equal(await run("document.querySelector('.agent-path input').placeholder"), '/agy');
+    assert.equal(await run("document.querySelector('.setup-header .primary').textContent"), speedLabels.Retry);
+    await run("document.querySelector('.setup-path').click()");
+    await waitFor("document.querySelector('.setup-extra input')?.placeholder === '/agy'");
     await run(`{
-      const input = document.querySelector('.agent-path input');
+      const input = document.querySelector('.setup-extra input');
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, '/custom-agy');
       input.dispatchEvent(new Event('input', {bubbles:true}));
     }`);
+    await run("document.querySelector('.setup-extra button').click()");
     await waitFor("window.settingsRequests.length === 7");
     assert.equal(await run("window.settingsRequests[6].settings.antigravityPath"), '/custom-agy');
     assert.equal(await run("window.settingsRequests[6].settings.deepseekPath"), '');
     await run("window.settingsRequests[6].finish()");
     await update("Object.assign(window.snapshot.runtimes[3], {status:'authentication_required', path:'/custom-agy', version:'1.5.25'})");
-    await waitFor("document.querySelector('.agent-details').textContent.includes('agy acp --login')");
-    assert.ok(await run(`document.querySelector('[aria-label="${speedLabels["Detect agents again"]}"]') !== null`));
+    await waitFor("document.querySelector('.setup-header .primary')?.textContent === '登录 Antigravity'");
+    assert.equal(await run("document.querySelector('.agent-details').textContent.includes('agy acp --login')"), false);
     await update("Object.assign(window.snapshot.runtimes[3], {status:'ready', authenticated:true});window.snapshot.runtimes[2].status='authentication_required';window.snapshot.state.settings.language='en'");
     await waitFor("document.querySelector('.agent-details .success-text')?.textContent === 'Connected'");
+    await run("document.querySelector('[aria-label=\"Back to agents\"]').click()");
+    await waitFor("document.querySelector('.agent-search input')");
+    await searchAgents('');
+    await verifyClaudeSetup({ run, update, waitFor, settle, win });
     await run("document.querySelector('[aria-label=\"Close settings\"]').click()");
     await waitFor("!document.querySelector('.settings-layout')");
     await run("document.querySelector('.model-pill').click()");
@@ -699,3 +750,157 @@ test("settings and model controls follow authoritative state through pending req
     setImmediate(() => app.exit(process.exitCode || 0));
   }
 });
+
+async function verifyAllAgents({ run, update, waitFor, settle, win }) {
+  const original = await run("window.snapshot.runtimes");
+  assert.equal(original.length, 15);
+  const click = selector => run(`document.querySelector('${selector}').click()`);
+  for (const { engine } of original) {
+    if (engine === 'claude') continue;
+    const key = ['qwen', 'mimo', 'deepseek', 'opencode'].includes(engine);
+    const local = engine === "opencode";
+    await update(`window.lastLogin = null; window.subject = window.snapshot.runtimes.find(entry => entry.engine === '${engine}');
+      Object.assign(window.subject, {status:'missing', authenticated:false, version:'', path:'', authMode:''})`);
+    await waitFor(`document.querySelector('#agent-status-${engine}.missing')`);
+    await click(`#agent-status-${engine}`);
+    await waitFor(`document.querySelector('.setup-header .primary')?.textContent === ${JSON.stringify(speedLabels["Download and install"])}`);
+    assert.equal(await run("document.querySelectorAll('.agent-setup .primary').length"), 1, engine);
+    assert.doesNotMatch(await run("document.querySelector('.agent-setup').textContent"), /npm|terminal|终端|--acp|--cli/);
+    await click('.setup-header .primary');
+    await waitFor("window.subject.status === 'installing' && document.querySelector('.setup-header .secondary:not(:disabled)')");
+    await update(`Object.assign(window.subject, {status:'${local ? "ready" : "authentication_required"}', version:'2.0.0',
+      path:'/managed/${engine}', authenticated:${local}, authMode:'${local ? "local" : ""}'})`);
+    await waitFor("document.querySelectorAll('.agent-setup .primary').length === 1");
+    if (local) await click('.setup-row .primary');
+    if (key) {
+      await waitFor("document.querySelector('.setup-key input[type=password]') && document.querySelector('.setup-key .primary:disabled')");
+      await run(`{
+        const input = document.querySelector('.setup-key input');
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, 'fixture');
+        input.dispatchEvent(new Event('input', {bubbles:true}));
+      }`);
+      await waitFor("document.querySelector('.setup-key .primary:not(:disabled)')");
+    } else {
+      assert.match(await run("document.querySelector('.setup-header .primary').textContent"), /^登录 /, engine);
+    }
+    const regional = ['minimax', 'kimi'].includes(engine);
+    assert.equal(await run("!!document.querySelector('.setup-row .select-trigger')"), regional, engine);
+    if (regional) {
+      await click('.setup-row .select-trigger');
+      await waitFor("document.querySelector('.setup-row .select-menu:popover-open')");
+      await click('.setup-row [role=option]:last-child');
+    }
+    if (process.env.YOBO_SETTINGS_SCREENSHOT_DIR && ['kimi', 'qwen', 'gemini'].includes(engine)) {
+      await settle();
+      const bounds = await run(`(() => {
+        const rect = document.querySelector('.settings-layout').getBoundingClientRect();
+        return { x: Math.round(rect.x), y: Math.round(rect.y), width: Math.round(rect.width), height: Math.round(rect.height) };
+      })()`);
+      fs.writeFileSync(path.join(process.env.YOBO_SETTINGS_SCREENSHOT_DIR, `${engine}-setup.png`), (await win.webContents.capturePage(bounds)).toPNG());
+    }
+    await click('.agent-setup .primary');
+    await waitFor("window.lastLogin && document.querySelector('.setup-header .success-text')");
+    const login = await run("window.lastLogin");
+    assert.equal(login.url, `/v1/runtimes/${engine}/${engine === 'deepseek' ? 'auth' : 'login'}`);
+    assert.equal(login.key, key ? 'fixture' : undefined);
+    assert.equal(login.region, regional ? 'global' : undefined);
+    assert.equal(await run("document.querySelectorAll('.agent-setup .primary, .agent-setup input[type=password]').length"), 0, engine);
+    await click('.setup-toolbar button');
+    await waitFor("document.querySelector('.agent-grid')");
+  }
+  await update(`window.snapshot.runtimes = ${JSON.stringify(original)}`);
+  await waitFor("document.querySelector('#agent-status-codex.ready')");
+}
+
+async function verifyClaudeSetup({ run, update, waitFor, settle, win }) {
+  const capture = async name => {
+    const directory = process.env.YOBO_SETTINGS_SCREENSHOT_DIR;
+    if (!directory) return;
+    await settle();
+    const bounds = await run(`(() => {
+      const rect = document.querySelector('.settings-layout').getBoundingClientRect();
+      return { x: Math.round(rect.x), y: Math.round(rect.y), width: Math.round(rect.width), height: Math.round(rect.height) };
+    })()`);
+    fs.writeFileSync(path.join(directory, `claude-${name}.png`), (await win.webContents.capturePage(bounds)).toPNG());
+  };
+  const click = selector => run(`document.querySelector('.agent-setup ${selector}').click()`);
+  const expectAction = key => waitFor(`document.querySelectorAll('.agent-setup .primary').length === 1 &&
+    document.querySelector('.setup-header .primary').textContent === ${JSON.stringify(speedLabels[key])}`);
+  await update(`window.claude = {engine:'claude', status:'missing', authenticated:false, path:'', version:''};
+    window.snapshot.runtimes.push(window.claude);
+    window.snapshot.state.settings.language='zh-CN'`);
+  await waitFor("document.querySelector('#agent-status-claude')");
+  await run("document.querySelector('#agent-status-claude').closest('button').click()");
+  await expectAction('Download and install');
+  await waitFor("document.activeElement.id === 'agent-settings-heading'");
+  assert.doesNotMatch(await run("document.querySelector('.agent-setup').textContent"), /npm|--cli|claude-agent-acp/);
+  assert.equal(await run("document.querySelectorAll('.agent-setup [aria-expanded=false]').length"), 2);
+  await capture('install');
+  await click('.primary');
+  await waitFor("document.querySelector('.setup-header .secondary:not(:disabled)')");
+  await click('.setup-header .secondary');
+  await expectAction('Download and install');
+  await click('.primary');
+  await waitFor("window.claude.status === 'installing'");
+  await update("Object.assign(window.claude, {status:'failed',error:'Could not install the agent. Check your network and try again.'})");
+  await expectAction('Retry');
+  await click('.primary');
+  await waitFor("window.claude.status === 'installing'");
+  await update("Object.assign(window.claude, {status:'authentication_required',version:'0.120.1',path:'/managed/claude-agent-acp',error:''})");
+  await expectAction('Sign in to Claude');
+  await capture('login');
+  await click('.setup-toolbar button:last-child');
+  await waitFor("window.claude.progress && document.querySelector('.setup-toolbar button:disabled')");
+  assert.equal(await run("document.querySelector('.setup-header .primary')"), null);
+  await update("window.claude.progress=''");
+  await expectAction('Sign in to Claude');
+  await click('.primary');
+  await waitFor(`document.querySelector('.setup-value').textContent === ${JSON.stringify(speedLabels["Waiting for browser approval…"])}`);
+  await click('.setup-header .secondary');
+  await waitFor("window.claudeLogin.aborted");
+  await expectAction('Sign in to Claude');
+  await click('.primary');
+  await run("window.finishClaudeLogin('')");
+  await waitFor("document.querySelector('.agent-setup [role=alert]')");
+  await expectAction('Sign in to Claude');
+  await click('.primary');
+  await run("window.finishClaudeLogin('first@example.com')");
+  await waitFor("document.querySelector('.setup-value').textContent === 'first@example.com'");
+  assert.equal(await run("document.querySelector('.setup-header .success-text').textContent"), speedLabels.Connected);
+  assert.equal(await run("document.querySelector('.agent-setup .primary')"), null);
+  await click('.setup-row .secondary');
+  await run("window.finishClaudeLogin('second@example.com')");
+  await waitFor("document.querySelector('.setup-value').textContent === 'second@example.com'");
+  await capture('connected');
+  await click('.setup-options > div:last-child button');
+  await waitFor("document.querySelector('p.setup-extra')");
+  await click('.setup-path');
+  await waitFor("document.querySelector('.setup-extra input')");
+  assert.equal(await run("document.querySelector('.setup-extra input').placeholder"), '/managed/claude-agent-acp');
+  assert.equal(await run("document.querySelector('p.setup-extra')"), null);
+  await update("window.snapshot.state.settings.theme='dark'");
+  win.setContentSize(620, 850);
+  await waitFor("innerWidth === 620");
+  assert.ok(await run("document.querySelector('.settings-content').scrollWidth <= document.querySelector('.settings-content').clientWidth"));
+  await capture('narrow');
+  await run(`{
+    const input = document.querySelector('.setup-extra input');
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, '/custom/claude-agent-acp');
+    input.dispatchEvent(new Event('input', {bubbles:true}));
+  }`);
+  await click('.setup-extra button');
+  await waitFor("window.settingsRequests.at(-1).settings.acpPaths?.claude === '/custom/claude-agent-acp'");
+  await waitFor("!document.querySelector('.setup-row .secondary')");
+  await run("Object.assign(window.claude, {status:'failed',authenticated:false});window.settingsRequests.at(-1).finish()");
+  await waitFor(`document.querySelector('.setup-header button')?.textContent === ${JSON.stringify(speedLabels["Clear path and detect again"])}`);
+  await click('.setup-header button');
+  await waitFor("window.settingsRequests.at(-1).settings.acpPaths?.claude === ''");
+  await run("Object.assign(window.claude, {status:'ready',authenticated:true,authMode:'api_key'});window.settingsRequests.at(-1).finish()");
+  await waitFor(`document.querySelector('.setup-value').textContent === ${JSON.stringify(speedLabels["API key configured"])}`);
+  assert.equal(await run("document.querySelector('.setup-row .secondary')"), null);
+  win.setContentSize(1100, 850);
+  await click('.setup-toolbar button');
+  await waitFor("document.activeElement.querySelector('#agent-status-claude')");
+  await update("window.snapshot.runtimes.pop(); window.snapshot.state.settings.language='en'; window.snapshot.state.settings.theme='light'");
+  await waitFor("document.querySelector('[aria-label=\"Close settings\"]')");
+}

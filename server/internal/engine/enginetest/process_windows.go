@@ -28,9 +28,19 @@ func init() {
 		os.Exit(0)
 	case "login":
 		os.Exit(0)
+	case "auth":
+		if engine == "mimo" && strings.Join(args, " ") == "auth list --pure" {
+			fmt.Println("1 credential")
+			os.Exit(0)
+		}
 	case "status":
 		fmt.Println(`{"logged_in":true}`)
 		os.Exit(0)
+	case "--cli":
+		if engine == "claude" && strings.Join(args, " ") == "--cli auth status --json" {
+			fmt.Println(`{"loggedIn":true}`)
+			os.Exit(0)
+		}
 	case "acp":
 		if len(args) > 1 && args[1] == "--help" {
 			fmt.Println("--process-per-session")

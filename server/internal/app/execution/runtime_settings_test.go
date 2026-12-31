@@ -34,7 +34,24 @@ func runtimeProbeFixture(t *testing.T) (path, started, release string) {
 	t.Helper()
 	dir := t.TempDir()
 	path, started, release = filepath.Join(dir, "agent"), filepath.Join(dir, "started"), filepath.Join(dir, "release")
-	script := fmt.Sprintf("#!/bin/sh\ncase \"$1\" in\n--version) : > %q; while [ ! -f %q ]; do /bin/sleep 0.01; done; echo fixture;;\nlogin) exit 0;;\nstatus) echo '{\"logged_in\":true}';;\n*) exit 1;;\nesac\n", started, release)
+	script := fmt.Sprintf(`#!/bin/sh
+case "$1" in
+--version) : > %q; while [ ! -f %q ]; do /bin/sleep 0.01; done; echo fixture;;
+login) exit 0;;
+status) echo '{"logged_in":true}';;
+--cli) echo '{"loggedIn":true}';;
+auth) echo '1 credential';;
+acp|--acp|agent)
+  [ "$2" = --help ] && exit 1
+  while IFS= read -r request; do
+    case "$request" in
+      *'"initialize"'*) echo '{"id":1,"result":{"protocolVersion":1,"agentCapabilities":{}}}';;
+      *'"session/new"'*) echo '{"id":2,"result":{"sessionId":"test"}}';;
+    esac
+  done;;
+*) exit 1;;
+esac
+`, started, release)
 	if err := os.WriteFile(path, []byte(script), 0700); err != nil {
 		t.Fatal(err)
 	}

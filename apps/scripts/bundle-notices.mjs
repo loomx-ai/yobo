@@ -10,7 +10,7 @@ mkdirSync(output, { recursive: true });
 for (const file of ["LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md"]) {
   copyFileSync(join(root, file), join(output, file));
 }
-cpSync(join(root, "licenses/openconnector"), join(output, "licenses/openconnector"), { recursive: true });
+cpSync(join(root, "licenses"), join(output, "licenses"), { recursive: true });
 const holiday = "server/internal/routines/holidays";
 mkdirSync(join(output, holiday), { recursive: true });
 copyFileSync(join(root, holiday, "LICENSE"), join(output, holiday, "LICENSE"));

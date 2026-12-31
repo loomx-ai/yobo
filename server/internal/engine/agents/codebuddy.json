@@ -4,6 +4,5 @@
   "binary": "codebuddy",
   "aliases": ["codebuddy-code", "cbc"],
   "npmPackage": "@tencent-ai/codebuddy-code",
-  "args": ["--acp"],
-  "setup": "Install @tencent-ai/codebuddy-code with npm and run codebuddy to sign in."
+  "args": ["--acp"]
 }

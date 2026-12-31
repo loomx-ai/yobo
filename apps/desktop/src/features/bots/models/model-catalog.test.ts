@@ -69,6 +69,12 @@ test("empty catalogs are cached and a changed runtime loads a new catalog", asyn
   assert.equal(calls, 2);
 });
 
+test("switching Claude accounts refreshes available models on the same connector", () => {
+  const connector = { engine: "claude", path: "/claude-agent-acp", version: "0.120.1", status: "ready", authMode: "cli", authenticated: true };
+  assert.notEqual(catalogKey("claude", { ...connector, account: "first@example.com" }),
+    catalogKey("claude", { ...connector, account: "second@example.com" }));
+});
+
 test("startup preloads only Bot agents once, waits for ready runtimes, and leaves failures retryable", async () => {
   const calls: string[] = [];
   let failing = true;
@@ -141,6 +147,7 @@ test("catalog identities separate engines and runtime installations", () => {
   assert.notEqual(catalogKey("codex", runtime), catalogKey("qoder", runtime));
   assert.notEqual(catalogKey("codex", runtime), catalogKey("codex", { ...runtime, path: "/new-codex" }));
   assert.notEqual(catalogKey("codex", runtime), catalogKey("codex", { ...runtime, version: "2" }));
+  assert.notEqual(catalogKey("qwen", runtime), catalogKey("qwen", { ...runtime, credentialRevision: 2 }));
 });
 
 test("model switches retain supported efforts and reset incompatible ones, including the default model", () => {

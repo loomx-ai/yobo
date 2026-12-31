@@ -144,6 +144,9 @@ func (a *Host) startOpencode(ctx context.Context, info RuntimeInfo, dir string) 
 	// The working directory is the session's default location.
 	cmd.Dir = dir
 	cmd.Env = append(os.Environ(), "PATH="+a.runtimes.Path(), "OPENCODE_PASSWORD="+password, "OPENCODE_DB="+filepath.Join(a.dataDir, "opencode.db"))
+	if key := a.runtimes.agentKey(info); key != "" {
+		cmd.Env = append(cmd.Env, "OPENCODE_API_KEY="+key)
+	}
 	p := &opencodeProcess{client: &opencodeClient{password: password, http: &http.Client{}}, cmd: cmd, ended: make(chan struct{}), stderr: &boundedBuffer{}}
 	cmd.Stderr = p.stderr
 	stdout, err := cmd.StdoutPipe()
@@ -1068,7 +1071,7 @@ func (a *Host) sharedOpencode(ctx context.Context, info RuntimeInfo) (*opencodeP
 			alive = false
 		default:
 		}
-		if alive && a.opencodeSharedInfo.Path == info.Path && a.opencodeSharedInfo.Version == info.Version {
+		if alive && a.opencodeSharedInfo.Path == info.Path && a.opencodeSharedInfo.Version == info.Version && a.opencodeSharedInfo.CredentialRevision == info.CredentialRevision {
 			a.touchOpencode()
 			return p, nil
 		}

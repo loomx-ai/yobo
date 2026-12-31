@@ -506,8 +506,8 @@ export function App() {
             onSignOut={requestSignOut}
             onClose={() => setSettingsEntry(undefined)}
             onSave={saveSettings}
-            onRefresh={() => void act(() => api("/runtimes/detect", {}))}
-            onPrepare={(engine) => void act(() => api("/runtimes/" + engine + "/prepare", {}))}
+            onRefresh={refresh}
+            onPrepare={(engine) => act(() => api("/runtimes/" + engine + "/prepare", {}))}
             onError={setError}
             onKey={async (key) => {
               await api("/runtimes/deepseek/auth", { key });

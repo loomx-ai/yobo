@@ -3,6 +3,5 @@
   "name": "GitHub Copilot CLI",
   "binary": "copilot",
   "npmPackage": "@github/copilot",
-  "args": ["--acp", "--stdio"],
-  "setup": "Install @github/copilot with npm and run copilot login."
+  "args": ["--acp", "--stdio"]
 }

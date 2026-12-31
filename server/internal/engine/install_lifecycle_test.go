@@ -3,7 +3,11 @@
 package engine
 
 import (
+	"archive/tar"
+	"bytes"
+	"compress/gzip"
 	"context"
+	"crypto/sha256"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -40,7 +44,7 @@ func waitForInstallation(t *testing.T, m *RuntimeManager, name string) {
 	deadline := time.Now().Add(3 * time.Second)
 	for {
 		m.mu.Lock()
-		busy := m.installing[name]
+		busy := m.installing[name] != nil
 		m.mu.Unlock()
 		if !busy {
 			return
@@ -64,6 +68,56 @@ func closeRuntimeManager(t *testing.T, m *RuntimeManager) {
 	}
 }
 
+func TestClaudeInstallCancelAndRetry(t *testing.T) {
+	source := claudeFixture(t, `echo '{"loggedIn":false}'; exit 1`)
+	dir := filepath.Dir(source)
+	t.Setenv("PATH", dir)
+	started := filepath.Join(dir, "started")
+	script := fmt.Sprintf(`#!/bin/sh
+[ "$1" = install ] && [ "$2" = --prefix ] && [ "$6" = "@agentclientprotocol/claude-agent-acp@%s" ] || exit 8
+if [ ! -f %q ]; then
+  : > %q
+  exec /bin/sleep 60
+fi
+/bin/mkdir -p "$3/node_modules/.bin"
+/bin/cp %q "$3/node_modules/.bin/claude-agent-acp"
+`, installVersions["claude"], started, started, source)
+	for name, body := range map[string]string{"npm": script, "node": "#!/bin/sh\necho v22.22.2\n"} {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(body), 0700); err != nil {
+			t.Fatal(err)
+		}
+	}
+	manager, request := detectOnly(t, "claude", Paths{})
+	if err := request.Wait(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	manager.Install("claude")
+	waitForProbe(t, started)
+	manager.CancelInstall("claude")
+	waitForInstallation(t, manager, "claude")
+	if err := manager.LatestDetection().Wait(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	if info, _ := manager.Get("claude"); info.Path != source || info.Status != "authentication_required" {
+		t.Fatal("cancellation did not restore existing connector", info)
+	}
+	manager.Install("claude")
+	waitForInstallation(t, manager, "claude")
+	if err := manager.LatestDetection().Wait(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	expected := managedExecutable(filepath.Join(manager.dir, "claude"), "claude")
+	if info, _ := manager.Get("claude"); info.Path != expected || info.Status != "authentication_required" {
+		t.Fatal("managed connector did not activate", info)
+	}
+	if info := manager.Probe(t.Context(), "claude", source); info.Path != source {
+		t.Fatal("managed connector ignored explicit path", info)
+	}
+	if paths, _ := filepath.Glob(filepath.Join(manager.dir, "install-*")); len(paths) != 0 {
+		t.Fatal("temporary installation left behind", paths)
+	}
+}
+
 func TestRuntimeCloseCancelsNPMInstallation(t *testing.T) {
 	m := isolatedRuntimes(t)
 	userRuntime := newProbeFixture(t, "user-installation", false)
@@ -73,9 +127,7 @@ func TestRuntimeCloseCancelsNPMInstallation(t *testing.T) {
 	dir := t.TempDir()
 	started, pidFile, childFile := filepath.Join(dir, "started"), filepath.Join(dir, "pid"), filepath.Join(dir, "child")
 	script := fmt.Sprintf("#!/bin/sh\necho $$ > %q\n/bin/sleep 60 &\necho $! > %q\n: > %q\nwait\n", pidFile, childFile, started)
-	if err := os.WriteFile(filepath.Join(dir, "npm"), []byte(script), 0700); err != nil {
-		t.Fatal(err)
-	}
+	writeTestNPM(t, dir, script)
 	t.Setenv("PATH", dir+string(os.PathListSeparator)+os.Getenv("PATH"))
 	m.Install("codex")
 	waitForProbe(t, started)
@@ -116,9 +168,7 @@ func TestRuntimeInstallationCleansChildrenAfterNPMExits(t *testing.T) {
 			childFile := filepath.Join(dir, "child")
 			pending := childFile + ".tmp"
 			script := fmt.Sprintf("#!/bin/sh\n/bin/sleep 60 &\necho $! > %q\n/bin/mv %q %q\nexit %d\n", pending, pending, childFile, exitCode)
-			if err := os.WriteFile(filepath.Join(dir, "npm"), []byte(script), 0700); err != nil {
-				t.Fatal(err)
-			}
+			writeTestNPM(t, dir, script)
 			t.Setenv("PATH", dir+string(os.PathListSeparator)+os.Getenv("PATH"))
 			m.Install("codex")
 			waitForProbe(t, childFile)
@@ -208,13 +258,55 @@ func TestRuntimeCloseCancelsQoderDownload(t *testing.T) {
 	}
 }
 
+func TestRuntimeNodeBootstrapWithArchiveRoot(t *testing.T) {
+	manager := isolatedRuntimes(t)
+	arch := map[string]string{"arm64": "arm64", "amd64": "x64"}[runtime.GOARCH]
+	root := "node-v24.15.0-" + runtime.GOOS + "-" + arch
+	var archive bytes.Buffer
+	compressed := gzip.NewWriter(&archive)
+	writer := tar.NewWriter(compressed)
+	for _, entry := range []tar.Header{
+		{Name: root + "/", Mode: 0755, Typeflag: tar.TypeDir},
+		{Name: root + "/bin/node", Mode: 0755, Typeflag: tar.TypeReg},
+		{Name: root + "/lib/npm-cli.js", Mode: 0755, Typeflag: tar.TypeReg},
+		{Name: root + "/bin/npm", Mode: 0777, Typeflag: tar.TypeSymlink, Linkname: "../lib/npm-cli.js"},
+	} {
+		if err := writer.WriteHeader(&entry); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := writer.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if err := compressed.Close(); err != nil {
+		t.Fatal(err)
+	}
+	server := httptest.NewServer(http.HandlerFunc(func(response http.ResponseWriter, request *http.Request) {
+		if strings.HasSuffix(request.URL.Path, "SHASUMS256.txt") {
+			fmt.Fprintf(response, "%x  %s.tar.gz\n", sha256.Sum256(archive.Bytes()), root)
+			return
+		}
+		_, _ = response.Write(archive.Bytes())
+	}))
+	defer server.Close()
+	routeInstallHTTP(t, "https://nodejs.org", server.URL)
+	if err := manager.prepareNode(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"node", "npm"} {
+		if got := lookupInPath(name, manager.Path()); got != filepath.Join(manager.dir, "node24", "bin", name) {
+			t.Fatalf("managed %s not active: %q", name, got)
+		}
+	}
+}
+
 func TestRuntimeCloseCancelsNodePreparation(t *testing.T) {
 	m := isolatedRuntimes(t)
 	started, cancelled := make(chan struct{}), make(chan struct{})
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if strings.HasSuffix(r.URL.Path, "SHASUMS256.txt") {
 			arch := map[string]string{"arm64": "arm64", "amd64": "x64"}[runtime.GOARCH]
-			fmt.Fprintf(w, "%s  node-v22.22.2-%s-%s.tar.gz\n", strings.Repeat("0", 64), runtime.GOOS, arch)
+			fmt.Fprintf(w, "%s  node-v24.15.0-%s-%s.tar.gz\n", strings.Repeat("0", 64), runtime.GOOS, arch)
 			return
 		}
 		_, _ = w.Write([]byte("partial-node-archive"))

@@ -60,6 +60,12 @@ func New(t testing.TB, engine string) Fixture {
 		return Fixture{Dir: dir, Path: path, Log: logPath}
 	}
 	script := "#!/bin/sh\ncase \"$1\" in\n--version) echo test; exit 0;;\nlogin) exit 0;;\nstatus) echo '{\"logged_in\":true}'; exit 0;;\nesac\n"
+	if engine == "claude" {
+		script += `if [ "$*" = "--cli auth status --json" ]; then echo '{"loggedIn":true}'; exit 0; fi` + "\n"
+	}
+	if engine == "mimo" {
+		script += `if [ "$*" = "auth list --pure" ]; then echo '1 credential'; exit 0; fi` + "\n"
+	}
 	if engine == "codex" {
 		script += fmt.Sprintf("printf '%%s\\n' \"$@\" > %q\nYOBO_FAKE_CODEX=1 exec %q -test.run=^TestEngineProcess$ -- %q\n", logPath+".args", os.Args[0], logPath)
 	} else if engine == "opencode" {

@@ -123,6 +123,7 @@ func (a *Host) Models(ctx context.Context, engine string) ([]ModelOption, error)
 	m := a.runtimes
 	m.mu.Lock()
 	scan, scanning := m.latestDetection, m.detection != nil
+	before := m.entries[engine]
 	m.mu.Unlock()
 
 	models, err := a.loadModels(ctx, engine)
@@ -135,7 +136,7 @@ func (a *Host) Models(ctx context.Context, engine string) ([]ModelOption, error)
 		snapshot[i].ServiceTiers = slices.Clone(models[i].ServiceTiers)
 	}
 	m.mu.Lock()
-	if m.latestDetection == scan {
+	if m.latestDetection == scan && m.entries[engine] == before {
 		if m.modelCatalogs == nil {
 			m.modelCatalogs = make(map[string][]ModelOption)
 		}

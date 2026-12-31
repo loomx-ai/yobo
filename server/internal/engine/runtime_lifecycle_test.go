@@ -32,14 +32,16 @@ func (f probeFixture) write(t *testing.T, version string) {
 	}
 	script := fmt.Sprintf("#!/bin/sh\nprintf '%%s\\n' \"$1\" >> %q\ncase \"$1\" in\n--version)\n", f.log)
 	if f.blocked {
-		script += fmt.Sprintf("echo $$ > %q\n", f.pid)
+		script += fmt.Sprintf("echo $$ >> %q\n", f.pid)
 	}
 	script += fmt.Sprintf(": > %q\n", f.started)
 	if f.blocked {
 		script += fmt.Sprintf("while [ ! -f %q ]; do /bin/sleep 0.01; done\n", f.release)
 	}
 	script += fmt.Sprintf("echo %q;;\nlogin) exit 0;;\nstatus) echo '{\"logged_in\":true}';;\n", version)
-	script += `acp)
+	script += `--cli) echo '{"loggedIn":true}';;
+auth) echo '1 credential';;
+acp|--acp|agent)
   if [ "$2" = --help ]; then
     printf '%s\n' '  --process-per-session'
   else
@@ -120,6 +122,171 @@ func TestAntigravityRuntimeRequiresAuthentication(t *testing.T) {
 	}
 }
 
+func TestAgentBrowserLogin(t *testing.T) {
+	for _, test := range []struct{ name, args, region string }{
+		{"codex", "login", ""}, {"qoder", "login", ""}, {"antigravity", "acp --login --app-data-dir yobo-antigravity-cli", ""},
+		{"cursor", "login", ""}, {"copilot", "login --web-flow", ""}, {"grok", "login --oauth", ""},
+		{"kimi", "login --region mainland-cn", "cn"}, {"kimi", "login --region global", "global"},
+		{"minimax", "login --region cn", "cn"}, {"minimax", "login --region global", "global"},
+		{"gemini", "oauth-personal", ""}, {"codebuddy", "external", ""},
+	} {
+		t.Run(test.name+test.region, func(t *testing.T) {
+			dir := t.TempDir()
+			path := filepath.Join(dir, "agent")
+			t.Setenv("YOBO_TEST_EXPECT", test.args)
+			t.Setenv("YOBO_TEST_SIGNED_IN", filepath.Join(dir, "signed-in"))
+			script := `#!/bin/sh
+case "$*" in
+  --version) echo 2.12.0;;
+  "login status") test -f "$YOBO_TEST_SIGNED_IN";;
+  "status -o json")
+    if test -f "$YOBO_TEST_SIGNED_IN"; then echo '{"logged_in":true}'; else echo '{"logged_in":false}'; fi;;
+  "acp --help") echo --process-per-session;;
+  "$YOBO_TEST_EXPECT") : > "$YOBO_TEST_SIGNED_IN";;
+  acp*|--acp*|"agent stdio")
+    while IFS= read -r request; do
+      case "$request" in
+        *'"initialize"'*) echo '{"id":1,"result":{"protocolVersion":1,"agentInfo":{"name":"Antigravity ACP Server"},"agentCapabilities":{"sessionCapabilities":{"close":{}},"mcpCapabilities":{"http":true}}}}';;
+        *'"authenticate"'*)
+          case "$request" in
+            *'"methodId":"'"$YOBO_TEST_EXPECT"'"'*) : > "$YOBO_TEST_SIGNED_IN"; echo '{"id":2,"result":{}}';;
+            *) exit 11;;
+          esac;;
+        *'"session/new"'*)
+          if test -f "$YOBO_TEST_SIGNED_IN"; then
+            echo '{"id":2,"result":{"sessionId":"test"}}'
+          else
+            echo '{"id":2,"error":{"code":-32000,"message":"Authentication required"}}'
+          fi;;
+        *'"session/close"'*) echo '{"id":3,"result":{}}';;
+        *) exit 12;;
+      esac
+    done;;
+  *) exit 13;;
+esac`
+			if err := os.WriteFile(path, []byte(script), 0700); err != nil {
+				t.Fatal(err)
+			}
+			manager := isolatedRuntimes(t)
+			ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
+			defer cancel()
+			info := manager.Probe(ctx, test.name, path)
+			if info.Authenticated || info.Status != "authentication_required" {
+				t.Fatal("expected signed-out agent", info)
+			}
+			manager.entries[test.name] = info
+			if err := manager.LoginAgent(ctx, test.name, LoginOptions{Path: path, Region: test.region}); err != nil {
+				t.Fatal(err)
+			}
+			if info, err := manager.Get(test.name); err != nil || !info.Authenticated {
+				t.Fatal("sign-in was not confirmed", info, err)
+			}
+		})
+	}
+}
+
+func claudeFixture(t *testing.T, script string) string {
+	t.Helper()
+	path := filepath.Join(t.TempDir(), "claude-agent-acp")
+	body := "#!/bin/sh\nif [ \"$1\" = --version ]; then echo " + installVersions["claude"] + "; exit 0; fi\n" + script
+	if err := os.WriteFile(path, []byte(body), 0700); err != nil {
+		t.Fatal(err)
+	}
+	return path
+}
+
+func TestClaudeAuthenticationStatus(t *testing.T) {
+	manager := isolatedRuntimes(t)
+	for _, test := range []struct {
+		output, status, account, method string
+		exit                            int
+	}{
+		{`{"loggedIn":false}`, "authentication_required", "", "cli", 1},
+		{`{"loggedIn":true,"email":" user@example.com "}`, "ready", "user@example.com", "cli", 0},
+		{`{"loggedIn":true,"authMethod":"api_key","email":"hidden","apiKey":"private"}`, "ready", "", "api_key", 0},
+		{`{"loggedIn":true}`, "failed", "", "cli", 1},
+		{`{"loggedIn":false}`, "failed", "", "cli", 2},
+		{`{"email":"hidden"}`, "failed", "", "cli", 0},
+		{`invalid response`, "failed", "", "cli", 0},
+	} {
+		path := claudeFixture(t, fmt.Sprintf("[ \"$*\" = '--cli auth status --json' ] || exit 9\necho '%s'\nexit %d\n", test.output, test.exit))
+		info := manager.Probe(t.Context(), "claude", path)
+		if info.Status != test.status || info.Authenticated != (test.status == "ready") || info.Account != test.account || info.AuthMode != test.method {
+			t.Fatal("incorrect Claude login status", info)
+		}
+		if strings.Contains(info.Error, "private") || strings.Contains(info.Error, test.output) {
+			t.Fatal("status output exposed in error")
+		}
+	}
+}
+
+func TestClaudeLoginRequiresVerifiedAccount(t *testing.T) {
+	path := claudeFixture(t, `case "$*" in
+  "--cli auth login") echo "$YOBO_TEST_CLAUDE_USER" > user;;
+  "--cli auth status --json")
+    if [ -s user ] && read -r email < user && [ -n "$email" ]; then
+      printf '{"loggedIn":true,"email":"%s"}\n' "$email"
+    else
+      echo '{"loggedIn":false}'
+      exit 1
+    fi;;
+  *) exit 9;;
+esac`)
+	manager, request := detectOnly(t, "claude", Paths{ACPPaths: map[string]string{"claude": path}})
+	if err := request.Wait(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("YOBO_TEST_CLAUDE_USER", "")
+	if err := manager.LoginAgent(t.Context(), "claude", LoginOptions{}); err == nil {
+		t.Fatal("login reported success without an authenticated account")
+	}
+	for _, email := range []string{"first@example.com", "second@example.com"} {
+		t.Setenv("YOBO_TEST_CLAUDE_USER", email)
+		if err := manager.LoginAgent(t.Context(), "claude", LoginOptions{}); err != nil {
+			t.Fatal(err)
+		}
+		if info, err := manager.Get("claude"); err != nil || !info.Authenticated || info.Account != email {
+			t.Fatal("account did not refresh", info, err)
+		}
+	}
+}
+
+func TestClaudeLoginCancellation(t *testing.T) {
+	started := filepath.Join(t.TempDir(), "started")
+	path := claudeFixture(t, fmt.Sprintf(`case "$*" in
+  "--cli auth login") echo $$ > %q; exec /bin/sleep 60;;
+  "--cli auth status --json") echo '{"loggedIn":false}'; exit 1;;
+  *) exit 9;;
+esac`, started))
+	manager, request := detectOnly(t, "claude", Paths{ACPPaths: map[string]string{"claude": path}})
+	if err := request.Wait(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithCancel(t.Context())
+	defer cancel()
+	done := make(chan error, 1)
+	go func() { done <- manager.LoginAgent(ctx, "claude", LoginOptions{}) }()
+	waitForProbe(t, started)
+	if err := manager.LoginAgent(ctx, "claude", LoginOptions{}); err == nil {
+		t.Fatal("concurrent login allowed")
+	}
+	cancel()
+	select {
+	case err := <-done:
+		if !errors.Is(err, context.Canceled) {
+			t.Fatal(err)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("login did not stop when the request was cancelled")
+	}
+	if err := syscall.Kill(readFixturePID(t, started), 0); !errors.Is(err, syscall.ESRCH) {
+		t.Fatal("login process still running", err)
+	}
+	if info, _ := manager.Get("claude"); info.Status != "authentication_required" {
+		t.Fatal("cancelled login changed the account", info)
+	}
+}
+
 func TestRuntimeDetectionLatestRequestWins(t *testing.T) {
 	m := isolatedRuntimes(t)
 	old, latest := newProbeFixture(t, "old", true), newProbeFixture(t, "latest", true)
@@ -174,10 +341,6 @@ func TestRuntimeCloseStopsProbesAndPreventsPublication(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	pid, err := strconv.Atoi(strings.TrimSpace(string(raw)))
-	if err != nil {
-		t.Fatal(err)
-	}
 	closed := make(chan struct{})
 	go func() { m.Close(); close(closed) }()
 	select {
@@ -185,8 +348,11 @@ func TestRuntimeCloseStopsProbesAndPreventsPublication(t *testing.T) {
 	case <-time.After(3 * time.Second):
 		t.Fatal("Close did not cancel its blocked probe")
 	}
-	if err := syscall.Kill(pid, 0); !errors.Is(err, syscall.ESRCH) {
-		t.Fatal("probe process survived Close", err)
+	for _, value := range strings.Fields(string(raw)) {
+		pid, err := strconv.Atoi(value)
+		if err != nil || !errors.Is(syscall.Kill(pid, 0), syscall.ESRCH) {
+			t.Fatal("probe process survived Close", value)
+		}
 	}
 	if err := request.Wait(context.Background()); !errors.Is(err, context.Canceled) {
 		t.Fatal("closed manager completed its detection", err)
@@ -230,6 +396,15 @@ func TestRuntimeDetectionCleansChildrenAfterProbeExits(t *testing.T) {
 	}
 }
 
+func writeTestNPM(t *testing.T, dir, script string) {
+	t.Helper()
+	for name, body := range map[string]string{"npm": script, "node": "#!/bin/sh\necho v24.15.0\n"} {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(body), 0700); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
 func TestRuntimeInstallationPreservesNewExplicitPath(t *testing.T) {
 	for _, success := range []bool{true, false} {
 		t.Run(fmt.Sprint("success=", success), func(t *testing.T) {
@@ -247,7 +422,7 @@ func TestRuntimeInstallationPreservesNewExplicitPath(t *testing.T) {
 /bin/cat > "$3/node_modules/.bin/codex" <<'EXECUTABLE'
 #!/bin/sh
 case "$1" in
---version) echo managed;;
+--version) echo codex-cli 0.166.0;;
 login) exit 0;;
 *) exit 1;;
 esac
@@ -257,9 +432,7 @@ EXECUTABLE
 			} else {
 				script += "exit 1\n"
 			}
-			if err := os.WriteFile(filepath.Join(dir, "npm"), []byte(script), 0700); err != nil {
-				t.Fatal(err)
-			}
+			writeTestNPM(t, dir, script)
 			t.Setenv("PATH", dir+string(os.PathListSeparator)+os.Getenv("PATH"))
 			var releaseOnce sync.Once
 			var releaseErr error
@@ -312,7 +485,7 @@ EXECUTABLE
 			var completion *Detection
 			for {
 				m.mu.Lock()
-				busy := m.installing["codex"]
+				busy := m.installing["codex"] != nil
 				completion = m.detection
 				m.mu.Unlock()
 				if !busy {

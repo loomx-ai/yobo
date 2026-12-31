@@ -56,7 +56,7 @@ func TestWindowsRuntimeExecutableDiscovery(t *testing.T) {
 	if path := deepseekPath(filepath.Join(second, "dsh.exe"), first); path != second+";"+first {
 		t.Fatalf("adjacent Node missing: %q", path)
 	}
-	if SupportsInstall("qoder") || !SupportsInstall("codex") || !SupportsInstall("deepseek") {
+	if !SupportsInstall("qoder") || !SupportsInstall("codex") || !SupportsInstall("deepseek") {
 		t.Fatal("incorrect Windows installation capabilities")
 	}
 }
@@ -101,6 +101,18 @@ func TestWindowsRuntimeNPMInvocation(t *testing.T) {
 	dsh := writeWindowsFixture(t, filepath.Join(local, "node_modules/@deepseek-ai/dsh/bin/dsh.mjs"), "")
 	if path := managedExecutable(local, "deepseek"); path != dsh {
 		t.Fatalf("managed DeepSeek entry: %q", path)
+	}
+	writeWindowsFixture(t, filepath.Join(local, "node_modules/.bin/opencode.cmd"), "")
+	writeWindowsFixture(t, filepath.Join(local, "node_modules/@opencode/cli/package.json"), `{"name":"@opencode/cli","bin":{"opencode":"./bin/opencode.exe"}}`)
+	opencode := writeWindowsFixture(t, filepath.Join(local, "node_modules/@opencode/cli/bin/opencode.exe"), "")
+	if path := managedExecutable(local, "opencode"); path != opencode {
+		t.Fatalf("managed OpenCode entry: %q", path)
+	}
+	cursor := writeWindowsFixture(t, filepath.Join(local, "bin/index.js"), "")
+	bundled := writeWindowsFixture(t, filepath.Join(local, "bin/node.exe"), "")
+	cmd := runtimeCommand(t.Context(), managedExecutable(local, "cursor"), "login")
+	if cmd.Path != bundled || !slices.Equal(cmd.Args, []string{bundled, cursor, "login"}) {
+		t.Fatalf("managed Cursor command: %q", cmd.Args)
 	}
 }
 

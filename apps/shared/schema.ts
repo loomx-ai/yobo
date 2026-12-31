@@ -871,7 +871,9 @@ export type Runtime = {
   error?: string;
   progress?: string;
   authenticated: boolean;
+  account?: string;
   authMode: string;
+  credentialRevision?: number;
   defaultModel?: string;
 };
 export type ModelOption = {

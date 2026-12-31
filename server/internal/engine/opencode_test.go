@@ -686,10 +686,8 @@ func TestOpencodeDetectionRequiresMajorVersionTwo(t *testing.T) {
 		if tt.status == "unsupported" && info.Error == "" {
 			t.Fatal("an unsupported version must explain itself", tt.output)
 		}
-		// There is no managed installation: preparing must never download.
-		m.Install("opencode")
-		if m.installing["opencode"] || m.entries["opencode"].Status == "installing" {
-			t.Fatal("OpenCode must not be installed by Yobo")
+		if !SupportsInstall("opencode") || m.installing["opencode"] != nil {
+			t.Fatal("OpenCode should offer installation only on request")
 		}
 		m.Close()
 	}

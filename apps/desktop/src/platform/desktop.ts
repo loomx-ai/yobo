@@ -21,8 +21,8 @@ export type DesktopAPI = {
     download: (version: string) => Promise<void>;
     finish: (version: string, context: UpdateSession) => Promise<void>;
   };
-  statistics?: (op: "ready" | "status" | "on" | "off" | "shown" | "preview" | "action", value?: string) =>
-    Promise<{ enabled: boolean; notice?: boolean; blocked?: boolean; invalid?: boolean; unavailable?: boolean } | undefined>;
+  statistics?: (op: "ready" | "status" | "on" | "off" | "preview" | "action", value?: string) =>
+    Promise<{ enabled: boolean; blocked?: boolean; invalid?: boolean; unavailable?: boolean } | undefined>;
   backgroundHostStatus: () => Promise<BackgroundHostStatus>;
   setBackgroundHost: (enabled: boolean) => Promise<void>;
   copyText: (text: string) => Promise<void>;
@@ -30,8 +30,6 @@ export type DesktopAPI = {
   openFile: (id: string) => Promise<void>;
   loomxSignIn: (action: "start" | "reopen" | "copy") => Promise<{ error?: string }>;
   returnFromLoomxSignIn: () => Promise<void>;
-  loginCodex: () => Promise<{ error?: string }>;
-  loginQoder: () => Promise<{ error?: string }>;
   saveKey: (key: string) => Promise<void>;
   openConnectorAuthorization: (id: string) => Promise<void>;
   macAppAccess: () => Promise<Record<MacAppPermission, string> | null>;
