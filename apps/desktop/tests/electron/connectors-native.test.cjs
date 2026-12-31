@@ -7,6 +7,40 @@ const path = require('node:path');
 const { spawn } = require('node:child_process');
 const readline = require('node:readline');
 
+// Runs inside the built renderer, using the same catalog and image as the Apps dialog.
+async function inspectConnectorArtwork({ cells, size, width, height }) {
+  const headers = { Authorization: 'Bearer ' + sessionStorage.getItem('yobo-token') };
+  const apps = await fetch('/v1/connector-apps', { headers }).then(response => response.json());
+  const ids = apps.filter(app => app.catalogDriven).map(app => app.id);
+  const image = new Image();
+  image.src = document.querySelector('[data-app=github] svg image').getAttribute('href');
+  await image.decode();
+  if (image.naturalWidth !== width || image.naturalHeight !== height) throw Error('Atlas dimensions do not match artwork');
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = size;
+  const context = canvas.getContext('2d', { willReadFrequently: true });
+  const blank = canvas.toDataURL();
+  const marks = new Map();
+  for (const id of ids) {
+    const cell = cells[id];
+    if (cell?.length !== 2 && cell?.length !== 4) throw Error('Missing connector icon: ' + id);
+    for (let i = 0; i < cell.length; i += 2) {
+      const x = cell[i], y = cell[i + 1];
+      if (!Number.isInteger(x) || !Number.isInteger(y) || x < 0 || y < 0 || x + size > width || y + size > height) {
+        throw Error('Out-of-bounds connector icon: ' + id);
+      }
+      context.clearRect(0, 0, size, size);
+      context.drawImage(image, x, y, size, size, 0, 0, size, size);
+      const tile = canvas.toDataURL();
+      if (tile === blank) throw Error('Empty connector icon: ' + id);
+      if (!marks.has(tile)) marks.set(tile, new Set());
+      marks.get(tile).add(id);
+    }
+  }
+  const shared = [...marks.values()].filter(group => group.size > 1).map(group => [...group]);
+  return { count: ids.length, shared };
+}
+
 test('built desktop uses local skills without an account and gates cloud connections', async () => {
   const { app, BrowserWindow } = require('electron');
   app.on('window-all-closed', () => {});
@@ -64,6 +98,15 @@ test('built desktop uses local skills without an account and gates cloud connect
       await run("document.querySelector('.connector-toolbar button:first-child').click()");
     }
     await wait("document.querySelector('[data-app=yobo-writing]')");
+    const atlas = require('../../src/features/connectors/icon-atlas.json');
+    const { count, shared } = await run(`(${inspectConnectorArtwork})(${JSON.stringify(atlas)})`);
+    assert.ok(count > 0, 'The local catalog must include connector apps');
+    // Only connectors for the same brand may share artwork.
+    const families = require('../fixtures/connector-shared-marks.json');
+    for (const group of shared) {
+      assert.ok(families.some(family => group.every(id => family.includes(id))), `Unexpected shared icon: ${group.join(', ')}`);
+    }
+    console.log(`Checked built artwork for ${count} connectors.`);
     await run(`{
       const search = document.querySelector('.connector-search input');
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(search, 'xingdongxiang');

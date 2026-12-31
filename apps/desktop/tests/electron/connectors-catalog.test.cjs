@@ -288,6 +288,8 @@ test('hosted catalog opens a new provider and links only the selected account to
     await run(`${row('Slack')}.querySelector('.connector-app-details').click()`);
     await wait("document.querySelector('.connector-add-account:not(:disabled)')");
     assert.equal(await run("!!document.querySelector('.connector-link-form')"), false, 'the card opens details');
+    assert.equal(await run(`document.querySelector('.connector-feature-row .connector-icon svg')?.getAttribute('viewBox')`),
+      [...atlas.cells.slack.slice(0, 2), atlas.size, atlas.size].join(' '), 'the connector row uses Slack artwork');
     await backToCatalog();
     await wait(`${row('GitHub')}?.querySelector('.connector-app-copy small').textContent===${JSON.stringify(refreshedSummary)}`);
     assert.ok(await run(`document.activeElement === ${row('Slack')}.querySelector('.connector-app-details')`), 'back restores focus to the catalog row');
