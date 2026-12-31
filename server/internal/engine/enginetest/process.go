@@ -63,7 +63,10 @@ func New(t testing.TB, engine string) Fixture {
 	if engine == "claude" {
 		script += `if [ "$*" = "--cli auth status --json" ]; then echo '{"loggedIn":true}'; exit 0; fi` + "\n"
 	}
-	if engine == "mimo" {
+	if engine == "devin" {
+		script += `if [ "$*" = "auth status" ]; then echo 'Logged in'; exit 0; fi` + "\n"
+	}
+	if engine == "mimo" || engine == "kilo" {
 		script += `if [ "$*" = "auth list --pure" ]; then echo '1 credential'; exit 0; fi` + "\n"
 	}
 	if engine == "codex" {
@@ -413,6 +416,9 @@ func acpProcess() {
 			} else if engine != "deepseek" {
 				model := str(profile, "Model")
 				created := object{"sessionId": sid}
+				if model == "" && (engine == "omp" || engine == "hermes") {
+					created["models"] = object{"availableModels": []any{object{"modelId": "auto"}}}
+				}
 				if profile["Legacy"] == true {
 					created["models"] = object{"currentModelId": "auto", "availableModels": []any{object{"modelId": model, "name": "One"}}}
 				}

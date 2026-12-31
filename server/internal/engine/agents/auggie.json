@@ -4,6 +4,5 @@
   "binary": "auggie",
   "npmPackage": "@augmentcode/auggie",
   "env": ["AUGMENT_DISABLE_AUTO_UPDATE=1"],
-  "args": ["--acp"],
-  "setup": "Install @augmentcode/auggie with npm and run auggie auth login."
+  "args": ["--acp"]
 }

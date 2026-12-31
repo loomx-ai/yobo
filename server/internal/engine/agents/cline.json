@@ -4,6 +4,5 @@
   "binary": "cline",
   "npmPackage": "cline",
   "env": ["CLINE_SESSION_BACKEND_MODE=local"],
-  "args": ["--acp"],
-  "setup": "Install cline with npm and run cline auth to sign in."
+  "args": ["--acp"]
 }

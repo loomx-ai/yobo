@@ -3384,11 +3384,17 @@
       "Runtime": {
         "additionalProperties": false,
         "properties": {
+          "account": {
+            "type": "string"
+          },
           "authMode": {
             "type": "string"
           },
           "authenticated": {
             "type": "boolean"
+          },
+          "credentialRevision": {
+            "type": "integer"
           },
           "defaultModel": {
             "type": "string"

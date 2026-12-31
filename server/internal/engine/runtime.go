@@ -125,6 +125,9 @@ var installVersions = map[string]string{
 	"opencode": "2.6.7", "antigravity": "1.6.6", "cursor": "2026.12.29-c9d2c23", "grok": "1.0.122",
 	"gemini": "0.74.1", "copilot": "1.0.129", "kimi": "2.12.0", "minimax": "0.9.4",
 	"codebuddy": "2.192.0", "qwen": "0.35.0", "mimo": "0.1.18",
+	"auggie": "1.3.1", "cline": "3.0.77", "devin": "3000.18.13", "droid": "1.44.1",
+	"goose": "1.64.0", "hermes": "1.1.2", "kilo": "7.11.3", "kiro": "3.14.0", "muse": "1.5.5",
+	"omp": "19.9.1", "opencode2": "2.6.7", "pi": "0.3.6", "qoder-cn": "1.2.9", "zcode": "0.120.6",
 }
 var executables = map[string]string{"codex": "codex", "deepseek": "dsh", "qoder": "qodercli", "antigravity": "agy", "opencode": "opencode"}
 var engines = []string{"codex", "deepseek", "qoder", "antigravity", "opencode"}
@@ -214,9 +217,12 @@ func (m *RuntimeManager) find(parent context.Context, engine, explicit string) R
 		cmd := runtimeCommand(ctx, p, "login", "status")
 		cmd.Env = append(os.Environ(), "PATH="+m.Path())
 		info.Authenticated = cmd.Run() == nil
-	} else if engine == "qoder" {
+	} else if engine == "qoder" || engine == "qoder-cn" {
+		if engine == "qoder-cn" {
+			info.AuthMode = "cli"
+		}
 		cmd := runtimeCommand(ctx, p, "status", "-o", "json")
-		cmd.Env = append(os.Environ(), "PATH="+m.Path())
+		cmd.Env = append(os.Environ(), "PATH="+searchPath)
 		out, err := cmd.Output()
 		var status struct {
 			LoggedIn bool `json:"logged_in"`
@@ -583,7 +589,9 @@ func (m *RuntimeManager) install(parent context.Context, engine string) error {
 	}
 	defer os.RemoveAll(temp)
 	switch engine {
-	case "antigravity", "grok", "cursor":
+	case "hermes":
+		e = m.installHermes(ctx, temp)
+	case "antigravity", "grok", "cursor", "devin", "kiro", "omp", "goose", "muse":
 		e = downloadNativeAgent(ctx, temp, engine)
 	default:
 		e = m.installNPM(ctx, temp, engine)
@@ -606,7 +614,7 @@ func (m *RuntimeManager) install(parent context.Context, engine string) error {
 
 func matchesVersion(output, version string) bool {
 	for _, field := range strings.Fields(output) {
-		if strings.TrimSuffix(strings.TrimPrefix(field, "v"), ".") == version {
+		if strings.TrimSuffix(strings.TrimPrefix(strings.TrimPrefix(field, "omp/"), "v"), ".") == version {
 			return true
 		}
 	}
@@ -629,9 +637,9 @@ func (m *RuntimeManager) nodeSupported(parent context.Context, engine string) bo
 		return false
 	}
 	switch engine {
-	case "kimi":
+	case "kimi", "zcode":
 		return number > 24 || number == 24 && release >= 15
-	case "minimax":
+	case "minimax", "pi", "auggie":
 		return number == 22 && release >= 19 || number >= 24 && number < 27
 	default:
 		return number >= 22
@@ -664,7 +672,14 @@ func (m *RuntimeManager) installNPM(ctx context.Context, temp, engine string) er
 			}
 		}
 	}
-	cmd := runtimeCommand(ctx, npm, "install", "--prefix", temp, "--no-audit", "--no-fund", pkg+"@"+installVersions[engine])
+	args := []string{"install", "--prefix", temp, "--no-audit", "--no-fund", pkg + "@" + installVersions[engine]}
+	switch engine {
+	case "pi":
+		args = append(args, "@earendil-works/pi-coding-agent@1.12.0")
+	case "zcode":
+		args = append(args, "zcode-app-cli@4.2.1-57")
+	}
+	cmd := runtimeCommand(ctx, npm, args...)
 	cmd.Env = append(os.Environ(), "PATH="+m.Path())
 	b := &boundedBuffer{}
 	cmd.Stdout = b
@@ -679,6 +694,20 @@ func (m *RuntimeManager) installNPM(ctx context.Context, temp, engine string) er
 }
 
 func managedExecutable(dir, engine string) string {
+	if release, ok := agentReleases[engine]; ok {
+		path := release[runtime.GOOS+"/"+runtime.GOARCH].Path
+		if path == "" {
+			return ""
+		}
+		return filepath.Join(dir, path)
+	}
+	switch engine {
+	case "hermes":
+		return filepath.Join(dir, "venv", pythonBin(), executableName("hermes"))
+	case "cline":
+		// The package can remove its npm link during postinstall.
+		return filepath.Join(dir, "node_modules", "cline", "bin", "cline")
+	}
 	if runtime.GOOS == "windows" && engine == "cursor" {
 		return filepath.Join(dir, "bin", "index.js")
 	}

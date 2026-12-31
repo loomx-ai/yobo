@@ -25,6 +25,7 @@ type acpServer struct {
 	unhealthy                   error
 	images                      bool
 	isolated, canClose, httpMCP bool
+	authMethods                 []any
 }
 
 type acpSession struct {
@@ -172,6 +173,7 @@ func (s *acpServer) initialize(ctx context.Context) error {
 		want = "Antigravity ACP Server"
 	}
 	result := decode(raw)
+	s.authMethods = array(result, "authMethods")
 	caps := obj(result, "agentCapabilities")
 	s.canClose = obj(obj(caps, "sessionCapabilities"), "close") != nil
 	s.httpMCP = obj(caps, "mcpCapabilities")["http"] == true

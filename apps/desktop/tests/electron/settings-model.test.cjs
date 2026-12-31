@@ -585,11 +585,12 @@ test("settings and model controls follow authoritative state through pending req
 
     const extraEngines = ["opencode", ...externalAgents.map(agent => agent.id)];
     await update(`window.snapshot.runtimes.push(...${JSON.stringify(extraEngines)}.map(engine => ({engine, status:'missing'})))`);
-    await waitFor(`document.querySelectorAll('.agent-card img.agent-icon').length === ${4 + extraEngines.length}`);
+    await waitFor(`document.querySelectorAll('.agent-card .agent-icon').length === ${4 + extraEngines.length}`);
     await waitFor(`[...document.querySelectorAll('.agent-card img.agent-icon')].every(image => image.naturalWidth > 0)`);
     const logoNames = await run(`[...document.querySelectorAll('.agent-card img.agent-icon')].map(image =>
       new URL(image.currentSrc).pathname.split('/').at(-1).split('-icon')[0])`);
-    assert.deepEqual(logoNames, await run("window.snapshot.runtimes.map(runtime => runtime.engine)"));
+    const branded = ["qoder", "codex", "deepseek", "antigravity", "opencode", "claude", "codebuddy", "copilot", "cursor", "gemini", "grok", "kimi", "mimo", "minimax", "qwen"];
+    assert.deepEqual(logoNames, branded);
 
     if (process.env.YOBO_SETTINGS_SCREENSHOT_DIR) {
       await settle();
@@ -674,7 +675,7 @@ test("settings and model controls follow authoritative state through pending req
     assert.equal(await run("window.settingsRequests[6].settings.deepseekPath"), '');
     await run("window.settingsRequests[6].finish()");
     await update("Object.assign(window.snapshot.runtimes[3], {status:'authentication_required', path:'/custom-agy', version:'1.5.25'})");
-    await waitFor("document.querySelector('.setup-header .primary')?.textContent === '登录 Antigravity'");
+    await waitFor(`document.querySelector('.setup-header .primary')?.textContent === ${JSON.stringify(speedLabels["Sign in to {provider}"].replace("{provider}", "Antigravity"))}`);
     assert.equal(await run("document.querySelector('.agent-details').textContent.includes('agy acp --login')"), false);
     await update("Object.assign(window.snapshot.runtimes[3], {status:'ready', authenticated:true});window.snapshot.runtimes[2].status='authentication_required';window.snapshot.state.settings.language='en'");
     await waitFor("document.querySelector('.agent-details .success-text')?.textContent === 'Connected'");
@@ -753,11 +754,11 @@ test("settings and model controls follow authoritative state through pending req
 
 async function verifyAllAgents({ run, update, waitFor, settle, win }) {
   const original = await run("window.snapshot.runtimes");
-  assert.equal(original.length, 15);
+  assert.equal(original.length, 29);
   const click = selector => run(`document.querySelector('${selector}').click()`);
   for (const { engine } of original) {
     if (engine === 'claude') continue;
-    const key = ['qwen', 'mimo', 'deepseek', 'opencode'].includes(engine);
+    const key = ['qwen', 'mimo', 'deepseek', 'opencode', 'opencode2', 'pi', 'omp', 'goose', 'hermes', 'kilo', 'droid', 'muse'].includes(engine);
     const local = engine === "opencode";
     await update(`window.lastLogin = null; window.subject = window.snapshot.runtimes.find(entry => entry.engine === '${engine}');
       Object.assign(window.subject, {status:'missing', authenticated:false, version:'', path:'', authMode:''})`);
@@ -765,7 +766,11 @@ async function verifyAllAgents({ run, update, waitFor, settle, win }) {
     await click(`#agent-status-${engine}`);
     await waitFor(`document.querySelector('.setup-header .primary')?.textContent === ${JSON.stringify(speedLabels["Download and install"])}`);
     assert.equal(await run("document.querySelectorAll('.agent-setup .primary').length"), 1, engine);
-    assert.doesNotMatch(await run("document.querySelector('.agent-setup').textContent"), /npm|terminal|终端|--acp|--cli/);
+    assert.deepEqual(await run(`(() => {
+      const button = document.querySelector('.setup-toolbar .icon-button');
+      return [button.textContent, button.title, button.getAttribute('aria-label'), !!button.querySelector('svg')];
+    })()`), ["", speedLabels["Check again"], speedLabels["Check again"], true], engine);
+    assert.doesNotMatch(await run("document.querySelector('.agent-setup').textContent"), /npm|terminal|--acp|--cli/);
     await click('.setup-header .primary');
     await waitFor("window.subject.status === 'installing' && document.querySelector('.setup-header .secondary:not(:disabled)')");
     await update(`Object.assign(window.subject, {status:'${local ? "ready" : "authentication_required"}', version:'2.0.0',
@@ -781,9 +786,9 @@ async function verifyAllAgents({ run, update, waitFor, settle, win }) {
       }`);
       await waitFor("document.querySelector('.setup-key .primary:not(:disabled)')");
     } else {
-      assert.match(await run("document.querySelector('.setup-header .primary').textContent"), /^登录 /, engine);
+      assert.match(await run("document.querySelector('.setup-header .primary').textContent"), new RegExp("^" + speedLabels["Sign in"] + " "), engine);
     }
-    const regional = ['minimax', 'kimi'].includes(engine);
+    const regional = ['minimax', 'kimi', 'zcode'].includes(engine);
     assert.equal(await run("!!document.querySelector('.setup-row .select-trigger')"), regional, engine);
     if (regional) {
       await click('.setup-row .select-trigger');

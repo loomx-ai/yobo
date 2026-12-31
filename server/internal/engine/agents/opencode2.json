@@ -2,6 +2,6 @@
   "id": "opencode2",
   "name": "OpenCode 2",
   "binary": "opencode2",
-  "args": ["acp"],
-  "setup": "Install OpenCode 2 with the opencode2 command or select the path to its opencode executable."
+  "npmPackage": "@opencode/cli",
+  "args": ["acp"]
 }

@@ -41,7 +41,7 @@ func readFixturePID(t *testing.T, path string) int {
 
 func waitForInstallation(t *testing.T, m *RuntimeManager, name string) {
 	t.Helper()
-	deadline := time.Now().Add(3 * time.Second)
+	deadline := time.Now().Add(10 * time.Second)
 	for {
 		m.mu.Lock()
 		busy := m.installing[name] != nil

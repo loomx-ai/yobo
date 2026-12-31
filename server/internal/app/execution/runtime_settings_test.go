@@ -41,12 +41,12 @@ login) exit 0;;
 status) echo '{"logged_in":true}';;
 --cli) echo '{"loggedIn":true}';;
 auth) echo '1 credential';;
-acp|--acp|agent)
+acp|--acp|agent|server|exec|"")
   [ "$2" = --help ] && exit 1
   while IFS= read -r request; do
     case "$request" in
       *'"initialize"'*) echo '{"id":1,"result":{"protocolVersion":1,"agentCapabilities":{}}}';;
-      *'"session/new"'*) echo '{"id":2,"result":{"sessionId":"test"}}';;
+      *'"session/new"'*) echo '{"id":2,"result":{"sessionId":"test","models":{"availableModels":[{"modelId":"test"}]}}}';;
     esac
   done;;
 *) exit 1;;

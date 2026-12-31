@@ -12,8 +12,40 @@ import (
 	"time"
 )
 
-func usesAgentKey(name string) bool {
-	return name == "opencode" || name == "mimo" || name == "qwen"
+var agentKeyEnv = map[string]string{
+	"qwen": "OPENAI_API_KEY", "mimo": "XIAOMI_API_KEY", "opencode": "OPENCODE_API_KEY", "opencode2": "OPENCODE_API_KEY",
+	"pi": "OPENAI_API_KEY", "omp": "OPENAI_API_KEY", "goose": "OPENAI_API_KEY", "hermes": "OPENROUTER_API_KEY",
+	"droid": "FACTORY_API_KEY", "kilo": "KILO_API_KEY", "muse": "META_API_KEY",
+}
+
+func usesAgentKey(name string) bool { return agentKeyEnv[name] != "" }
+
+// Both adapters have a companion runtime in the same npm installation.
+// Resolve it from the selected executable, never the project directory.
+func companionPath(info RuntimeInfo) string {
+	path := info.Path
+	if real, err := filepath.EvalSymlinks(path); err == nil {
+		path = real
+	}
+	for dir := filepath.Dir(path); dir != filepath.Dir(dir); dir = filepath.Dir(dir) {
+		if filepath.Base(dir) != "node_modules" {
+			continue
+		}
+		var companion string
+		switch info.Engine {
+		case "pi":
+			companion = filepath.Join(dir, "@earendil-works", "pi-coding-agent")
+		case "zcode":
+			companion = filepath.Join(dir, "zcode-app-cli", "bin", "zcode.js")
+		default:
+			return ""
+		}
+		if _, err := os.Stat(companion); err == nil {
+			return companion
+		}
+		break
+	}
+	return ""
 }
 
 func agentKeyID(info RuntimeInfo) string {
@@ -72,14 +104,24 @@ func externalCommand(info RuntimeInfo, searchPath, dir, key string) *exec.Cmd {
 	args := externalAgents[info.Engine].Args
 	env := append(os.Environ(), "PATH="+searchPath)
 	env = append(env, externalAgents[info.Engine].Env...)
-	if key != "" {
+	if info.Engine == "pi" || info.Engine == "zcode" {
+		if path := companionPath(info); path != "" {
+			if info.Engine == "pi" {
+				env = append(env, "PI_ACP_PI_PACKAGE_DIR="+path)
+			} else {
+				env = append(env, "ZCODE_BIN="+path)
+			}
+		}
+	}
+	if name := agentKeyEnv[info.Engine]; name != "" && key != "" {
+		env = append(env, name+"="+key)
 		switch info.Engine {
-		case "mimo":
-			env = append(env, "XIAOMI_API_KEY="+key)
+		case "goose":
+			env = append(env, "GOOSE_PROVIDER=openai", "GOOSE_MODEL=gpt-4o-mini")
 		case "qwen":
 			const endpoint = "https://dashscope.aliyuncs.com/compatible-mode/v1"
 			const model = "qwen3-coder-plus"
-			env = append(env, "OPENAI_API_KEY="+key, "OPENAI_BASE_URL="+endpoint, "OPENAI_MODEL="+model)
+			env = append(env, "OPENAI_BASE_URL="+endpoint, "OPENAI_MODEL="+model)
 			args = append(append([]string{}, args...), "--auth-type", "openai", "--openai-base-url", endpoint, "--model", model)
 		}
 	}
@@ -116,21 +158,57 @@ func checkAgentSession(ctx context.Context, searchPath string, info RuntimeInfo,
 		_, err := client.Call(ctx, "authenticate", object{"methodId": method})
 		return err
 	}
+	// Opening a Hermes session starts its persistent gateway. Its handshake
+	// already reports the configured provider alongside the setup method.
+	if info.Engine == "hermes" && len(server.authMethods) > 0 {
+		for _, entry := range server.authMethods {
+			auth, _ := entry.(object)
+			if id := str(auth, "id"); id != "" && id != "hermes-setup" {
+				return nil
+			}
+		}
+		return rpcAuthRequiredError("No provider configured.")
+	}
 	raw, err := client.Call(ctx, "session/new", object{"cwd": dir, "mcpServers": []any{}})
 	if err != nil {
 		return err
 	}
-	session := str(decode(raw), "sessionId")
+	created := decode(raw)
+	session := str(created, "sessionId")
 	if session == "" {
 		return errors.New("Could not check agent sign-in.")
 	}
 	if server.canClose {
 		_ = server.closeSession(ctx, session)
 	}
+	// These CLIs can create an empty session before a provider is configured.
+	switch info.Engine {
+	case "omp", "hermes":
+		if len(externalModels(created)) == 0 {
+			return rpcAuthRequiredError("No model configured.")
+		}
+	case "zcode":
+		if strings.HasPrefix(str(modelConfig(created), "currentValue"), "builtin:") && !zcodeConfigured() {
+			return rpcAuthRequiredError("Sign in to ZCode.")
+		}
+	}
 	return nil
 }
 
-var mimoCredentials = regexp.MustCompile(`\b[1-9][0-9]* (?:credentials?|environment variables?)\b`)
+func zcodeConfigured() bool {
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return false
+	}
+	for _, file := range []string{"credentials.json", "provider_config.json"} {
+		if f, err := os.Stat(filepath.Join(home, ".zcode", "v2", file)); err == nil && f.Mode().IsRegular() && f.Size() > 2 {
+			return true
+		}
+	}
+	return false
+}
+
+var providerCredentials = regexp.MustCompile(`\b[1-9][0-9]* (?:credentials?|environment variables?)\b`)
 
 func (m *RuntimeManager) probeExternal(parent context.Context, searchPath string, info RuntimeInfo) RuntimeInfo {
 	if cursorLocal(info) {
@@ -142,16 +220,28 @@ func (m *RuntimeManager) probeExternal(parent context.Context, searchPath string
 	}
 	ctx, cancel := context.WithTimeout(parent, 20*time.Second)
 	defer cancel()
-	if info.Engine == "mimo" {
+	if info.Engine == "devin" {
+		// An unauthenticated status also exits successfully. Starting a chat
+		// session can block waiting for a model even before login.
+		cmd := runtimeCommand(ctx, info.Path, "auth", "status")
+		cmd.Env = append(os.Environ(), "PATH="+searchPath, "NO_COLOR=1")
+		var output boundedBuffer
+		cmd.Stdout, cmd.Stderr = &output, &output
+		if err := cmd.Run(); err != nil || strings.TrimSpace(output.String()) == "" {
+			info.Status, info.Error = "failed", "Could not check agent sign-in."
+			return info
+		}
+		info.Authenticated = !strings.Contains(strings.ToLower(output.String()), "not logged in")
+	} else if info.Engine == "mimo" || info.Engine == "kilo" {
 		cmd := runtimeCommand(ctx, info.Path, "auth", "list", "--pure")
 		cmd.Env = append(os.Environ(), "PATH="+searchPath, "NO_COLOR=1")
 		var output boundedBuffer
 		cmd.Stdout, cmd.Stderr = &output, &output
-		info.Authenticated = cmd.Run() == nil && mimoCredentials.MatchString(output.String())
+		info.Authenticated = cmd.Run() == nil && providerCredentials.MatchString(output.String())
 	} else {
 		err := checkAgentSession(ctx, searchPath, info, "", "")
 		var required rpcAuthRequiredError
-		if err != nil && !errors.As(err, &required) && !(info.Engine == "minimax" && strings.Contains(err.Error(), "-32603")) {
+		if err != nil && !errors.As(err, &required) && !((info.Engine == "minimax" || info.Engine == "goose") && strings.Contains(err.Error(), "-32603")) {
 			info.Status, info.Error = "failed", "Could not check agent sign-in."
 			return info
 		}

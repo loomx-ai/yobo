@@ -4,6 +4,5 @@
   "binary": "devin",
   "binDir": ".devin/bin",
   "askMode": "ask",
-  "args": ["acp", "--process-model", "in-process"],
-  "setup": "Install Devin CLI and run devin auth login."
+  "args": ["acp", "--process-model", "in-process"]
 }

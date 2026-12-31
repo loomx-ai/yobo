@@ -2,6 +2,5 @@
   "id": "goose",
   "name": "Goose",
   "binary": "goose",
-  "args": ["acp"],
-  "setup": "Install the Goose CLI and run goose configure to select a provider and model."
+  "args": ["acp"]
 }

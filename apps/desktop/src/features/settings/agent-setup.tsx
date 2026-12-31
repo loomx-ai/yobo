@@ -6,12 +6,15 @@ import {
 import { api } from "../../../../shared/api";
 import type { Runtime } from "../../../../shared/schema";
 import { AgentIcon } from "../../components/agent-icon";
+import { IconButton } from "../../components/icon-button";
 import { Select } from "../../components/select";
 import { LocaleContext, useErrorT, useT } from "../../i18n";
 import "./agent-setup.css";
 
 export const keyProviders: Record<string, string> = {
   deepseek: "DeepSeek", qwen: "DashScope", mimo: "Xiaomi MiMo", opencode: "OpenCode Zen",
+  opencode2: "OpenCode Zen", droid: "Factory", goose: "OpenAI", hermes: "OpenRouter",
+  kilo: "Kilo Gateway", muse: "Meta", omp: "OpenAI", pi: "OpenAI",
 };
 const signInNames: Record<string, string> = {
   claude: "Claude", copilot: "GitHub", cursor: "Cursor", gemini: "Google", grok: "Grok", kimi: "Kimi", minimax: "MiniMax",
@@ -52,7 +55,7 @@ export function AgentSetup({ name, runtime, headingRef, path, onPath, onBack, on
   const { engine, status, authMode } = runtime;
   const provider = keyProviders[engine];
   const keyLabel = engine === "qwen" ? t("DashScope API key (Beijing)") : t("{provider} API key", { provider });
-  const regional = engine === "minimax" || (engine === "kimi" && !/^v?1\./.test(runtime.version));
+  const regional = engine === "zcode" || engine === "minimax" || (engine === "kimi" && !/^v?1\./.test(runtime.version));
   const installing = pending === "install" || status === "installing";
   const detecting = pending === "detect" || status === "detecting" || runtime.progress === "Detecting";
   const busy = signingIn || installing || detecting;
@@ -127,9 +130,7 @@ export function AgentSetup({ name, runtime, headingRef, path, onPath, onBack, on
       <button type="button" className="text-button" aria-label={t("Back to agents")} onClick={onBack}>
         <ArrowLeft size={16} />{t("Agent")}
       </button>
-      {!checkFailed && <button type="button" className="text-button" onClick={() => void detect()} disabled={busy}>
-        <RefreshCw size={15} className={detecting ? "spin" : ""} />{t("Check again")}
-      </button>}
+      {!checkFailed && <IconButton icon={RefreshCw} label={t("Check again")} onClick={() => void detect()} disabled={busy} />}
     </div>
     <div className="setup-header">
       <span className={"setup-logo " + engine}><AgentIcon engine={engine} size={34} /></span>

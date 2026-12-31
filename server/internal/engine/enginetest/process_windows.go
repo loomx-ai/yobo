@@ -29,7 +29,11 @@ func init() {
 	case "login":
 		os.Exit(0)
 	case "auth":
-		if engine == "mimo" && strings.Join(args, " ") == "auth list --pure" {
+		if engine == "devin" && strings.Join(args, " ") == "auth status" {
+			fmt.Println("Logged in")
+			os.Exit(0)
+		}
+		if (engine == "mimo" || engine == "kilo") && strings.Join(args, " ") == "auth list --pure" {
 			fmt.Println("1 credential")
 			os.Exit(0)
 		}

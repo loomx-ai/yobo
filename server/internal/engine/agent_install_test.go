@@ -1,6 +1,7 @@
 package engine
 
 import (
+	"encoding/hex"
 	"encoding/json"
 	"os"
 	"path/filepath"
@@ -17,13 +18,13 @@ func TestAgentSetupCoverage(t *testing.T) {
 			t.Fatalf("missing managed install for %s", name)
 		}
 		switch name {
-		case "grok", "antigravity", "cursor", "qoder", "codex", "opencode", "deepseek":
+		case "hermes", "kiro", "devin", "muse", "goose", "omp", "grok", "antigravity", "cursor", "qoder", "codex", "opencode", "deepseek":
 		default:
 			if externalAgents[name].NPMPackage == "" {
 				t.Fatalf("missing package for %s", name)
 			}
 		}
-		if name != "deepseek" && name != "gemini" && name != "codebuddy" && !usesAgentKey(name) && loginArgs(RuntimeInfo{Engine: name}, "") == nil {
+		if name != "deepseek" && acpLoginMethods[name] == "" && !usesAgentKey(name) && loginArgs(RuntimeInfo{Engine: name}, "") == nil {
 			t.Fatalf("missing login for %s", name)
 		}
 	}
@@ -32,8 +33,23 @@ func TestAgentSetupCoverage(t *testing.T) {
 	}
 }
 
+func TestAgentReleases(t *testing.T) {
+	for _, engine := range []string{"devin", "goose", "kiro", "muse", "omp", "uv"} {
+		for _, system := range []string{"darwin", "linux", "windows"} {
+			for _, arch := range []string{"amd64", "arm64"} {
+				target := system + "/" + arch
+				release := agentReleases[engine][target]
+				digest, err := hex.DecodeString(release.SHA256)
+				if err != nil || len(digest) != 32 || !strings.HasPrefix(release.URL, "https://") || !filepath.IsLocal(release.Path) || !strings.Contains(release.URL, installVersions[engine]) {
+					t.Fatalf("Invalid release for %s on %s", engine, target)
+				}
+			}
+		}
+	}
+}
+
 func TestAgentKeyScopeAndRestoration(t *testing.T) {
-	for _, name := range []string{"qwen", "mimo", "opencode"} {
+	for name := range agentKeyEnv {
 		t.Run(name, func(t *testing.T) {
 			store := secretstest.NewStore()
 			manager := isolatedRuntimes(t)
@@ -66,7 +82,7 @@ func TestAgentKeyScopeAndRestoration(t *testing.T) {
 			}
 			if name != "opencode" {
 				cmd := externalCommand(info, manager.Path(), t.TempDir(), key)
-				envName := map[string]string{"mimo": "XIAOMI_API_KEY", "qwen": "OPENAI_API_KEY"}[name]
+				envName := agentKeyEnv[name]
 				if strings.Contains(strings.Join(cmd.Args, " "), key) || !slices.Contains(cmd.Env, envName+"="+key) {
 					t.Fatal("key must only be passed through the agent environment")
 				}

@@ -51,8 +51,19 @@ type LoginOptions struct {
 
 func loginArgs(info RuntimeInfo, region string) []string {
 	switch info.Engine {
-	case "codex", "qoder", "cursor":
+	case "codex", "qoder", "qoder-cn", "cursor":
 		return []string{"login"}
+	case "devin":
+		return []string{"auth", "login"}
+	case "auggie":
+		return []string{"auth", "login", "--headless"}
+	case "kiro":
+		return []string{"login", "--license", "free"}
+	case "zcode":
+		if region == "cn" {
+			return []string{"login", "bigmodel"}
+		}
+		return []string{"login", "zai"}
 	case "antigravity":
 		return []string{"acp", "--login", "--app-data-dir", antigravityDataDir}
 	case "claude":
@@ -75,6 +86,8 @@ func loginArgs(info RuntimeInfo, region string) []string {
 	}
 	return nil
 }
+
+var acpLoginMethods = map[string]string{"gemini": "oauth-personal", "codebuddy": "external", "cline": "cline"}
 
 func (m *RuntimeManager) LoginAgent(parent context.Context, name string, options LoginOptions) (result error) {
 	if err := parent.Err(); err != nil {
@@ -119,11 +132,22 @@ func (m *RuntimeManager) LoginAgent(parent context.Context, name string, options
 		return m.saveAgentKey(ctx, info, key)
 	}
 	var err error
-	if method := map[string]string{"gemini": "oauth-personal", "codebuddy": "external"}[name]; method != "" {
+	if method := acpLoginMethods[name]; method != "" {
 		err = checkAgentSession(ctx, searchPath, info, "", method)
 	} else if args := loginArgs(info, options.Region); len(args) != 0 {
-		cmd := runtimeCommand(ctx, info.Path, args...)
+		path := info.Path
+		if name == "zcode" {
+			path = companionPath(info)
+			if path == "" {
+				path = lookupInPath("zcode", searchPath)
+			}
+			if path == "" {
+				return errors.New("Sign-in is unavailable. Check the agent and try again.")
+			}
+		}
+		cmd := runtimeCommand(ctx, path, args...)
 		cmd.Env = append(os.Environ(), "PATH="+searchPath)
+		cmd.Env = append(cmd.Env, externalAgents[name].Env...)
 		err = cmd.Run()
 	} else {
 		return errors.New("Unsupported engine.")

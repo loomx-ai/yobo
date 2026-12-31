@@ -41,7 +41,7 @@ func (f probeFixture) write(t *testing.T, version string) {
 	script += fmt.Sprintf("echo %q;;\nlogin) exit 0;;\nstatus) echo '{\"logged_in\":true}';;\n", version)
 	script += `--cli) echo '{"loggedIn":true}';;
 auth) echo '1 credential';;
-acp|--acp|agent)
+acp|--acp|agent|server|exec|"")
   if [ "$2" = --help ]; then
     printf '%s\n' '  --process-per-session'
   else
@@ -52,7 +52,7 @@ acp|--acp|agent)
           if [ "$YOBO_TEST_AGY_AUTH_REQUIRED" = 1 ]; then
             echo '{"id":2,"error":{"code":-32000,"message":"Authentication required"}}'
           else
-            echo '{"id":2,"result":{"sessionId":"probe"}}'
+            echo '{"id":2,"result":{"sessionId":"probe","models":{"availableModels":[{"modelId":"test"}]}}}'
           fi;;
         *'"session/close"'*) echo '{"id":3,"result":{}}';;
       esac
@@ -128,22 +128,30 @@ func TestAgentBrowserLogin(t *testing.T) {
 		{"cursor", "login", ""}, {"copilot", "login --web-flow", ""}, {"grok", "login --oauth", ""},
 		{"kimi", "login --region mainland-cn", "cn"}, {"kimi", "login --region global", "global"},
 		{"minimax", "login --region cn", "cn"}, {"minimax", "login --region global", "global"},
-		{"gemini", "oauth-personal", ""}, {"codebuddy", "external", ""},
+		{"gemini", "oauth-personal", ""}, {"codebuddy", "external", ""}, {"cline", "cline", ""},
+		{"qoder-cn", "login", ""}, {"auggie", "auth login --headless", ""}, {"devin", "auth login", ""},
+		{"kiro", "login --license free", ""}, {"zcode", "login bigmodel", "cn"}, {"zcode", "login zai", "global"},
 	} {
 		t.Run(test.name+test.region, func(t *testing.T) {
 			dir := t.TempDir()
 			path := filepath.Join(dir, "agent")
+			if test.name == "zcode" {
+				t.Setenv("PATH", dir+string(os.PathListSeparator)+os.Getenv("PATH"))
+				path = filepath.Join(dir, "zcode")
+			}
 			t.Setenv("YOBO_TEST_EXPECT", test.args)
 			t.Setenv("YOBO_TEST_SIGNED_IN", filepath.Join(dir, "signed-in"))
 			script := `#!/bin/sh
 case "$*" in
   --version) echo 2.12.0;;
+  "auth status")
+    if test -f "$YOBO_TEST_SIGNED_IN"; then echo 'Logged in'; else echo 'Not logged in.'; fi;;
   "login status") test -f "$YOBO_TEST_SIGNED_IN";;
   "status -o json")
     if test -f "$YOBO_TEST_SIGNED_IN"; then echo '{"logged_in":true}'; else echo '{"logged_in":false}'; fi;;
   "acp --help") echo --process-per-session;;
   "$YOBO_TEST_EXPECT") : > "$YOBO_TEST_SIGNED_IN";;
-  acp*|--acp*|"agent stdio")
+  acp*|--acp*|server|"agent stdio")
     while IFS= read -r request; do
       case "$request" in
         *'"initialize"'*) echo '{"id":1,"result":{"protocolVersion":1,"agentInfo":{"name":"Antigravity ACP Server"},"agentCapabilities":{"sessionCapabilities":{"close":{}},"mcpCapabilities":{"http":true}}}}';;

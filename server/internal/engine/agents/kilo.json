@@ -6,6 +6,5 @@
   "aliases": ["kilocode"],
   "binDir": ".kilo/bin",
   "env": ["KILO_ENABLE_QUESTION_TOOL=false"],
-  "args": ["acp"],
-  "setup": "Install @kilocode/cli with npm and run kilo to connect a provider."
+  "args": ["acp"]
 }

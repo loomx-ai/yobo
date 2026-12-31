@@ -3,11 +3,14 @@ package engine
 import (
 	"archive/tar"
 	"archive/zip"
+	"compress/bzip2"
 	"compress/gzip"
 	"context"
 	"crypto/sha256"
 	"crypto/sha512"
+	_ "embed"
 	"encoding/hex"
+	"encoding/json"
 	"errors"
 	stdhash "hash"
 	"io"
@@ -17,6 +20,23 @@ import (
 	"runtime"
 	"strings"
 )
+
+//go:embed agent_releases.json
+var releaseData []byte
+
+type agentRelease struct{ URL, SHA256, Path string }
+
+var agentReleases map[string]map[string]agentRelease
+
+func init() {
+	if err := json.Unmarshal(releaseData, &agentReleases); err != nil {
+		panic(err)
+	}
+	// Windows on Arm can run the x64 builds of these two tools.
+	for _, name := range []string{"kiro", "goose"} {
+		agentReleases[name]["windows/arm64"] = agentReleases[name]["windows/amd64"]
+	}
+}
 
 var cursorDigests = map[string]string{
 	"darwin/arm64":  "b1bccb9e73f40edaf68e7c93fec7a683d3527e0fd02060cc1e77a38459270971",
@@ -50,7 +70,12 @@ func agentDownload(ctx context.Context, url string) (io.ReadCloser, error) {
 	if err != nil {
 		return nil, err
 	}
-	client := http.Client{CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+	client := http.Client{CheckRedirect: func(next *http.Request, via []*http.Request) error {
+		if len(via) >= 5 || next.URL.Scheme != "https" || next.URL.User != nil {
+			return http.ErrUseLastResponse
+		}
+		return nil
+	}}
 	response, err := client.Do(request)
 	if err != nil {
 		return nil, err
@@ -98,6 +123,15 @@ func downloadNativeAgent(ctx context.Context, dir, engine string) error {
 		}
 		url = "https://downloads.cursor.com/lab/" + version + "/" + system + "/" + arch + "/" + filename
 		expected = cursorDigests[system+"/"+arch]
+	case "hermes":
+		url = "https://codeload.github.com/NousResearch/hermes-agent/tar.gz/refs/tags/v" + version
+		expected = "286541abb2def8b508cc7b0e795efe30412b5e907cb4fb608f2a2d6c79ec908e"
+	default:
+		release, ok := agentReleases[engine][system+"/"+runtime.GOARCH]
+		if !ok {
+			return errors.New("No release for this platform.")
+		}
+		url, expected = release.URL, release.SHA256
 	}
 	if len(expected) != digest.Size()*2 {
 		return errors.New("Invalid agent checksum.")
@@ -108,7 +142,7 @@ func downloadNativeAgent(ctx context.Context, dir, engine string) error {
 	}
 	defer os.Remove(file.Name())
 	defer file.Close()
-	const limit = 512 << 20
+	const limit = 1 << 30
 	var size int64
 	for attempt := 0; attempt < 2; attempt++ {
 		if err := ctx.Err(); err != nil {
@@ -141,15 +175,33 @@ func downloadNativeAgent(ctx context.Context, dir, engine string) error {
 		return err
 	}
 	path := managedExecutable(dir, engine)
+	prefix := ""
+	if engine == "cursor" {
+		dir, prefix = filepath.Dir(path), "dist-package/"
+	}
+	if engine == "hermes" {
+		dir, prefix = filepath.Join(dir, "src"), "hermes-agent-"+version+"/"
+	}
 	switch {
-	case strings.HasSuffix(url, ".zip"):
-		return unpackZip(ctx, file, size, filepath.Dir(path), "dist-package/")
-	case strings.HasSuffix(url, ".tar.gz"):
-		reader, err := gzip.NewReader(file)
-		if err != nil {
+	case strings.HasSuffix(url, ".msi"):
+		if err := file.Close(); err != nil {
 			return err
 		}
-		defer reader.Close()
+		return extractKiro(ctx, dir, file.Name(), path)
+	case strings.HasSuffix(url, ".zip"):
+		return unpackZip(ctx, file, size, dir, prefix)
+	case strings.HasSuffix(url, ".tar.gz"), strings.HasSuffix(url, ".tar.bz2"), engine == "hermes":
+		var reader io.Reader
+		if strings.HasSuffix(url, ".tar.bz2") {
+			reader = bzip2.NewReader(file)
+		} else {
+			gz, err := gzip.NewReader(file)
+			if err != nil {
+				return err
+			}
+			defer gz.Close()
+			reader = gz
+		}
 		archive := tar.NewReader(reader)
 		remaining := int64(2 << 30)
 		for {
@@ -164,14 +216,17 @@ func downloadNativeAgent(ctx context.Context, dir, engine string) error {
 				continue
 			}
 			dest := path
-			if engine == "cursor" {
-				rel, ok := strings.CutPrefix(header.Name, "dist-package/")
+			name := strings.TrimPrefix(header.Name, "./")
+			if engine == "antigravity" {
+				if name != "antigravity" {
+					continue
+				}
+			} else {
+				rel, ok := strings.CutPrefix(name, prefix)
 				if !ok || !filepath.IsLocal(rel) {
 					return errors.New("Invalid path in the runtime archive.")
 				}
-				dest = filepath.Join(filepath.Dir(path), rel)
-			} else if strings.TrimPrefix(header.Name, "./") != "antigravity" {
-				continue
+				dest = filepath.Join(dir, rel)
 			}
 			remaining -= header.Size
 			if remaining < 0 {
@@ -235,4 +290,39 @@ func writeAgentFile(ctx context.Context, path string, data io.Reader, size int64
 		return errors.New("Could not extract the agent archive.")
 	}
 	return closeErr
+}
+
+// Windows Installer's administrative image extracts the signed payload
+// into staging without registering a machine-wide application.
+func extractKiro(ctx context.Context, dir, download, path string) error {
+	msi := filepath.Join(dir, "kiro.msi")
+	if err := os.Rename(download, msi); err != nil {
+		return err
+	}
+	defer os.Remove(msi)
+	image := filepath.Join(dir, "image")
+	defer os.RemoveAll(image)
+	root := os.Getenv("SystemRoot")
+	if !filepath.IsAbs(root) {
+		return errors.New("Missing Windows system directory.")
+	}
+	cmd := runtimeCommand(ctx, filepath.Join(root, "System32", "msiexec.exe"), "/a", msi, "/qn", "/norestart", "TARGETDIR="+image)
+	if err := cmd.Run(); err != nil {
+		return err
+	}
+	if err := os.MkdirAll(filepath.Dir(path), 0700); err != nil {
+		return err
+	}
+	return filepath.WalkDir(image, func(src string, entry os.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if entry.Type().IsRegular() && strings.EqualFold(entry.Name(), "kiro-cli.exe") {
+			if err := os.Rename(src, path); err != nil {
+				return err
+			}
+			return filepath.SkipAll
+		}
+		return ctx.Err()
+	})
 }

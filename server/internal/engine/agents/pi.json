@@ -3,6 +3,5 @@
   "name": "Pi",
   "binary": "pi-acp",
   "npmPackage": "@wenzewoo/pi-acp",
-  "args": [],
-  "setup": "Install Pi and @wenzewoo/pi-acp with npm, then run pi and use /login."
+  "args": []
 }
