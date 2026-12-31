@@ -55,6 +55,12 @@ func testExternalACP(t *testing.T, name, binary string, args []string, contract 
 	}
 	counts := map[string]int{}
 	for _, frame := range acpLog(t, logPath) {
+		if frame.Method == "session/set_mode" && str(decode(frame.Params), "modeId") != externalAgents[name].AskMode {
+			t.Fatal("unexpected approval mode")
+		}
+		if frame.Method == "session/prompt" && externalAgents[name].AskMode != "" && counts["session/set_mode"] != 1 {
+			t.Fatal("prompt sent before setting approval mode")
+		}
 		counts[frame.Method]++
 	}
 	wantClose := 0

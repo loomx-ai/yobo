@@ -1,0 +1,9 @@
+{
+  "id": "muse",
+  "name": "Muse Code",
+  "binary": "muse",
+  "binDir": ".muse/bin",
+  "env": ["MUSE_EXPERIMENTAL_ACP=on", "MUSE_DISABLE_APPROVAL_JUDGE=1"],
+  "args": ["acp"],
+  "setup": "Install Muse Code with ACP support and run muse to sign in."
+}

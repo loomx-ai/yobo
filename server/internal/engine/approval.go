@@ -34,10 +34,17 @@ func codexApproval(mode string, turn bool) object {
 
 // ACP engines without a native reviewer leave residual requests to the host.
 func (s *acpServer) setApprovalMode(ctx context.Context, sid, mode string, created object) error {
-	if mode == "" {
-		return nil
-	}
 	if s.isolated {
+		// Some CLIs start in an edit or bypass mode. Fail closed if the
+		// requested interactive mode cannot be selected before the prompt.
+		ask := externalAgents[s.engine].AskMode
+		if ask == "" || mode == "full" || str(obj(created, "modes"), "currentModeId") == ask {
+			return nil
+		}
+		_, err := s.client.Call(ctx, "session/set_mode", object{"sessionId": sid, "modeId": ask})
+		return err
+	}
+	if mode == "" {
 		return nil
 	}
 	available := array(obj(created, "modes"), "availableModes")

@@ -14,7 +14,8 @@ var agentProfiles embed.FS
 
 type externalACP struct {
 	ID, Name, Binary, Setup, NPMPackage, BinDir string
-	Args, Aliases                               []string
+	AskMode                                     string
+	Args, Aliases, Env                          []string
 }
 
 var externalAgents = map[string]externalACP{}

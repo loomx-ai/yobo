@@ -26,6 +26,12 @@ import (
 )
 
 func main() {
+	if len(os.Args) == 2 && os.Args[1] == "--mcp-stdio" {
+		if err := relayMCP(os.Stdin, os.Stdout, os.Getenv("YOBO_MCP_PORT"), os.Getenv("YOBO_MCP_TOKEN")); err != nil {
+			log.Fatal(err)
+		}
+		return
+	}
 	dir := flag.String("data-dir", os.Getenv("YOBO_DATA_DIR"), "user data directory (overrides automatic selection)")
 	legacy := flag.String("legacy-data-dir", "", "previous Yobo profile directory")
 	static := flag.String("static", "", "built UI directory")

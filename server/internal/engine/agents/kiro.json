@@ -1,0 +1,7 @@
+{
+  "id": "kiro",
+  "name": "Kiro",
+  "binary": "kiro-cli",
+  "args": ["acp"],
+  "setup": "Install Kiro CLI and run kiro-cli login."
+}

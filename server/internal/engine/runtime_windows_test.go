@@ -116,3 +116,26 @@ func TestWindowsRuntimeProbe(t *testing.T) {
 		})
 	}
 }
+
+func TestWindowsExternalNodeLauncher(t *testing.T) {
+	prefix := t.TempDir()
+	node := writeWindowsFixture(t, filepath.Join(prefix, "node.exe"), "")
+	shim := writeWindowsFixture(t, filepath.Join(prefix, "cline.cmd"), "exit /b 42")
+	pkg := filepath.Join(prefix, "node_modules", "cline")
+	writeWindowsFixture(t, filepath.Join(pkg, "package.json"), `{"name":"cline","bin":{"cline":"./bin/cline"}}`)
+	path := writeWindowsFixture(t, filepath.Join(pkg, "bin", "cline"), "#!/usr/bin/env node\r\n")
+	if got := runtimeExecutable("cline", "", prefix, nil); got != path {
+		t.Fatal("did not resolve npm launcher", got)
+	}
+	if got := runtimeExecutable("cline", shim, prefix, nil); got != path {
+		t.Fatal("did not resolve explicit shim", got)
+	}
+	cmd := manageCLI(exec.Command(path, "--acp"))
+	if cmd.Err != nil || !slices.Equal(cmd.Args, []string{node, path, "--acp"}) {
+		t.Fatal(cmd.Args, cmd.Err)
+	}
+	writeWindowsFixture(t, path, "#!/bin/sh\n")
+	if got := runtimeExecutable("cline", "", prefix, nil); got != "" {
+		t.Fatal("accepted non-Node script", got)
+	}
+}
