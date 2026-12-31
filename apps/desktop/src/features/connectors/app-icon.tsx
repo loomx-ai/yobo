@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { FileText, Monitor, Plug } from "lucide-react";
 import atlas from "./icon-atlas.json";
-import { iconImage } from "./icon-sheet";
+import artwork from "./connector-artwork.webp";
 
 function httpsIcon(value?: string) {
   if (!value) return;
@@ -21,7 +21,7 @@ function Artwork({ app, iconUrl, size }: { app: string; iconUrl?: string; size: 
   if (Array.isArray(cell) && !localFailed) {
     const tile = (x: number, y: number, className?: string) =>
       <svg width={size} height={size} viewBox={`${x} ${y} ${atlas.size} ${atlas.size}`} overflow="hidden" className={className}>
-        <image {...iconImage(id, x, y)} onError={() => setLocalFailed(true)} />
+        <image href={artwork} width={atlas.width} height={atlas.height} onError={() => setLocalFailed(true)} />
       </svg>;
     return cell.length === 4 ? <>{tile(cell[0], cell[1], "connector-icon-light")}{tile(cell[2], cell[3], "connector-icon-dark")}</> : tile(cell[0], cell[1]);
   }

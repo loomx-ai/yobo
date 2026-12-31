@@ -7,3 +7,30 @@ The [Apache License](LICENSE) covers Yobo's original code. The following materia
 - Chinese holiday data comes from [NateScarlet/holiday-cn](https://github.com/NateScarlet/holiday-cn) under the [MIT license](server/internal/routines/holidays/LICENSE).
 - Provider names, logos and marks belong to their owners. References identify supported integrations and do not imply endorsement. The demo uses sample messages and the OpenCode mark from Simple Icons (CC0).
 - The app bundles Electron and Chromium, the Geist typeface, Lucide icons, JavaScript libraries and Go modules. Release packages include their license texts under `Resources/licenses`. Source dependencies are pinned in `apps/package-lock.json` and `server/go.sum`.
+
+## Connector artwork
+
+The offline connector sheet includes rasterized [SVG Logos](https://github.com/gilbarbara/logos) via @iconify-json/logos 1.2.21 and [Simple Icons](https://github.com/simple-icons/simple-icons) 16.42.0 (CC0), plus [Lucide](https://lucide.dev/) pictograms for service types. Some icons use alternate colors for dark mode. DingTalk and WeCom artwork comes from [Ant Design Icons](https://github.com/ant-design/ant-design-icons) (@ant-design/icons-svg 4.6.0).
+
+MIT LICENSE
+
+Copyright (c) 2018-present Ant UED, https://xtech.antfin.com/
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
