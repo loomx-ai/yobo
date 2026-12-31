@@ -1,0 +1,9 @@
+{
+  "id": "zcode",
+  "name": "ZCode",
+  "binary": "zcode-acp",
+  "npmPackage": "zcode-acp-server",
+  "askMode": "guarded",
+  "args": ["server"],
+  "setup": "Sign in to ZCode, then install zcode-acp-server with npm using Node.js 24 or later."
+}

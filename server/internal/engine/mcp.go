@@ -6,6 +6,8 @@ import (
 	"errors"
 	"net"
 	"net/http"
+	"net/url"
+	"os"
 	"sync"
 	"time"
 )
@@ -88,5 +90,25 @@ func toolServer(ctx context.Context, in Input) (string, string, func(), error) {
 		cancel()
 		_ = server.Close()
 		active.Wait()
+	}, nil
+}
+
+// ACP's baseline MCP transport is stdio. Reuse the session's scoped HTTP
+// server so that both transports apply the same tool and cancellation checks.
+func stdioToolServer(endpoint, key string) (object, error) {
+	exe, err := os.Executable()
+	if err != nil {
+		return nil, err
+	}
+	u, err := url.Parse(endpoint)
+	if err != nil {
+		return nil, err
+	}
+	return object{
+		"name": "yobo", "command": exe, "args": []string{"--mcp-stdio"},
+		"env": []object{
+			{"name": "YOBO_MCP_PORT", "value": u.Port()},
+			{"name": "YOBO_MCP_TOKEN", "value": key},
+		},
 	}, nil
 }

@@ -1,0 +1,9 @@
+{
+  "id": "omp",
+  "name": "OMP (Oh My Pi)",
+  "binary": "omp",
+  "binDir": ".bun/bin",
+  "env": ["PI_NO_PTY=1"],
+  "args": ["acp"],
+  "setup": "Install Oh My Pi with Bun and run omp to configure a provider."
+}

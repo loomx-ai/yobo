@@ -7,6 +7,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"yobo/server/internal/process"
@@ -96,6 +97,21 @@ func nodeScript(path string) bool {
 	switch strings.ToLower(filepath.Ext(path)) {
 	case ".js", ".cjs", ".mjs":
 		return true
+	case "":
+		// Some npm packages publish an extensionless Node launcher. Never
+		// execute a cmd shim or treat an arbitrary binary as JavaScript.
+		if !filepath.IsAbs(path) {
+			return false
+		}
+		f, err := os.Open(path)
+		if err != nil {
+			return false
+		}
+		defer f.Close()
+		const shebang = "#!/usr/bin/env node"
+		header := make([]byte, len(shebang)+1)
+		_, err = io.ReadFull(f, header)
+		return err == nil && string(header[:len(shebang)]) == shebang && (header[len(shebang)] == '\r' || header[len(shebang)] == '\n')
 	}
 	return false
 }
@@ -120,7 +136,7 @@ func npmEntry(dir, name string) string {
 	pkg := map[string]string{"npm": "npm", "codex": "@openai/codex", "dsh": "@deepseek-ai/dsh"}[name]
 	if pkg == "" {
 		for _, profile := range externalAgents {
-			if profile.Binary == name {
+			if profile.Binary == name || slices.Contains(profile.Aliases, name) {
 				pkg = profile.NPMPackage
 				break
 			}
@@ -158,14 +174,18 @@ func npmEntry(dir, name string) string {
 		}
 		entry = entries[name]
 	}
-	if !filepath.IsLocal(entry) || !nodeScript(entry) {
+	if !filepath.IsLocal(entry) {
 		return ""
 	}
 	info, err := root.Stat(entry)
 	if err != nil || !info.Mode().IsRegular() {
 		return ""
 	}
-	return filepath.Join(root.Name(), entry)
+	path := filepath.Join(root.Name(), entry)
+	if !nodeScript(path) {
+		return ""
+	}
+	return path
 }
 
 func manageCLI(cmd *exec.Cmd) *process.Command {
@@ -174,6 +194,11 @@ func manageCLI(cmd *exec.Cmd) *process.Command {
 		if node == "" {
 			cmd.Err = errors.New("Node.js is required for this runtime")
 		} else {
+			// exec.Command already searched PATHEXT for the extensionless
+			// script. Only Node is executable; the verified script is an argument.
+			if filepath.Ext(cmd.Path) == "" && errors.Is(cmd.Err, exec.ErrNotFound) {
+				cmd.Err = nil
+			}
 			cmd.Args = append([]string{node, cmd.Path}, cmd.Args[1:]...)
 			cmd.Path = node
 		}

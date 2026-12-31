@@ -134,6 +134,7 @@ func (a *Host) startACP(ctx context.Context, engine string, info RuntimeInfo, ke
 		cmd = exec.Command(info.Path, args...)
 		cmd.Dir = workdir
 		cmd.Env = append(os.Environ(), "PATH="+searchPath)
+		cmd.Env = append(cmd.Env, externalAgents[engine].Env...)
 	}
 	if err != nil {
 		_ = os.RemoveAll(dir)
@@ -361,7 +362,7 @@ func (a *Host) executeACP(ctx context.Context, engine string, info RuntimeInfo, 
 	mcp := []any{}
 	closeTools := func() {}
 	if len(in.Tools) > 0 {
-		if !s.httpMCP {
+		if !s.httpMCP && !s.isolated {
 			return "", fmt.Errorf("%s does not support HTTP MCP tools. Update the CLI.", engine)
 		}
 		url, token, closeServer, err := toolServer(ctx, in)
@@ -369,7 +370,16 @@ func (a *Host) executeACP(ctx context.Context, engine string, info RuntimeInfo, 
 			return "", err
 		}
 		closeTools = closeServer
-		mcp = append(mcp, object{"type": "http", "name": "yobo", "url": url, "headers": []any{object{"name": "Authorization", "value": "Bearer " + token}}})
+		if s.httpMCP {
+			mcp = append(mcp, object{"type": "http", "name": "yobo", "url": url, "headers": []any{object{"name": "Authorization", "value": "Bearer " + token}}})
+		} else {
+			bridge, err := stdioToolServer(url, token)
+			if err != nil {
+				closeServer()
+				return "", err
+			}
+			mcp = append(mcp, bridge)
+		}
 	}
 	defer closeTools()
 	// Retain the returned session ID even when the caller cancels during creation.

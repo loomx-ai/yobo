@@ -13,7 +13,7 @@ import (
 
 func pathEnv() string {
 	home, _ := os.UserHomeDir()
-	paths := []string{os.Getenv("PATH"), filepath.Join(home, ".local/bin"), filepath.Join(home, ".qoder/entry"), filepath.Join(home, ".opencode/bin"), "/opt/homebrew/bin", "/usr/local/bin", "/usr/bin", "/bin"}
+	paths := []string{os.Getenv("PATH"), filepath.Join(home, ".local/bin"), filepath.Join(home, ".qoder/entry"), filepath.Join(home, ".opencode/bin"), filepath.Join(home, ".bun/bin"), "/opt/homebrew/bin", "/usr/local/bin", "/usr/bin", "/bin"}
 	dirs, _ := filepath.Glob(filepath.Join(home, ".nvm/versions/node/*/bin"))
 	paths = append(paths, dirs...)
 	return strings.Join(paths, string(os.PathListSeparator))

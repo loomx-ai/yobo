@@ -345,6 +345,9 @@ func acpProcess() {
 				name = "Antigravity ACP Server"
 			} else if engine != "qoder" {
 				caps := object{"mcpCapabilities": object{"http": true}, "promptCapabilities": object{"image": true}}
+				if profile["Stdio"] == true {
+					delete(caps, "mcpCapabilities")
+				}
 				if profile["Close"] == true {
 					caps["sessionCapabilities"] = object{"close": object{}}
 				}

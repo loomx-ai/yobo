@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Native chat with ZCode, Kiro, Auggie, Factory Droid, Muse Code, Goose, Kilo Code, Cline, Pi, OMP (Oh My Pi), Hermes Agent, Devin CLI, OpenCode 2 and Qoder CLI (China). ZCode and Pi use local ACP adapters. OpenCode 2 has a separate `opencode2` entry alongside the existing OpenCode integration.
+- Agents that only accept stdio MCP can now use Yobo tools.
+
 ## 0.1.0 — 2026-12-30
 
 - Local Bot conversations, delegation, proactive reminders, routines and paired devices.

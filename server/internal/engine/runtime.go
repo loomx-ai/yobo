@@ -188,6 +188,7 @@ func (m *RuntimeManager) find(parent context.Context, engine, explicit string) R
 	}
 	cmd := runtimeCommand(ctx, p, "--version")
 	cmd.Env = append(os.Environ(), "PATH="+searchPath)
+	cmd.Env = append(cmd.Env, externalAgents[engine].Env...)
 	var stderr bytes.Buffer
 	cmd.Stderr = &stderr
 	out, e := cmd.Output()
