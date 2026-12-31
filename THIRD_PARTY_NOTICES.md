@@ -11,27 +11,6 @@ The [Apache License](LICENSE) covers Yobo's original code. The following materia
 
 ## Connector artwork
 
-The offline connector sheet includes rasterized [SVG Logos](https://github.com/gilbarbara/logos) via @iconify-json/logos 1.2.21 and [Simple Icons](https://github.com/simple-icons/simple-icons) 16.42.0 (CC0), plus [Lucide](https://lucide.dev/) pictograms for service types. Some icons use alternate colors for dark mode. DingTalk and WeCom artwork comes from [Ant Design Icons](https://github.com/ant-design/ant-design-icons) (@ant-design/icons-svg 4.6.0).
+The desktop app bundles a lossless WebP sheet of provider marks from the [OpenConnector public catalog](https://connector.oomol.com/public/v1/apps) ([light](https://static.oomol.com/logo/provider-sprites/bf131fe0097afb20279b6a4460f170cf9b74427c8f6104a387a933bdca27c87a/light.png), [dark](https://static.oomol.com/logo/provider-sprites/bf131fe0097afb20279b6a4460f170cf9b74427c8f6104a387a933bdca27c87a/dark.png)). Yobo resizes and arranges the artwork, uses the Canva mark for Canva China and adds contrasting backgrounds to some marks. The [Latchshot icon](https://static.oomol.com/logo/third-party/latchshot.svg) was rendered directly from the catalog SVG.
 
-MIT LICENSE
-
-Copyright (c) 2018-present Ant UED, https://xtech.antfin.com/
-
-Permission is hereby granted, free of charge, to any person obtaining
-a copy of this software and associated documentation files (the
-"Software"), to deal in the Software without restriction, including
-without limitation the rights to use, copy, modify, merge, publish,
-distribute, sublicense, and/or sell copies of the Software, and to
-permit persons to whom the Software is furnished to do so, subject to
-the following conditions:
-
-The above copyright notice and this permission notice shall be
-included in all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
-EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
-MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
-NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
-LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
-OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
-WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+Additional site icons come from [Wind AIFin Market](https://aifinmarket.wind.com.cn/favicon.ico), [Workday](https://www.workday.com/favicon.ico), [Fidel API](https://fidelapi.com/press), [Claid](https://claid.ai), [ClinicalKey](https://www.clinicalkey.com), [Diffbot](https://www.diffbot.com), [ElevenReader](https://elevenreader.io), [Ghost](https://ghost.org) and [MoonClerk](https://www.moonclerk.com). Third-party marks remain the property of their respective owners and are used solely to identify integrations. See the [OpenConnector notices](licenses/openconnector/NOTICE.md).
