@@ -1,0 +1,184 @@
+{
+  "devin": {
+    "darwin/arm64": {
+      "url": "https://static.devin.ai/cli/3000.18.13/devin-3000.18.13-aarch64-apple-darwin.tar.gz",
+      "sha256": "c917e3f7e070fa4166ef56caef1797e8298e40003c747079a639c97dbb26440a",
+      "path": "bin/devin"
+    },
+    "darwin/amd64": {
+      "url": "https://static.devin.ai/cli/3000.18.13/devin-3000.18.13-x86_64-apple-darwin.tar.gz",
+      "sha256": "3641e2a8815b182fecbfb0ad172456d35bcaf33e87122e754c7aef116d32d30b",
+      "path": "bin/devin"
+    },
+    "linux/arm64": {
+      "url": "https://static.devin.ai/cli/3000.18.13/devin-3000.18.13-aarch64-unknown-linux.tar.gz",
+      "sha256": "b21fd1d1fb0f00bdc05adb81cd9e0ef535e96ae35ca8a3f7ade008b7391b400f",
+      "path": "bin/devin"
+    },
+    "linux/amd64": {
+      "url": "https://static.devin.ai/cli/3000.18.13/devin-3000.18.13-x86_64-unknown-linux.tar.gz",
+      "sha256": "1edcb419fd3b1327624c2458d7d08db653a7619a6b57831076a7fe6c89f3589d",
+      "path": "bin/devin"
+    },
+    "windows/arm64": {
+      "url": "https://static.devin.ai/cli/3000.18.13/devin-3000.18.13-aarch64-pc-windows.zip",
+      "sha256": "5eec618c29b410fd40c81ea22b79877c5e66ea1dc31f6e3380a51a4122a614ed",
+      "path": "bin/devin.exe"
+    },
+    "windows/amd64": {
+      "url": "https://static.devin.ai/cli/3000.18.13/devin-3000.18.13-x86_64-pc-windows.zip",
+      "sha256": "e3c1bdad47da782179031652d105ab9daf5c9784eac19b3eb50274a848395bf2",
+      "path": "bin/devin.exe"
+    }
+  },
+  "muse": {
+    "darwin/arm64": {
+      "url": "https://lookaside.facebook.com/lookaside/muse/download/?channel=muse&version=1.5.5-R11585.1&file=muse-aarch64-macos",
+      "sha256": "5912277c370f588216b182d2df9b747cf0cfe019cb68d4b3ea5b4a4642bde272",
+      "path": "muse"
+    },
+    "darwin/amd64": {
+      "url": "https://lookaside.facebook.com/lookaside/muse/download/?channel=muse&version=1.5.5-R11585.1&file=muse-x86-macos",
+      "sha256": "090887eea7ddd74cad650fb4974d35492e21fcb2daabfda57f93570dcdfec41e",
+      "path": "muse"
+    },
+    "linux/arm64": {
+      "url": "https://lookaside.facebook.com/lookaside/muse/download/?channel=muse&version=1.5.5-R11585.1&file=muse-aarch64-linux",
+      "sha256": "ca1f71034563d1542d8a0d3a78cf1f2ecc1aa9342fa2976de66de3f04e102a13",
+      "path": "muse"
+    },
+    "linux/amd64": {
+      "url": "https://lookaside.facebook.com/lookaside/muse/download/?channel=muse&version=1.5.5-R11585.1&file=muse-x86-linux",
+      "sha256": "cd34211ca3e22a1847108c0ea2631a54f5e682b5c4ccda2312443685cde409af",
+      "path": "muse"
+    },
+    "windows/arm64": {
+      "url": "https://lookaside.facebook.com/lookaside/muse/download/?channel=muse&version=1.5.5-R11585.1&file=muse-aarch64-windows.exe",
+      "sha256": "6bb607ab39453283252582034f504776dbd9116da3563954b7ce68f1aedf8019",
+      "path": "muse.exe"
+    },
+    "windows/amd64": {
+      "url": "https://lookaside.facebook.com/lookaside/muse/download/?channel=muse&version=1.5.5-R11585.1&file=muse-x86-windows.exe",
+      "sha256": "99312f8592c9cc94ff487e289b81b4828487a3832cbc926ccb214e3dec9445a4",
+      "path": "muse.exe"
+    }
+  },
+  "kiro": {
+    "darwin/arm64": {
+      "url": "https://prod.download.cli.kiro.dev/stable/3.14.0/kirocli-universal-darwin.tar.gz",
+      "sha256": "a029352b851a55bf31ce670e30d3f387daa582b79ff7b98d8adbfaa74ee14f3c",
+      "path": "kirocli/bin/kiro-cli"
+    },
+    "darwin/amd64": {
+      "url": "https://prod.download.cli.kiro.dev/stable/3.14.0/kirocli-universal-darwin.tar.gz",
+      "sha256": "a029352b851a55bf31ce670e30d3f387daa582b79ff7b98d8adbfaa74ee14f3c",
+      "path": "kirocli/bin/kiro-cli"
+    },
+    "linux/arm64": {
+      "url": "https://prod.download.cli.kiro.dev/stable/3.14.0/kirocli-aarch64-linux.tar.gz",
+      "sha256": "91f0f9c65e30308d8b59a509ddcecda9f0c3c71cfa93750bff03468b53f4d02b",
+      "path": "kirocli/bin/kiro-cli"
+    },
+    "linux/amd64": {
+      "url": "https://prod.download.cli.kiro.dev/stable/3.14.0/kirocli-x86_64-linux.tar.gz",
+      "sha256": "bd4b2664823f832994701aca7658d58ba6fd438c35f1146b6e34f5feed424852",
+      "path": "kirocli/bin/kiro-cli"
+    },
+    "windows/amd64": {
+      "url": "https://prod.download.cli.kiro.dev/stable/3.14.0/kiro-cli-x86_64-pc-windows-msvc.msi",
+      "sha256": "19f15ce727b46d31112d7f47751b4b6de2f212659a45e451da7176284b29a2dc",
+      "path": "bin/kiro-cli.exe"
+    }
+  },
+  "goose": {
+    "darwin/arm64": {
+      "url": "https://github.com/block/goose/releases/download/v1.64.0/goose-aarch64-apple-darwin.tar.bz2",
+      "sha256": "b9bd8c8618e0d3d09786c541f80fca02b20e05e1b62b938f3d8d558f0ebbca4c",
+      "path": "goose"
+    },
+    "darwin/amd64": {
+      "url": "https://github.com/block/goose/releases/download/v1.64.0/goose-x86_64-apple-darwin.tar.bz2",
+      "sha256": "d761d4af9fdc9adb544a7cf523f97e67d0120004f08e59084da8a8915942afce",
+      "path": "goose"
+    },
+    "linux/arm64": {
+      "url": "https://github.com/block/goose/releases/download/v1.64.0/goose-aarch64-unknown-linux-gnu.tar.bz2",
+      "sha256": "0249f932e4018d6989e6ab5333c4fbfc6c886e1e2fffe9f250610008737da0f2",
+      "path": "goose"
+    },
+    "linux/amd64": {
+      "url": "https://github.com/block/goose/releases/download/v1.64.0/goose-x86_64-unknown-linux-gnu.tar.bz2",
+      "sha256": "60d18abe7a93a38b4986192e317e11346761c4d25a5bd6faf831a1fc3246f4ad",
+      "path": "goose"
+    },
+    "windows/amd64": {
+      "url": "https://github.com/block/goose/releases/download/v1.64.0/goose-x86_64-pc-windows-msvc.zip",
+      "sha256": "a02da1200886369806c601bc0772acfdd8da6814d20b936a6ff3928b6537ba60",
+      "path": "goose-package/goose.exe"
+    }
+  },
+  "omp": {
+    "darwin/arm64": {
+      "url": "https://github.com/can1357/oh-my-pi/releases/download/v19.9.1/omp-darwin-arm64",
+      "sha256": "a4653c878286426d75613f17f7892c5012c99b59ff10eed4fb3712443b6a0a7f",
+      "path": "omp"
+    },
+    "darwin/amd64": {
+      "url": "https://github.com/can1357/oh-my-pi/releases/download/v19.9.1/omp-darwin-x64",
+      "sha256": "bf664885052c0990e4ef745e8f2a754915c9f39a47ed46c7bff77cbc8f2b50b3",
+      "path": "omp"
+    },
+    "linux/arm64": {
+      "url": "https://github.com/can1357/oh-my-pi/releases/download/v19.9.1/omp-linux-arm64",
+      "sha256": "6ad67c90cc729bf432d5d9242c2d217c026f56b1929c85dedddc5e66221ebb86",
+      "path": "omp"
+    },
+    "linux/amd64": {
+      "url": "https://github.com/can1357/oh-my-pi/releases/download/v19.9.1/omp-linux-x64",
+      "sha256": "5a6c34dd6c44b823592db6e1d01814e6faa1350ca3789dbe800abf4ff6ea6e46",
+      "path": "omp"
+    },
+    "windows/arm64": {
+      "url": "https://github.com/can1357/oh-my-pi/releases/download/v19.9.1/omp-windows-arm64.exe",
+      "sha256": "8cb44213a74cafd9012ed82dcc9835709d1cf79b02d6d9ac64255f9b2d549b62",
+      "path": "omp.exe"
+    },
+    "windows/amd64": {
+      "url": "https://github.com/can1357/oh-my-pi/releases/download/v19.9.1/omp-windows-x64.exe",
+      "sha256": "5321ed6bc0b3b83a5ee5bbc5fe780cfdbad949507b4f4561856731db1f6e8877",
+      "path": "omp.exe"
+    }
+  },
+  "uv": {
+    "darwin/arm64": {
+      "url": "https://github.com/astral-sh/uv/releases/download/0.14.0/uv-aarch64-apple-darwin.tar.gz",
+      "sha256": "9f29a3f22aff771cb5695eb5e3f77e359177e6d09ea0278b0aa3928ec6b63fb1",
+      "path": "uv-aarch64-apple-darwin/uv"
+    },
+    "darwin/amd64": {
+      "url": "https://github.com/astral-sh/uv/releases/download/0.14.0/uv-x86_64-apple-darwin.tar.gz",
+      "sha256": "07fdb9ee2c47f75a690aa112499a47795d16f4d4c6003e1fb039d129a7f75f45",
+      "path": "uv-x86_64-apple-darwin/uv"
+    },
+    "linux/arm64": {
+      "url": "https://github.com/astral-sh/uv/releases/download/0.14.0/uv-aarch64-unknown-linux-gnu.tar.gz",
+      "sha256": "8c02faed8eca1fba99194a9ee56c4795ff78d894bb28559cc2898257d7a88fef",
+      "path": "uv-aarch64-unknown-linux-gnu/uv"
+    },
+    "linux/amd64": {
+      "url": "https://github.com/astral-sh/uv/releases/download/0.14.0/uv-x86_64-unknown-linux-gnu.tar.gz",
+      "sha256": "5ef099434875a9c9178db4c6d058b829f9b0619aaf9258ee38dec848acc216b9",
+      "path": "uv-x86_64-unknown-linux-gnu/uv"
+    },
+    "windows/arm64": {
+      "url": "https://github.com/astral-sh/uv/releases/download/0.14.0/uv-aarch64-pc-windows-msvc.zip",
+      "sha256": "8499027486706f43a068b484e8ff22cc2eafe84d9207da46de848832544ff404",
+      "path": "uv.exe"
+    },
+    "windows/amd64": {
+      "url": "https://github.com/astral-sh/uv/releases/download/0.14.0/uv-x86_64-pc-windows-msvc.zip",
+      "sha256": "4599e5fcab7f4eb1c1524c2ead0a95f825971b5d32015cdc22477193b4b7e27f",
+      "path": "uv.exe"
+    }
+  }
+}

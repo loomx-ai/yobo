@@ -60,6 +60,15 @@ func New(t testing.TB, engine string) Fixture {
 		return Fixture{Dir: dir, Path: path, Log: logPath}
 	}
 	script := "#!/bin/sh\ncase \"$1\" in\n--version) echo test; exit 0;;\nlogin) exit 0;;\nstatus) echo '{\"logged_in\":true}'; exit 0;;\nesac\n"
+	if engine == "claude" {
+		script += `if [ "$*" = "--cli auth status --json" ]; then echo '{"loggedIn":true}'; exit 0; fi` + "\n"
+	}
+	if engine == "devin" {
+		script += `if [ "$*" = "auth status" ]; then echo 'Logged in'; exit 0; fi` + "\n"
+	}
+	if engine == "mimo" || engine == "kilo" {
+		script += `if [ "$*" = "auth list --pure" ]; then echo '1 credential'; exit 0; fi` + "\n"
+	}
 	if engine == "codex" {
 		script += fmt.Sprintf("printf '%%s\\n' \"$@\" > %q\nYOBO_FAKE_CODEX=1 exec %q -test.run=^TestEngineProcess$ -- %q\n", logPath+".args", os.Args[0], logPath)
 	} else if engine == "opencode" {
@@ -407,6 +416,9 @@ func acpProcess() {
 			} else if engine != "deepseek" {
 				model := str(profile, "Model")
 				created := object{"sessionId": sid}
+				if model == "" && (engine == "omp" || engine == "hermes") {
+					created["models"] = object{"availableModels": []any{object{"modelId": "auto"}}}
+				}
 				if profile["Legacy"] == true {
 					created["models"] = object{"currentModelId": "auto", "availableModels": []any{object{"modelId": model, "name": "One"}}}
 				}

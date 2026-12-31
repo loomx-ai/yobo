@@ -12,7 +12,6 @@ const {
   clipboard,
   systemPreferences,
 } = require("electron");
-const { spawn } = require("node:child_process");
 const { randomUUID } = require("node:crypto");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -305,61 +304,6 @@ ipcMain.handle("mac-app-settings", (event, permission) => {
   if (process.platform !== "darwin" || !Object.hasOwn(macPrivacy, permission)) throw Error("This setting is not available.");
   return shell.openExternal("x-apple.systempreferences:com.apple.preference.security?" + macPrivacy[permission]);
 });
-async function windowsLoginNode(script, env) {
-  const file = path.win32.normalize(script);
-  const modules = file.toLowerCase().lastIndexOf("\\node_modules\\");
-  const directories = [path.win32.dirname(file)];
-  if (modules >= 0) directories.unshift(file.slice(0, modules + 1));
-  for (const directory of directories) {
-    const node = path.win32.join(directory, "node.exe");
-    const info = await fs.promises.stat(node).catch(() => undefined);
-    if (info?.isFile()) return node;
-  }
-  const programFiles = process.env.ProgramFiles;
-  if (programFiles && path.win32.isAbsolute(programFiles)) {
-    const key = Object.keys(env).find(key => key.toLowerCase() === "path") || "Path";
-    env[key] = [env[key], path.win32.join(programFiles, "nodejs")].filter(Boolean).join(path.win32.delimiter);
-  }
-  return "node.exe";
-}
-async function loginAgent(event, engine, name) {
-  validate(event);
-  const state = await request("/state");
-  const runtime = state.runtimes.find((r) => r.engine === engine);
-  if (!runtime?.path) return { error: `Set up the ${name} runtime first.` };
-  const windows = process.platform === "win32";
-  const script = windows && path.win32.isAbsolute(runtime.path) && /\.[cm]?js$/i.test(runtime.path);
-  if (windows && !script && !/\.exe$/i.test(runtime.path))
-    return { error: `Set up the ${name} runtime first.` };
-  const env = childEnvironment();
-  const command = script ? await windowsLoginNode(runtime.path, env) : runtime.path;
-  statistics.note("login_started", engine);
-  return new Promise((resolve) => {
-    const child = spawn(command, script ? [runtime.path, "login"] : ["login"], {
-      env,
-      shell: false,
-      windowsHide: true,
-      stdio: "ignore",
-    });
-    const timeout = setTimeout(() => {
-      child.kill();
-      resolve({ error: "Sign-in timed out. Please try again." });
-    }, 180000);
-    child.once("error", (error) => {
-      clearTimeout(timeout);
-      resolve({ error: error.message });
-    });
-    child.once("exit", (code) => {
-      clearTimeout(timeout);
-      resolve(code === 0 ? {} : { error: `${name} sign-in did not complete. Please try again.` });
-    });
-  }).then(result => {
-    statistics.note(result.error ? "login_failed" : "login_ok", engine);
-    return result;
-  });
-}
-ipcMain.handle("login-codex", (event) => loginAgent(event, "codex", "Codex"));
-ipcMain.handle("login-qoder", (event) => loginAgent(event, "qoder", "Qoder"));
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {

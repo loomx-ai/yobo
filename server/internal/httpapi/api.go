@@ -51,6 +51,8 @@ type Commands interface {
 	Models(context.Context, string) ([]engine.ModelOption, error)
 	SaveSettings(settings.Settings) error
 	PrepareRuntime(string) error
+	CancelRuntimeInstall(string)
+	LoginAgent(context.Context, string, engine.LoginOptions) error
 	DetectRuntimes()
 	SetRuntimeKey(string)
 

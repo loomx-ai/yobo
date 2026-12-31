@@ -3,6 +3,5 @@
   "name": "Qwen Code",
   "binary": "qwen",
   "npmPackage": "@qwen-code/qwen-code",
-  "args": ["--acp"],
-  "setup": "Install @qwen-code/qwen-code with npm, run qwen and use /auth to sign in."
+  "args": ["--acp"]
 }

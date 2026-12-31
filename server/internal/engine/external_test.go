@@ -22,13 +22,16 @@ func testExternalACP(t *testing.T, name, binary string, args []string, contract 
 		t.Fatal(err)
 	}
 	t.Setenv("YOBO_TEST_ACP_PROFILE", string(profile))
-	if !Supported(name) || executables[name] != binary || SupportsInstall(name) || !slices.Contains(engines, name) {
+	if !Supported(name) || executables[name] != binary || !SupportsInstall(name) || !slices.Contains(engines, name) {
 		t.Fatal("incorrect runtime registration", name)
 	}
 	host, info, logPath := fakeACPHost(t, name)
 	ctx := codexTestContext(t)
 	if probe := host.runtimes.Probe(ctx, name, info.Path); probe.Status != "ready" || probe.AuthMode != "cli" {
 		t.Fatal(probe)
+	}
+	if err := os.Truncate(logPath, 0); err != nil && !os.IsNotExist(err) {
+		t.Fatal(err)
 	}
 	catalog, err := host.Models(ctx, name)
 	if err != nil || len(catalog) != 1 || catalog[0].ID != contract.Model {

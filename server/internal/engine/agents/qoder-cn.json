@@ -5,6 +5,5 @@
   "npmPackage": "@qodercn-ai/qoderclicn",
   "aliases": ["qodercn"],
   "binDir": ".qoder-cn/entry",
-  "args": ["--acp"],
-  "setup": "Install Qoder CLI CN and run qoderclicn login."
+  "args": ["--acp"]
 }

@@ -83,6 +83,9 @@ func explicitExecutable(path, searchPath string) string {
 	}
 	switch strings.ToLower(filepath.Ext(path)) {
 	case "":
+		if nodeScript(path) {
+			return path
+		}
 		return executableName(path)
 	case ".cmd":
 		name := strings.TrimSuffix(filepath.Base(path), filepath.Ext(path))
@@ -94,6 +97,9 @@ func explicitExecutable(path, searchPath string) string {
 }
 
 func nodeScript(path string) bool {
+	if filepath.Base(path) == "codebuddy" && filepath.Base(filepath.Dir(path)) == "bin" && filepath.Base(filepath.Dir(filepath.Dir(path))) == "codebuddy-code" {
+		return true
+	}
 	switch strings.ToLower(filepath.Ext(path)) {
 	case ".js", ".cjs", ".mjs":
 		return true
@@ -133,7 +139,7 @@ func nodeDirectory(executable string) string {
 }
 
 func npmEntry(dir, name string) string {
-	pkg := map[string]string{"npm": "npm", "codex": "@openai/codex", "dsh": "@deepseek-ai/dsh"}[name]
+	pkg := map[string]string{"npm": "npm", "codex": "@openai/codex", "dsh": "@deepseek-ai/dsh", "opencode": "@opencode/cli"}[name]
 	if pkg == "" {
 		for _, profile := range externalAgents {
 			if profile.Binary == name || slices.Contains(profile.Aliases, name) {
@@ -182,7 +188,7 @@ func npmEntry(dir, name string) string {
 		return ""
 	}
 	path := filepath.Join(root.Name(), entry)
-	if !nodeScript(path) {
+	if !nodeScript(path) && !((name == "opencode" || name == "opencode2") && filepath.ToSlash(filepath.Clean(entry)) == "bin/opencode.exe") {
 		return ""
 	}
 	return path

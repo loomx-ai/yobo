@@ -25,6 +25,7 @@ type acpServer struct {
 	unhealthy                   error
 	images                      bool
 	isolated, canClose, httpMCP bool
+	authMethods                 []any
 }
 
 type acpSession struct {
@@ -120,21 +121,16 @@ func (a *Host) startACP(ctx context.Context, engine string, info RuntimeInfo, ke
 		cmd, s.provider, err = a.deepseekACPCommand(info, key, dir)
 	case "antigravity":
 		cmd = antigravityACPCommand(info.Path, a.runtimes.Path(), a.dataDir)
-	default:
-		args := []string{"--acp"}
-		searchPath := a.runtimes.Path()
-		if profile, ok := externalAgents[engine]; ok {
-			args = profile.Args
-			searchPath = deepseekPath(info.Path, searchPath)
-			s.isolated = true
-			if workdir == "" {
-				workdir = dir
-			}
-		}
-		cmd = exec.Command(info.Path, args...)
+	case "qoder":
+		cmd = exec.Command(info.Path, "--acp")
 		cmd.Dir = workdir
-		cmd.Env = append(os.Environ(), "PATH="+searchPath)
-		cmd.Env = append(cmd.Env, externalAgents[engine].Env...)
+		cmd.Env = append(os.Environ(), "PATH="+a.runtimes.Path())
+	default:
+		s.isolated = true
+		if workdir == "" {
+			workdir = dir
+		}
+		cmd = externalCommand(info, deepseekPath(info.Path, a.runtimes.Path()), workdir, a.runtimes.agentKey(info))
 	}
 	if err != nil {
 		_ = os.RemoveAll(dir)
@@ -177,6 +173,7 @@ func (s *acpServer) initialize(ctx context.Context) error {
 		want = "Antigravity ACP Server"
 	}
 	result := decode(raw)
+	s.authMethods = array(result, "authMethods")
 	caps := obj(result, "agentCapabilities")
 	s.canClose = obj(obj(caps, "sessionCapabilities"), "close") != nil
 	s.httpMCP = obj(caps, "mcpCapabilities")["http"] == true

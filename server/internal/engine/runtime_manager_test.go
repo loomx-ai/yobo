@@ -23,7 +23,7 @@ func detectOnly(t *testing.T, engine string, paths Paths) (*RuntimeManager, *Det
 	manager := isolatedRuntimes(t)
 	for _, other := range engines {
 		if other != engine {
-			manager.installing[other] = true
+			manager.installing[other] = func() {}
 		}
 	}
 	return manager, manager.Detect(paths)

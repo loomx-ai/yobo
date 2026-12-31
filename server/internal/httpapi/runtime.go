@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"strings"
 
+	"yobo/server/internal/engine"
 	"yobo/server/internal/settings"
 )
 
@@ -29,6 +30,18 @@ func (a *API) runtimeRoutes(mux *http.ServeMux) {
 	})
 	mux.HandleFunc("POST /v1/runtimes/{engine}/prepare", func(w http.ResponseWriter, r *http.Request) {
 		respond(w, a.execution.PrepareRuntime(r.PathValue("engine")), object{"ok": true})
+	})
+	mux.HandleFunc("POST /v1/runtimes/{engine}/cancel-install", func(w http.ResponseWriter, r *http.Request) {
+		a.execution.CancelRuntimeInstall(r.PathValue("engine"))
+		respond(w, nil, object{"ok": true})
+	})
+	mux.HandleFunc("POST /v1/runtimes/{engine}/login", func(w http.ResponseWriter, r *http.Request) {
+		var options engine.LoginOptions
+		if err := readJSON(w, r, &options); err != nil {
+			respond(w, err, nil)
+			return
+		}
+		respond(w, a.execution.LoginAgent(r.Context(), r.PathValue("engine"), options), object{"ok": true})
 	})
 	mux.HandleFunc("POST /v1/runtimes/detect", func(w http.ResponseWriter, r *http.Request) {
 		a.execution.DetectRuntimes()

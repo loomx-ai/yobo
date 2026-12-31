@@ -3,6 +3,5 @@
   "name": "Gemini CLI",
   "binary": "gemini",
   "npmPackage": "@google/gemini-cli",
-  "args": ["--acp"],
-  "setup": "Install @google/gemini-cli with npm and run gemini to sign in."
+  "args": ["--acp"]
 }

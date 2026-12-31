@@ -13,9 +13,9 @@ import (
 var agentProfiles embed.FS
 
 type externalACP struct {
-	ID, Name, Binary, Setup, NPMPackage, BinDir string
-	AskMode                                     string
-	Args, Aliases, Env                          []string
+	ID, Name, Binary, NPMPackage, BinDir string
+	AskMode                              string
+	Args, Aliases, Env                   []string
 }
 
 var externalAgents = map[string]externalACP{}
@@ -37,7 +37,7 @@ func init() {
 		if err := json.Unmarshal(data, &profile); err != nil {
 			panic(err)
 		}
-		if profile.ID == "" || profile.ID+".json" != file.Name() || Supported(profile.ID) || profile.Binary == "" || profile.Name == "" || profile.Setup == "" {
+		if profile.ID == "" || profile.ID+".json" != file.Name() || Supported(profile.ID) || profile.Binary == "" || profile.Name == "" {
 			panic(fmt.Sprintf("Invalid external agent profile %s", file.Name()))
 		}
 		externalAgents[profile.ID] = profile
@@ -47,7 +47,10 @@ func init() {
 }
 
 func ExternalSetup(name string) string {
-	return externalAgents[name].Setup
+	if _, exists := externalAgents[name]; exists {
+		return "Open Settings → Agent to finish setup."
+	}
+	return ""
 }
 
 func (profile externalACP) executable(searchPath string) string {

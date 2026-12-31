@@ -3,6 +3,5 @@
   "name": "Kimi Code",
   "binary": "kimi",
   "npmPackage": "@moonshot-ai/kimi-code",
-  "args": ["acp"],
-  "setup": "Install Kimi Code CLI and run kimi login in a terminal."
+  "args": ["acp"]
 }

@@ -50,8 +50,8 @@ export function SettingsModal({
   onSignOut: () => void;
   onClose: () => void;
   onSave: (s: Partial<Settings>) => Promise<void>;
-  onRefresh: () => void;
-  onPrepare: (e: string) => void;
+  onRefresh: () => Promise<Snapshot>;
+  onPrepare: (engine: string) => Promise<void>;
   onError: (e: string) => void;
   onKey: (k: string) => Promise<void>;
   initialAgent?: string;
@@ -76,7 +76,7 @@ export function SettingsModal({
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const persist = (patch: Partial<Settings>) => {
     setSaveError("");
-    void onSave(patch).catch((e) => {
+    return onSave(patch).catch((e) => {
       setSaveError((e as Error).message);
       onError((e as Error).message);
     });
@@ -97,9 +97,10 @@ export function SettingsModal({
     } else {
       const remaining = { ...pending.current };
       for (const key of Object.keys(patch) as (keyof Settings)[]) delete remaining[key];
-      persist(patch);
+      const saved = persist(patch);
       pending.current = remaining;
       setUnsent(remaining);
+      return saved;
     }
   };
   const close = () => {

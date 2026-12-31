@@ -34,8 +34,6 @@ contextBridge.exposeInMainWorld("desktop", {
   openFile: (id) => ipcRenderer.invoke("open-file", id),
   loomxSignIn: (action) => ipcRenderer.invoke("loomx-sign-in", action),
   returnFromLoomxSignIn: () => ipcRenderer.invoke("loomx-sign-in-return"),
-  loginCodex: () => ipcRenderer.invoke("login-codex"),
-  loginQoder: () => ipcRenderer.invoke("login-qoder"),
   saveKey: (key) => ipcRenderer.invoke("save-key", key),
   openConnectorAuthorization: (id) => ipcRenderer.invoke("connector-authorize", id),
   macAppAccess: () => ipcRenderer.invoke("mac-app-access"),

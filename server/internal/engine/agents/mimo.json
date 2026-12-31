@@ -4,6 +4,5 @@
   "binary": "mimo",
   "npmPackage": "@mimo-ai/cli",
   "binDir": ".mimocode/bin",
-  "args": ["acp"],
-  "setup": "Install @mimo-ai/cli with npm and run mimo auth login."
+  "args": ["acp"]
 }

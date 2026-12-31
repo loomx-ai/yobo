@@ -66,19 +66,20 @@ async function check(stable, dnt = false) {
       ui.stdin.end(JSON.stringify(local));
       assert.equal((await exit)[0], 0);
       assert.ok(!existsSync(database));
-      console.log("Statistics Electron notice, preview and opt-out checks passed.");
+      console.log("Statistics Electron startup, preview and opt-out checks passed.");
       return;
     }
-    const initial = await invoke("ready");
+    assert.equal((await invoke("status")).enabled, false);
     assert.ok(!existsSync(database));
+    const initial = await invoke("ready");
     if (dnt) {
+      assert.equal(initial.enabled, false);
       await assert.rejects(invoke("on"));
       assert.ok(!existsSync(database));
       return;
     }
     assert.ok(!initial.blocked);
-    assert.equal(initial.notice, true);
-    assert.equal((await invoke("shown")).enabled, true);
+    assert.equal(initial.enabled, true);
     if (process.platform !== "win32") assert.equal(statSync(database).mode & 0o777, 0o600);
     const first = await invoke("preview");
     assert.ok(first.pending.some(item => item.event === "yobo_activation" && item.properties.cohort === "fresh"));

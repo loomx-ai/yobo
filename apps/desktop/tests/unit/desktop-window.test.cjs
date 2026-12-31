@@ -144,46 +144,11 @@ for (const platform of ["linux", "win32", "darwin"]) {
   });
 }
 
-test("Windows login runs npm entry points with Node and executables directly without a shell", async () => {
-  const calls = [];
-  const env = { Path: "C:\\Tools", ProgramFiles: "C:\\Program Files" };
-  const portable = "D:\\Portable Node\\node.exe";
-  let runtime;
-  const { invoke } = await desktop("win32", {
-    env,
-    readFile: async () => { throw Error("No saved key"); },
-    stat: async file => ({ isFile: () => file === portable }),
-    spawn(command, args, options) {
-      if (args.includes("--desktop-stdin")) return serviceChild();
-      calls.push([command, ...args]);
-      assert.equal(options.shell, false);
-      assert.equal(options.windowsHide, true);
-      assert.equal(options.env.Path, command === "node.exe" ? "C:\\Tools;C:\\Program Files\\nodejs" : env.Path);
-      assert.equal(Object.hasOwn(options.env, "PATH"), false);
-      const child = new EventEmitter();
-      queueMicrotask(() => child.emit("exit", 0));
-      return child;
-    },
-  }, { fetch: async () => Response.json({ runtimes: [runtime] }) });
-  for (const extension of ["js", "cjs", "MJS"]) {
-    runtime = { engine: "codex", path: `C:\\Apps & Tools\\codex.${extension}` };
-    assert.equal((await invoke("login-codex")).error, undefined);
-    assert.deepEqual(calls.pop(), ["node.exe", runtime.path, "login"]);
+test("the renderer cannot start independent agent login processes through IPC", async () => {
+  const { invoke } = await desktop("win32");
+  for (const route of ["login-codex", "login-qoder"]) {
+    assert.throws(() => invoke(route), /is not a function/);
   }
-  for (const entry of ["node_modules\\@openai\\codex\\bin\\codex.js", "codex.cjs"]) {
-    runtime = { engine: "codex", path: `D:\\Portable Node\\${entry}` };
-    assert.equal((await invoke("login-codex")).error, undefined);
-    assert.deepEqual(calls.pop(), [portable, runtime.path, "login"]);
-  }
-  assert.equal(env.Path, "C:\\Tools");
-  runtime = { engine: "qoder", path: "C:\\Program Files\\Qoder\\qoder.EXE" };
-  assert.equal((await invoke("login-qoder")).error, undefined);
-  assert.deepEqual(calls.pop(), [runtime.path, "login"]);
-  for (const path of ["C:\\Tools\\codex.cmd", "--eval=bad.js"]) {
-    runtime = { engine: "codex", path };
-    assert.match((await invoke("login-codex")).error, /Set up the Codex runtime first/);
-  }
-  assert.equal(calls.length, 0);
 });
 
 test("Linux starts without unlocking the keyring when no credential exists", async () => {

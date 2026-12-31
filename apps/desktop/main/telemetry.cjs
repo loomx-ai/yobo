@@ -140,11 +140,11 @@ function install({ app, ipcMain, validate, session, host, locale, stable }) {
       if (op === "ready") await post(local, "suspend").catch(() => {});
       return { enabled: choice === "on", blocked: true };
     }
-    if ((op === "shown" && choice === "new") || (op === "on" && choice === "off")) {
+    if ((op === "ready" && choice === "new") || (op === "on" && choice === "off")) {
       writeChoice(dir, "on");
       choice = "on";
     }
-    if (op === "shown" || op === "ready" || op === "on") await start(op === "on" ? "explicit" : "default");
+    if (op === "ready" || op === "on") await start(op === "on" ? "explicit" : "default");
     if (op === "preview" && active === local) return post(local, "preview");
     if (op === "action" && active === local) {
       if (typeof value !== "string" || value.length > 50) return;
@@ -186,7 +186,7 @@ function install({ app, ipcMain, validate, session, host, locale, stable }) {
       }
       return;
     }
-    return { enabled: choice === "on", notice: choice === "new", invalid: choice === "invalid" };
+    return { enabled: choice === "on", invalid: choice === "invalid" };
   });
   return { note, pause, resume: () => start("default").catch(() => {}) };
 }

@@ -47,9 +47,6 @@ func downloadQoder(ctx context.Context, client *http.Client, base, dir string) e
 	if err := ctx.Err(); err != nil {
 		return err
 	}
-	if runtime.GOOS != "darwin" && runtime.GOOS != "linux" {
-		return errors.New("Automatic Qoder installation is supported only on macOS and Linux.")
-	}
 	version := installVersions["qoder"]
 	get := func(url string) (*http.Response, error) {
 		req, err := http.NewRequestWithContext(ctx, "GET", url, nil)
@@ -70,7 +67,7 @@ func downloadQoder(ctx context.Context, client *http.Client, base, dir string) e
 	var manifest struct {
 		Latest string `json:"latest"`
 		Files  []struct {
-			OS, Arch, URL, SHA256 string
+			OS, Arch, URL, SHA256, Variant string
 		} `json:"files"`
 	}
 	err = json.NewDecoder(io.LimitReader(r.Body, 1<<20)).Decode(&manifest)
@@ -86,7 +83,7 @@ func downloadQoder(ctx context.Context, client *http.Client, base, dir string) e
 		arch = "amd64-baseline"
 	}
 	for _, file := range manifest.Files {
-		if file.OS != runtime.GOOS || file.Arch != arch {
+		if file.OS != runtime.GOOS || file.Arch != arch || file.Variant == "legacy" {
 			continue
 		}
 		checksum, err := hex.DecodeString(file.SHA256)
@@ -111,6 +108,9 @@ func downloadQoder(ctx context.Context, client *http.Client, base, dir string) e
 		}
 		if n > 256<<20 || hex.EncodeToString(hash.Sum(nil)) != strings.ToLower(file.SHA256) {
 			return errors.New("Qoder download integrity verification failed.")
+		}
+		if runtime.GOOS == "windows" {
+			return unpackZip(ctx, archive, n, filepath.Join(dir, "bin"), "")
 		}
 		if _, err = archive.Seek(0, io.SeekStart); err != nil {
 			return err

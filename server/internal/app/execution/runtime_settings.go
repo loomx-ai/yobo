@@ -1,6 +1,7 @@
 package execution
 
 import (
+	"context"
 	"errors"
 
 	"yobo/server/internal/engine"
@@ -131,29 +132,17 @@ func (a *Service) recheckMigratedModels() {
 }
 
 func (a *Service) PrepareRuntime(name string) error {
-	if !engine.Supported(name) {
+	if !engine.Supported(name) || !engine.SupportsInstall(name) {
 		return errors.New("Unsupported engine.")
-	}
-	if setup := engine.ExternalSetup(name); setup != "" {
-		if _, err := a.runtimes.Get(name); err != nil {
-			return errors.New(setup)
-		}
-		return nil
-	}
-	if name == "opencode" {
-		// There is no managed installation for OpenCode.
-		if info, _ := a.runtimes.Get(name); info.Status != "ready" {
-			return errors.New("OpenCode is not installed or its version is unsupported. Install OpenCode V2, add it to PATH or set its path here.")
-		}
-		return nil
-	}
-	if !engine.SupportsInstall(name) {
-		if name == "qoder" {
-			return errors.New("Install Qoder CLI, add qoder.exe or qodercli.exe to PATH or set its path here.")
-		}
-		return errors.New("Install or update Antigravity CLI, then detect agents again.")
 	}
 	a.runtimes.Install(name)
 	return nil
 }
+
+func (a *Service) CancelRuntimeInstall(name string) { a.runtimes.CancelInstall(name) }
+
+func (a *Service) LoginAgent(ctx context.Context, name string, options engine.LoginOptions) error {
+	return a.runtimes.LoginAgent(ctx, name, options)
+}
+
 func (a *Service) SetRuntimeKey(key string) { a.updateRuntimeKey(key, false) }
