@@ -1,7 +1,7 @@
 import { execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { tmpdir } from "node:os";
 
@@ -87,6 +87,12 @@ const staple = file => {
 };
 const archive = target => execute("ditto", ["-c", "-k", "--sequesterRsrc", "--keepParent", bundle, target]);
 if (official) {
+  // ShipIt needs to update file metadata during installation, even for non-executable resources.
+  for (const entry of readdirSync(bundle, { recursive: true, withFileTypes: true })) {
+    if (!entry.isFile()) continue;
+    const file = join(entry.parentPath, entry.name);
+    if (!(statSync(file).mode & 0o200)) throw Error(`Update file is not owner-writable: ${file}`);
+  }
   verifyIdentity(bundle, true);
   verifyIdentity(join(bundle, "Contents/Resources/yobo-server"), true);
   const submission = join(build, "submit.zip");
