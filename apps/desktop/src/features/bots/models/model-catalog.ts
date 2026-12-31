@@ -80,6 +80,7 @@ export function catalogKey(engine: string, runtime?: Runtime) {
 export function selectedModel(options: ModelOption[], model: string) {
   if (!model) return options.find((option) => option.isDefault);
   return options.find((option) => option.id === model) ??
+    options.find((option) => option.aliasId === model) ??
     options.find((option) => option.reasoningEfforts?.some(({ nativeModelId }) => nativeModelId === model));
 }
 

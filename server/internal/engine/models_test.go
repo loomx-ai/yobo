@@ -47,11 +47,18 @@ func TestModelSelectionValidatesLoadedCatalogWithoutNativeCalls(t *testing.T) {
 func TestCodexModelCatalog(t *testing.T) {
 	for _, tc := range []struct {
 		name, config string
+		lastPage     string
 		repeated     bool
 		want         []ModelOption
 	}{
 		{name: "pages", config: `{}`, want: []ModelOption{{ID: "one", Label: "Model One", IsDefault: true}, {ID: "two", Label: "two"}}},
 		{name: "repeated cursor", config: `{}`, repeated: true},
+		{name: "Magpie alias across pages", config: `{}`,
+			lastPage: `{"data":[{"id":"codex/hidden","displayName":"Hidden Model","supportedReasoningEfforts":[{"reasoningEffort":"high","description":"Thorough"}]}]}`,
+			want:     []ModelOption{{ID: "one", Label: "Model One", IsDefault: true}, {ID: "codex/hidden", AliasID: "hidden", Label: "Hidden Model", ReasoningEfforts: []ReasoningOption{{Effort: "high", Description: "Thorough"}}}}},
+		{name: "same name with incompatible capabilities", config: `{}`,
+			lastPage: `{"data":[{"id":"codex/hidden","displayName":"Hidden Model"}]}`,
+			want:     []ModelOption{{ID: "one", Label: "Model One", IsDefault: true}, {ID: "codex/hidden", Label: "Hidden Model"}}},
 		{name: "configured model absent from catalog", config: `{"model":"gpt-6.1-sol"}`, want: []ModelOption{{ID: "gpt-6.1-sol", Label: "gpt-6.1-sol", IsDefault: true}, {ID: "one", Label: "Model One"}, {ID: "two", Label: "two"}}},
 		{name: "configured model on later page", config: `{"model":"two"}`, want: []ModelOption{{ID: "one", Label: "Model One"}, {ID: "two", Label: "two", IsDefault: true}}},
 		{name: "configured hidden model", config: `{"model":"hidden"}`, want: []ModelOption{{ID: "one", Label: "Model One"}, {ID: "hidden", Label: "Hidden Model", IsDefault: true, ReasoningEfforts: []ReasoningOption{{Effort: "high", Description: "Thorough"}}}, {ID: "two", Label: "two"}}},
@@ -62,6 +69,9 @@ func TestCodexModelCatalog(t *testing.T) {
 			dir := t.TempDir()
 			path := filepath.Join(dir, "codex")
 			last := `{"data":[{"id":"two"},{"id":"one"}],"nextCursor":null}`
+			if tc.lastPage != "" {
+				last = tc.lastPage
+			}
 			if tc.repeated {
 				last = `{"data":[],"nextCursor":"next"}`
 			}
@@ -101,6 +111,14 @@ done
 			}
 			if err != nil || !reflect.DeepEqual(got, tc.want) {
 				t.Fatalf("unexpected models: %+v, %v", got, err)
+			}
+			if len(got) > 1 && got[1].AliasID != "" {
+				if err := a.ValidateModelSelection("codex", "hidden", "high", ""); err != nil {
+					t.Fatal(err)
+				}
+				if resolved := m.resolveSelection("codex", ModelSelection{Model: "hidden"}); resolved.Model != "hidden" {
+					t.Fatalf("changed the saved route: %+v", resolved)
+				}
 			}
 		})
 	}

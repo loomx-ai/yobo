@@ -489,6 +489,7 @@
                         "required": ["id", "label"],
                         "properties": {
                           "id": { "type": "string" },
+                          "aliasId": { "type": "string", "description": "Equivalent hidden model ID accepted by the host." },
                           "label": { "type": "string" },
                           "isDefault": { "type": "boolean" },
                           "reasoningEfforts": {

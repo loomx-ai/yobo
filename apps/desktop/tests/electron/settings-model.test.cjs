@@ -92,7 +92,7 @@ test("settings and model controls follow authoritative state through pending req
               const fast = {id:'priority', name:'Fast', description:'2x speed, increased usage'};
               const ultrafast = {id:'ultrafast', name:'Ultrafast', description:'The fastest available responses for latency-sensitive work.'};
               return Response.json([
-                {id:'gpt-6.2-sol', label:'GPT-6.2-Sol', isDefault:true, serviceTiers:[fast, ultrafast], reasoningEfforts:[
+                {id:'codex/gpt-6.2-sol', aliasId:'gpt-6.2-sol', label:'GPT-6.2-Sol', isDefault:true, serviceTiers:[fast, ultrafast], reasoningEfforts:[
                   {reasoningEffort:'low', description:'Quick'}, {reasoningEffort:'high', description:'Thorough'}
                 ]},
                 {id:'gpt-6.3-astra', label:'GPT-6.3-Astra', defaultReasoningEffort:'medium', serviceTiers:[fast],
@@ -305,6 +305,12 @@ test("settings and model controls follow authoritative state through pending req
     };
     const toggle = "document.querySelector('.effort-persistent:enabled')";
     assert.equal(await run(toggle), null);
+    assert.equal(await run(`document.querySelector('.model-options [aria-selected="true"]').textContent`), 'GPT-6.2-Sol');
+    await changeEffort("End");
+    await waitFor("window.modelWrites.at(-1)?.reasoningEffort === 'high' && document.querySelector('.effort-range:enabled')");
+    assert.equal(await run("window.modelWrites.at(-1).model"), "gpt-6.2-sol");
+    await changeEffort("Home");
+    await waitFor("document.querySelector('.effort-range:enabled') && window.modelWrites.at(-1)?.reasoningEffort !== 'high'");
     await chooseModel("GPT-6.3-Astra");
     await waitFor(`${toggle}?.getAttribute('aria-pressed') === 'false'`);
     assert.equal(await run("document.querySelector('.effort-range').max"), "5");

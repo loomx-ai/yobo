@@ -12,6 +12,7 @@ import (
 
 type ModelOption struct {
 	ID                     string             `json:"id"`
+	AliasID                string             `json:"aliasId,omitempty"`
 	Label                  string             `json:"label"`
 	IsDefault              bool               `json:"isDefault,omitempty"`
 	ReasoningEfforts       []ReasoningOption  `json:"reasoningEfforts,omitempty"`
@@ -33,7 +34,7 @@ type ReasoningOption struct {
 }
 
 func (option ModelOption) MatchesID(id string) bool {
-	return id != "" && (option.ID == id || option.LegacyEffort(id) != "")
+	return id != "" && (option.ID == id || option.AliasID == id || option.LegacyEffort(id) != "")
 }
 
 func (option ModelOption) LegacyEffort(id string) string {
@@ -99,10 +100,14 @@ func (m *RuntimeManager) cachedModels(engine string) []ModelOption {
 // Resolve resets against the same catalog that supplied the picker.
 func (m *RuntimeManager) resolveSelection(engine string, selection ModelSelection) ModelSelection {
 	for _, option := range m.cachedModels(engine) {
-		if selection.Model != option.ID && !(selection.Model == "" && option.IsDefault) {
+		if selection.Model == "" {
+			if !option.IsDefault {
+				continue
+			}
+			selection.Model = option.ID
+		} else if selection.Model != option.ID && selection.Model != option.AliasID {
 			continue
 		}
-		selection.Model = option.ID
 		if selection.ReasoningEffort == "" {
 			selection.ReasoningEffort = option.DefaultReasoningEffort
 		}
@@ -186,6 +191,7 @@ func (a *Host) loadModels(ctx context.Context, engine string) ([]ModelOption, er
 		configured = model
 	}
 	options := []ModelOption{}
+	hidden := map[string]ModelOption{}
 	seen := map[string]bool{}
 	cursors := map[string]bool{}
 	var cursor *string
@@ -210,10 +216,9 @@ func (a *Host) loadModels(ctx context.Context, engine string) ([]ModelOption, er
 			return nil, err
 		}
 		for _, row := range page.Data {
-			if (row.Hidden && row.ID != configured) || row.ID == "" || seen[row.ID] {
+			if row.ID == "" || seen[row.ID] {
 				continue
 			}
-			seen[row.ID] = true
 			if row.DisplayName == "" {
 				row.DisplayName = row.ID
 			}
@@ -230,10 +235,24 @@ func (a *Host) loadModels(ctx context.Context, engine string) ([]ModelOption, er
 					option.FastServiceTier = tier.ID
 				}
 			}
+			if row.Hidden && row.ID != configured {
+				hidden[row.ID] = option
+				continue
+			}
+			seen[row.ID] = true
 			options = append(options, option)
 		}
 		cursor = page.NextCursor
 		if cursor == nil || *cursor == "" {
+			for index, option := range options {
+				short, prefixed := strings.CutPrefix(option.ID, "codex/")
+				alias, found := hidden[short]
+				if prefixed && found && !seen[short] && !strings.Contains(short, "/") &&
+					alias.Label == option.Label && alias.DefaultReasoningEffort == option.DefaultReasoningEffort &&
+					slices.Equal(alias.ReasoningEfforts, option.ReasoningEfforts) && slices.Equal(alias.ServiceTiers, option.ServiceTiers) {
+					options[index].AliasID = short
+				}
+			}
 			// The configured model can be usable before it appears in model/list.
 			// Preserve the choice without inventing capabilities absent from the catalog.
 			if configured != "" && !seen[configured] {

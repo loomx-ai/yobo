@@ -2612,6 +2612,9 @@
       "ModelOption": {
         "additionalProperties": false,
         "properties": {
+          "aliasId": {
+            "type": "string"
+          },
           "defaultReasoningEffort": {
             "type": "string"
           },
