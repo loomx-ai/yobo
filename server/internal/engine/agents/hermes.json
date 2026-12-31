@@ -4,5 +4,5 @@
   "binary": "hermes",
   "binDir": ".hermes/hermes-agent/venv/bin",
   "args": ["acp"],
-  "setup": "Install Hermes Agent with ACP support and run hermes setup."
+  "setup": "Install Hermes Agent with ACP and MCP support and run hermes setup."
 }

@@ -111,7 +111,7 @@ func nodeScript(path string) bool {
 		const shebang = "#!/usr/bin/env node"
 		header := make([]byte, len(shebang)+1)
 		_, err = io.ReadFull(f, header)
-		return err == nil && string(header[:len(shebang)]) == shebang && strings.ContainsAny(string(header[len(shebang)]), "\r\n")
+		return err == nil && string(header[:len(shebang)]) == shebang && (header[len(shebang)] == '\r' || header[len(shebang)] == '\n')
 	}
 	return false
 }
@@ -194,6 +194,11 @@ func manageCLI(cmd *exec.Cmd) *process.Command {
 		if node == "" {
 			cmd.Err = errors.New("Node.js is required for this runtime")
 		} else {
+			// exec.Command already searched PATHEXT for the extensionless
+			// script. Only Node is executable; the verified script is an argument.
+			if filepath.Ext(cmd.Path) == "" && errors.Is(cmd.Err, exec.ErrNotFound) {
+				cmd.Err = nil
+			}
 			cmd.Args = append([]string{node, cmd.Path}, cmd.Args[1:]...)
 			cmd.Path = node
 		}

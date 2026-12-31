@@ -130,9 +130,11 @@ func TestWindowsExternalNodeLauncher(t *testing.T) {
 	if got := runtimeExecutable("cline", shim, prefix, nil); got != path {
 		t.Fatal("did not resolve explicit shim", got)
 	}
-	cmd := manageCLI(exec.Command(path, "--acp"))
-	if cmd.Err != nil || !slices.Equal(cmd.Args, []string{node, path, "--acp"}) {
-		t.Fatal(cmd.Args, cmd.Err)
+	for _, arg := range []string{"--version", "--acp"} {
+		cmd := manageCLI(exec.Command(path, arg))
+		if cmd.Err != nil || !slices.Equal(cmd.Args, []string{node, path, arg}) {
+			t.Fatal(cmd.Args, cmd.Err)
+		}
 	}
 	writeWindowsFixture(t, path, "#!/bin/sh\n")
 	if got := runtimeExecutable("cline", "", prefix, nil); got != "" {
