@@ -262,7 +262,7 @@ export function ModelPicker({ bot: confirmed, executionRevision, runtimes, host,
         {view === "models" && !waitingForHost && showModelSettings && model && <div className="model-effort-footer">
           <EffortSlider key={`${draftEngine}:${model.id}`} model={model} effort={effort} serviceTier={bot.serviceTier || ""}
             preview={previewEffort} onPreview={(value) => setPreview(value === null ? undefined : { model, effort: value })}
-            disabled={modelDisabled} onSave={(effort, tier) => save(selected, effort, tier)} />
+            disabled={modelDisabled} onSave={(effort, tier) => save(model.aliasId === selection ? selection : selected, effort, tier)} />
         </div>}
         {visibleError && <p className="error-text" role="alert">{errorText(visibleError)}</p>}
       </div>

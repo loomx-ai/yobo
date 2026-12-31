@@ -121,7 +121,7 @@ export function EffortSlider({ model, effort, serviceTier, disabled, preview, on
         ...tiers.map((tier) => ({
           value: tier.id,
           label: speedTierLabel(tier, t),
-          description: speedTierDescription(model.id, tier, t),
+          description: speedTierDescription(model.aliasId ?? model.id, tier, t),
           icon: <SpeedIcon tier={tier.id} />,
         })),
       ]} onChange={(tier) => void commit(effort, tier)} />

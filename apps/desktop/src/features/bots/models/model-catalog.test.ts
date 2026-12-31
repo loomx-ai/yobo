@@ -172,6 +172,17 @@ test("a native variant resolves to its family and effort while raw catalogs stil
   assert.equal(selectedEffort(legacy, legacy.id), "");
 });
 
+test("a saved short ID resolves the host's model and efforts without guessing provider prefixes", () => {
+  const saved = "gpt-6.1-terra";
+  const visible = { ...models[1], id: `codex/${saved}` };
+  const alias = { ...visible, aliasId: saved };
+  assert.equal(selectedModel([visible], saved), undefined);
+  assert.equal(selectedModel([alias], saved)?.label, "GPT-6.1 Terra");
+  assert.equal(compatibleEffort([alias], saved, "low"), "low");
+  const direct = { id: saved, label: "Direct" };
+  assert.equal(selectedModel([alias, direct], saved), direct);
+});
+
 test("Qoder thinking off is preserved only for models that advertise it", () => {
   const qoder: ModelOption[] = [
     { id: "auto", label: "Auto", isDefault: true },

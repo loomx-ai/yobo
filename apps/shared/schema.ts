@@ -876,6 +876,7 @@ export type Runtime = {
 };
 export type ModelOption = {
   id: string;
+  aliasId?: string;
   label: string;
   isDefault?: boolean;
   reasoningEfforts?: Array<ReasoningOption>;
