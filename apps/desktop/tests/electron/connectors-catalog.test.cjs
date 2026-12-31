@@ -200,7 +200,18 @@ test('hosted catalog opens a new provider and links only the selected account to
     await wait(`${row('Slack')}?.querySelector('svg image') && ${row('Slack')}.querySelector('.connector-row-status').textContent==='Connect'`);
     assert.equal(await run("document.querySelector('.connector-notice')"), null, 'loading local metadata does not announce an availability check');
     assert.equal(await run(`${row('Slack')}.querySelector('.connector-app-copy small').textContent`), 'Team messages, channels, and conversations.');
-    assert.ok(await run(`(async()=>{const icon=new Image();icon.src=${row('Slack')}.querySelector('svg image').getAttribute('href');await icon.decode();return icon.naturalWidth>0})()`));
+    const atlas = require('../../src/features/connectors/icon-atlas.json');
+    for (const [name, id] of [['GitHub', 'github'], ['Gmail', 'gmail'], ['NetEase Mail', 'netease_mail'], ['Slack', 'slack']]) {
+      const artwork = await run(`(async () => {
+        const tile = ${row(name)}.querySelector('svg image');
+        const image = new Image();
+        image.src = tile.getAttribute('href');
+        await image.decode();
+        return [image.naturalWidth, image.naturalHeight, tile.parentNode.getAttribute('viewBox')];
+      })()`);
+      const [x, y] = atlas.cells[id];
+      assert.deepEqual(artwork, [atlas.width, atlas.height, `${x} ${y} ${atlas.size} ${atlas.size}`], name);
+    }
     assert.equal(catalogRequests, 1, 'the modal reuses the running background request');
     releaseCatalog();
     await wait("Array.from(document.querySelectorAll('.connector-notice button')).some(b=>b.textContent==='Retry')");
