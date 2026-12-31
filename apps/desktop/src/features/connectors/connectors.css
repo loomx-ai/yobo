@@ -63,6 +63,7 @@
 .connector-info { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 16px; row-gap: 16px; margin: 0; padding: 16px 14px; font-size: 13px; }
 .connector-feature-row { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 12px 14px; }
 .connector-feature-row > svg { flex-shrink: 0; color: var(--secondary); }
+.connector-feature-row > .connector-icon { width: auto; height: auto; background: none; }
 .connector-feature-row small { margin-top: 1px; }
 .connector-skill > summary { list-style: none; cursor: pointer; }
 .connector-skill > summary::-webkit-details-marker { display: none; }

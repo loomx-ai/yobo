@@ -325,7 +325,8 @@ export function ConnectorModal({ open, onClose, state, refresh, initialBotId, in
           </div></section>}
           {hasConnector && <section className="connector-detail-section"><h4 className="connector-section-label">{t("Apps")} <span>1</span></h4>
             <div className="section-card"><div className="connector-feature-row">
-              <Plug size={17} aria-hidden="true"/><div className="connector-grow"><strong>{appName(app)}</strong><small>{t("Connector")}</small></div>
+              <AppIcon app={app.id} iconUrl={app.iconUrl} size={18} />
+              <div className="connector-grow"><strong>{appName(app)}</strong><small>{t("Connector")}</small></div>
             </div></div>
           </section>}
           {(toolAccounts.length > 0 || previewTools.length > 0 || referenceTools.length > 0) && <section className="connector-detail-section"><h4 className="connector-section-label">{t("Tools")}</h4>
