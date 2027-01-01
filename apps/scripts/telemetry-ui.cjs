@@ -52,6 +52,7 @@ async function run() {
     await until(`!!${toggle} && !${toggle}.disabled`);
     const currentPage = await read(`document.querySelector('.settings-layout nav [aria-current="page"]').textContent.trim()`);
     assert.ok(labels("General").includes(currentPage));
+    assert.ok(await read(`${privacy}.closest("section").matches(":last-of-type")`), "Privacy should be the last section in General");
   }
   const load = () => main.loadURL(local.url + "/#token=" + local.token);
   stage = 1;

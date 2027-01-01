@@ -152,7 +152,6 @@ export function SettingsModal({
           ) : (
             <>
               <div className="settings-heading"><h3>{t("General")}</h3></div>
-              <Statistics />
               {account?.userId && <AccountSettings key={account.userId} account={account} busy={accountBusy}
                 onSignOut={onSignOut} />}
               <section className="settings-section" aria-labelledby="appearance-heading">
@@ -241,6 +240,7 @@ export function SettingsModal({
                 </div>
               </section>
               <BackgroundHostSettings runtimes={runtimes} />
+              <Statistics />
             </>
           )}
           {saveError && (
