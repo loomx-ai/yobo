@@ -16,6 +16,7 @@ async function desktop(platform = "darwin", startup, notifications) {
   let ready, window, menu, quits = 0, stops = 0;
   const navigations = [];
   Object.assign(app, {
+    getLocale: () => startup?.locale,
     setName() {}, getPath: () => path.join(os.tmpdir(), "yobo window test"),
     isPackaged: !!startup?.resourcesPath,
     requestSingleInstanceLock: () => true,
@@ -100,7 +101,7 @@ async function desktop(platform = "darwin", startup, notifications) {
   `, context);
   await ready();
   return {
-    app, window, menu, sent, navigations, powerMonitor, tick: () => tick(), quits: () => quits, stops: () => stops,
+    app, window, get menu() { return menu; }, sent, navigations, powerMonitor, tick: () => tick(), quits: () => quits, stops: () => stops,
     invoke: (name, ...args) => handlers.get(name)({ sender: window.webContents, senderFrame: window.webContents.mainFrame }, ...args),
   };
 }
@@ -251,6 +252,44 @@ test("desktop reports the signal when the local service is killed during startup
     },
   }), /Local service failed to start \(SIGKILL\)/);
 });
+
+for (const platform of ["darwin", "win32", "linux"]) {
+  test(`${platform} localizes every native menu role at launch and on workspace language changes`, async () => {
+    const mac = platform === "darwin";
+    const shell = await desktop(platform, { locale: "zh-Hans" });
+    const groups = [
+      ["Yobo", ["about", "About Yobo"], ["quit", mac ? "Quit Yobo" : "Quit"]],
+      ["Edit", ["undo", "Undo"], ["redo", "Redo"], ["cut", "Cut"], ["copy", "Copy"], ["paste", "Paste"], ["selectAll", "Select All"]],
+      ["Window", ["minimize", "Minimize"], ...(mac ? [["zoom", "Zoom"]] : []), ["close", mac ? "Close Window" : "Close"]],
+    ];
+    function check(locale) {
+      const catalog = locale === "en" ? null : require(`../../../shared/locales/${locale}.json`);
+      const text = key => catalog ? catalog[key] : key;
+      assert.equal(shell.menu.length, groups.length);
+      for (const [index, [title, ...actions]] of groups.entries()) {
+        const group = shell.menu[index];
+        assert.equal(group.label, text(title));
+        const items = group.submenu.filter(item => item.type !== "separator");
+        assert.equal(items.length, actions.length);
+        for (const [i, [role, key]] of actions.entries()) {
+          assert.equal(items[i].role, role);
+          assert.ok(items[i].label, `Missing menu label for ${role}`);
+          assert.equal(items[i].label, text(key));
+        }
+      }
+    }
+    check("zh-CN");
+    for (const locale of ["en", "zh-TW", "zh-CN"]) {
+      await shell.invoke("yobo-menu-locale", locale);
+      check(locale);
+    }
+    const menu = shell.menu;
+    assert.throws(() => shell.invoke("yobo-menu-locale", "../untrusted"), /Invalid/);
+    shell.window.webContents.mainFrame.url = "https://example.org/";
+    assert.throws(() => shell.invoke("yobo-menu-locale", "en"), /Untrusted page/);
+    assert.equal(shell.menu, menu);
+  });
+}
 
 test("Cmd+W closes the macOS interface while keeping the app and backend running", async () => {
   const { app, window, menu, quits, stops } = await desktop();

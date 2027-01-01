@@ -154,6 +154,7 @@ test("three real services pair from the desktop and share Bots directly after th
   const devices = [];
   const attemptedNetwork = [];
   const services = [];
+  ipcMain.handle("yobo-menu-locale", () => undefined);
   ipcMain.handle("take-device-notification-click", () => null);
   ipcMain.handle("take-assistant-notification-click", () => null);
   ipcMain.handle("clear-device-notifications", () => {});

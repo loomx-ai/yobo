@@ -23,6 +23,7 @@ async function run() {
   main.webContents.session.webRequest.onBeforeRequest((details, done) => {
     done({ cancel: !details.url.startsWith(local.url + "/") && !details.url.startsWith("data:") });
   });
+  ipcMain.handle("yobo-menu-locale", () => undefined);
   ipcMain.handle("yobo-background-status", () => ({ supported: false, enabled: false }));
   ipcMain.handle("take-assistant-notification-click", () => undefined);
   ipcMain.handle("take-device-notification-click", () => undefined);

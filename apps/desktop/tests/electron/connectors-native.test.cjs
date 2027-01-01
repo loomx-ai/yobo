@@ -62,6 +62,7 @@ test('built desktop uses local skills without an account and gates cloud connect
     const preload = path.join(root, 'apps/desktop/preload.cjs');
     const macReads = [];
     const macSettings = [];
+    ipcMain.handle('yobo-menu-locale', () => undefined);
     ipcMain.handle('loomx-sign-in', () => ({}));
     ipcMain.handle('take-assistant-notification-click', () => undefined);
     ipcMain.handle('take-device-notification-click', () => undefined);

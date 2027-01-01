@@ -316,6 +316,7 @@ test("production chunks load the workspace, native remote Bots, Markdown and set
     const delivered = [];
     const cleared = [];
     let notificationTarget;
+    ipcMain.handle("yobo-menu-locale", () => undefined);
     ipcMain.handle("take-assistant-notification-click", () => undefined);
     ipcMain.handle("yobo-background-status", () => undefined);
     ipcMain.handle("clear-device-notifications", (_event, environment) => { cleared.push(environment); });
