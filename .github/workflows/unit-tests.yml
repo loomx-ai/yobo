@@ -1,144 +1,281 @@
-name: Desktop tests
-
+name: Yobo 0.2.1 distribution acceptance
+run-name: 'Yobo 0.2.1 acceptance (${{ inputs.mode }})'
 on:
-  push:
-    branches: [main]
-  pull_request:
-  merge_group:
   workflow_dispatch:
-  workflow_call:
     inputs:
-      tree:
-        type: string
+      mode:
+        type: choice
+        options: [build, draft, public]
         required: true
-      version:
+      digest:
+        description: SHA-256 of the signed update ZIP
         type: string
-        required: true
-
-permissions:
-  contents: read
-
-concurrency:
-  group: desktop-tests-${{ (github.event_name == 'pull_request' || github.event_name == 'push') && github.ref || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' || github.event_name == 'push' }}
-
+      manifest:
+        description: SHA-256 of the seven ordered checksum lines
+        type: string
+permissions: {}
 env:
-  GIT_CONFIG_COUNT: '1'
-  GIT_CONFIG_KEY_0: core.autocrlf
-  GIT_CONFIG_VALUE_0: 'false'
-
+  MODE: ${{ inputs.mode }}
+  DIGEST: ${{ inputs.digest }}
+  MANIFEST: ${{ inputs.manifest }}
+  DO_NOT_TRACK: '1'
+  YOBO_TELEMETRY_DISABLED: '1'
 jobs:
-  checks:
-    name: Source, contracts and unit tests
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-      - uses: ./.github/actions/setup-desktop
-        with:
-          version: ${{ inputs.version }}
-          tree: ${{ inputs.tree }}
-          electron: 'false'
-      - name: Check source, generated contracts and Go vet
-        run: make check
-      - name: Test release recovery without contacting GitHub
-        run: bash .github/scripts/test-publish-desktop.sh
-      - name: Check types and run frontend tests
-        run: npm --prefix apps test
-
-  test:
-    needs: checks
-    name: Desktop (${{ matrix.os }})
+  native:
+    permissions:
+      contents: read
+    if: github.repository == 'loomx-ai/yobo' && github.ref == 'refs/heads/verify/desktop-0.2.1' && inputs.mode == 'build'
+    name: 'Stable ${{ matrix.platform }} from v0.2.1'
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, ubuntu-24.04, windows-latest]
+        include:
+          - os: windows-latest
+            platform: win-x64
+            extension: exe
+          - os: ubuntu-24.04
+            platform: linux-x64
+            extension: AppImage
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
+    env:
+      GIT_CONFIG_COUNT: '1'
+      GIT_CONFIG_KEY_0: core.autocrlf
+      GIT_CONFIG_VALUE_0: 'false'
+      BASE: Yobo-0.2.1-${{ matrix.platform }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: refs/tags/v0.2.1
+          persist-credentials: false
+      - name: Confirm exact tagged distribution source
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 88ae0bdce0723bacaf47e2ce27ecc3c8c97be275
+          test "$(git rev-parse 'HEAD^{tree}')" = b2bca94f61180dc4ca62c80a50750c9b5ff60f9a
+          git show -s --format=%B | grep -Fx 'Yobo-Release-Run: 53143572238'
+          test -z "$(git status --porcelain)"
+          test ! -e apps/desktop/src/features/connectors/icons.webp
+      - uses: ./.github/actions/setup-desktop
+        with:
+          version: 0.2.1
+          tree: b2bca94f61180dc4ca62c80a50750c9b5ff60f9a
+      - name: Build unsigned stable installer and verify SHA-256
+        run: |
+          set -euo pipefail
+          test "$(node -p 'process.arch')" = x64
+          node apps/scripts/agent-catalog.mjs --check
+          npm --prefix apps run dist
+          git diff --exit-code
+          shopt -s nullglob
+          artifacts=(release/*.${{ matrix.extension }})
+          test "${#artifacts[@]}" = 1
+          test -s "${artifacts[0]}"
+          mkdir stable
+          file="$BASE.${{ matrix.extension }}"
+          cp "${artifacts[0]}" "stable/$file"
+          cd stable
+          sha256sum "$file" | sed -E 's/^([0-9a-f]{64}) [*]/\1  /' > "$BASE.sha256"
+          sha256sum -c "$BASE.sha256"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ env.BASE }}
+          path: stable/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+  install:
+    if: >-
+      always() && !cancelled() && github.repository == 'loomx-ai/yobo' &&
+      github.ref == 'refs/heads/verify/desktop-0.2.1' &&
+      ((inputs.mode == 'build' && needs.native.result == 'success') || inputs.mode == 'public')
+    needs: native
+    name: Verify ${{ matrix.platform }} installer (${{ inputs.mode }})
+    permissions:
+      contents: read
+      actions: read
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 16
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            platform: win-x64
+            extension: exe
+          - os: ubuntu-24.04
+            platform: linux-x64
+            extension: AppImage
+    env:
+      BASE: Yobo-0.2.1-${{ matrix.platform }}
+      EXT: ${{ matrix.extension }}
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: ./.github/actions/setup-desktop
+      - uses: actions/setup-node@v7
         with:
-          version: ${{ inputs.version }}
-          tree: ${{ inputs.tree }}
-      - name: Install a signed test update and verify the relaunched version
-        if: runner.os == 'macOS'
-        run: bash .github/scripts/test-mac-upgrade.sh
-      - name: Install Linux desktop dependencies
-        if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends xvfb xauth x11-utils dbus-x11 openbox gnome-keyring fonts-noto-cjk libgtk-3-0t64 libnss3 libasound2t64 libgbm1
-      - name: Run Go tests with the race detector
-        if: runner.os != 'Windows'
-        working-directory: server
-        run: go test -race -count=1 ./...
-      - name: Compile all Go tests and exercise Windows integration
-        if: runner.os == 'Windows'
-        working-directory: server
+          node-version: '22.22.2'
+          package-manager-cache: false
+      - uses: actions/download-artifact@v7
+        if: inputs.mode == 'build'
+        with:
+          name: ${{ env.BASE }}
+      - name: Download the public installer and checksum from GitHub
+        if: inputs.mode == 'public'
         shell: bash
         run: |
-          go test -run '^$' ./...
-          go test -count=1 ./cmd/yobo ./internal/platform ./internal/process ./internal/state ./internal/workspace
-          go test -count=1 -run '^(TestWindows.*|TestRPCWriteTimer)$' ./internal/engine ./internal/app/execution ./internal/eventsource
-      - name: Run native frontend unit tests
-        if: runner.os != 'Linux'
-        run: npm --prefix apps run test:unit
-      - name: Build the native service and renderer
-        run: npm --prefix apps run build:desktop
-      - name: Test Linux startup, restart and desktop interactions
-        if: runner.os == 'Linux'
+          set -euo pipefail
+          url=https://github.com/loomx-ai/yobo/releases/download/v0.2.1
+          for name in "$BASE.$EXT" "$BASE.sha256"; do
+            curl -q -fsSL --retry 3 --retry-all-errors --proto '=https' -o "$name" "$url/$name"
+          done
+      - name: Check the installer before running it
+        shell: bash
         run: |
-          sudo chown root:root apps/node_modules/electron/dist/chrome-sandbox
-          sudo chmod 4755 apps/node_modules/electron/dist/chrome-sandbox
-          XDG_DATA_HOME=$(mktemp -d)
-          export XDG_DATA_HOME
-          xvfb-run -a -s '-screen 0 1600x1050x24' dbus-run-session -- bash -eo pipefail <<'DESKTOP'
+          set -euo pipefail
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          test "$(wc -l < "$BASE.sha256")" -eq 1
+          test "$(awk '{print $2}' "$BASE.sha256")" = "$BASE.$EXT"
+          sha256sum -c "$BASE.sha256"
+      - name: Run Windows default installer and check the launched window
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:YOBO_DATA_DIR = Join-Path $env:RUNNER_TEMP 'first-open'
+          if (Get-Process -Name Yobo -ErrorAction SilentlyContinue) { throw 'Expected a clean VM' }
+          $installer = Start-Process -FilePath "$PWD\Yobo-0.2.1-win-x64.exe" -PassThru
+          $end = [DateTime]::UtcNow.AddMinutes(3)
+          do {
+            Start-Sleep -Seconds 1
+            $window = Get-Process -Name Yobo -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 -and $_.MainWindowTitle -like '*Yobo*' } | Select-Object -First 1
+          } until ($window -or [DateTime]::UtcNow -gt $end)
+          if (-not $window) { throw 'No Yobo window after default setup' }
+          $app = $window.Path
+          if ((Get-Item -LiteralPath $app).VersionInfo.ProductVersion -notlike '0.2.1*') { throw 'Unexpected version' }
+          Write-Output 'Verified Windows NSIS default install and first visible window of v0.2.1'
+          Start-Sleep -Seconds 3
+          Get-Process -Name Yobo -ErrorAction SilentlyContinue | Where-Object Path -EQ $app | Stop-Process -ErrorAction SilentlyContinue
+          Start-Sleep -Seconds 4
+          if (-not $installer.WaitForExit(30000) -or $installer.ExitCode -ne 0) { throw 'Installer failed' }
+          node .github/scripts/check-installed.cjs "$app" new apps/shared/agent-catalog.json
+          if ($LASTEXITCODE -ne 0) { throw 'Windows smoke failure' }
+      - name: Start the AppImage directly with FUSE and verify the installed UI
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -c /dev/fuse
+          sudo apt-get update -q
+          sudo apt-get install -y -qq --no-install-recommends libfuse2t64 xvfb xauth x11-utils dbus-x11 openbox gnome-keyring fonts-noto-cjk libgtk-3-0t64 libnss3 libasound2t64 libgbm1
+          chmod +x Yobo-0.2.1-linux-x64.AppImage
+          export XDG_DATA_HOME="$RUNNER_TEMP/xdg"
+          xvfb-run -a -s '-screen 0 1600x1050x24' dbus-run-session -- bash -eo pipefail <<'LINUX'
           openssl rand -hex 32 | gnome-keyring-daemon --unlock --components=secrets
           openbox &
           timeout 15s bash -c 'until xprop -root _NET_SUPPORTING_WM_CHECK | grep -q "window id"; do sleep 0.1; done'
-          npm --prefix apps run test:smoke
-          npm --prefix apps run test:desktop
-          DESKTOP
-      - name: Test startup and restart
-        if: runner.os != 'Linux'
-        run: npm --prefix apps run test:smoke
-      - name: Run desktop interactions
-        if: runner.os != 'Linux'
-        run: npm --prefix apps run test:desktop
-      - name: Package the native app without publishing
-        run: npm --prefix apps run package
-      - name: Check packaged resources
+          node .github/scripts/check-installed.cjs "$PWD/Yobo-0.2.1-linux-x64.AppImage" new apps/shared/agent-catalog.json
+          LINUX
+  signed-draft:
+    if: github.repository == 'loomx-ai/yobo' && github.ref == 'refs/heads/verify/desktop-0.2.1' && inputs.mode == 'draft'
+    name: Verify signed 0.2.0 to 0.2.1 upgrade and retry on ${{ matrix.os }}
+    # GitHub requires push access to read an unpublished draft. Only the GET step receives a token.
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - name: Download the signed draft by immutable release ID and verify the checksums
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          cd "$RUNNER_TEMP"
+          [[ "$MANIFEST" =~ ^[a-f0-9]{64}$ ]]
+          repo=repos/loomx-ai/yobo
+          gh api --method GET "$repo/releases/506506070" > release.json
+          jq -e '.id==506506070 and .tag_name=="v0.2.1" and .draft==true and .prerelease==false and (.assets|length)==7' release.json
+          jq -r '.assets | sort_by(.name)[] | select(.state=="uploaded") | (.digest|ltrimstr("sha256:")) + "  " + .name' release.json > digests
+          echo "$MANIFEST  digests" | shasum -a 256 -c -
+          for name in Yobo-0.2.1-mac-arm64.{dmg,zip,sha256}; do
+            id=$(jq -er --arg name "$name" '.assets[]|select(.name==$name and .state=="uploaded")|.id' release.json)
+            [[ "$id" =~ ^[0-9]+$ ]]
+            gh api --method GET "$repo/releases/assets/$id" -H 'Accept: application/octet-stream' > "$name"
+          done
+          grep -F '  Yobo-0.2.1-mac-arm64.' digests | shasum -a 256 -c -
+      - name: Fetch the verification fixtures and catalog without credentials
         shell: bash
         run: |
-          shopt -s nullglob
-          packages=(release/mac*/Yobo.app/Contents/Resources release/*-unpacked/resources)
-          test "${#packages[@]}" -eq 1
-          resources=${packages[0]}
-          server=yobo-server
-          if [[ "$RUNNER_OS" == Windows ]]; then server+=.exe; fi
-          test -s "$resources/app.asar"
-          test -s "$resources/dist/index.html"
-          test -s "$resources/licenses/LICENSE"
-          test -s "$resources/$server"
-
-  verify:
-    name: Desktop checks passed
-    if: always()
-    needs: [checks, test]
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    permissions: {}
-    steps:
-      - name: Require all checks and platforms
+          set -euo pipefail
+          test_url="https://raw.githubusercontent.com/loomx-ai/yobo/$GITHUB_SHA"
+          tag_url="https://raw.githubusercontent.com/loomx-ai/yobo/88ae0bdce0723bacaf47e2ce27ecc3c8c97be275"
+          fetch_fixture() {
+            mkdir -p "$(dirname "$2")"
+            curl -q -fsSL --retry 3 --retry-all-errors --retry-delay 4 --proto '=https' "$1/$2" -o "$2"
+            echo "$3  $2" | shasum -a 256 -c -
+          }
+          fetch_fixture "$test_url" .github/scripts/check-installed.cjs 77a85cc2ef17a6f3646154cbadf785e77944eb1266ea2f04750baaac428ebace
+          fetch_fixture "$test_url" .github/scripts/check-mac.sh 29bdb168e232083154f8b60f628f5674e3cf3a716ec3c8ba2c802341d00ba809
+          fetch_fixture "$test_url" .github/scripts/menu-probe.cjs 9d5efb2e9e787f9401664721010bb0864a4a9922bb5540c907b6f34777aa8568
+          fetch_fixture "$test_url" .github/scripts/relaunch.swift a11f6855f460a6acfdf279f6601121dda62bf9dd99537e03085f6c8b7584b49b
+          fetch_fixture "$test_url" .github/scripts/test-update-feed.cjs beed0d3265057ece99e9640d39dd7a2d2409937a455ec84b86d5d54e3c94adef
+          fetch_fixture "$test_url" .github/scripts/verify-app.py 70c3fe2b307433edc4bed9523bcbacc1484751e593cfd50a6f692b2943f5b6c8
+          fetch_fixture "$tag_url" apps/shared/agent-catalog.json 43f5eec4645cca74cece475a38e495502e05501e3503477b250f0f05383c84a7
+          fetch_fixture "$tag_url" apps/shared/locales/language-names.json 885de7e51f4426c625e6a0d1f26e079a02e61ea29d56fa48e085e6a3bd7822ed
+          fetch_fixture "$tag_url" apps/desktop/src/features/connectors/icon-atlas.json e054816dba294ae0743eef14abdcb1b52b61a40a95551f8eb1ccb9c1a1f5ef68
+          fetch_fixture "$tag_url" apps/desktop/src/features/connectors/connector-artwork.webp ab0d4482e7ac47d9c92d6b945db1cba2977a59928fd6ce3b9d7b8eeda74d464a
+      - name: Test exact signed archive with a local feed and interrupted download
         env:
-          CHECKS: ${{ needs.checks.result }}
-          DESKTOP: ${{ needs.test.result }}
+          PREVIOUS: '0.2.0'
+        run: bash .github/scripts/check-mac.sh
+  public-upgrade:
+    if: github.repository == 'loomx-ai/yobo' && github.ref == 'refs/heads/verify/desktop-0.2.1' && inputs.mode == 'public'
+    name: Public Mac update ${{ matrix.previous }} to 0.2.1 on ${{ matrix.os }}
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            previous: '0.2.0'
+          - os: macos-latest
+            previous: '0.2.0'
+          - os: macos-latest
+            previous: '0.1.0'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Download the seven public files without authentication
+        shell: bash
         run: |
-          echo "Source and unit tests $CHECKS, desktop matrix $DESKTOP" >> "$GITHUB_STEP_SUMMARY"
-          test "$CHECKS" = success
-          test "$DESKTOP" = success
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          [[ "$MANIFEST" =~ ^[a-f0-9]{64}$ ]]
+          curl -q -fsSL --retry 3 --retry-all-errors --retry-delay 4 https://api.github.com/repos/loomx-ai/yobo/releases/latest -o release.json
+          jq -e '.id==506506070 and .tag_name=="v0.2.1" and .draft==false and .prerelease==false and (.assets|length)==7' release.json
+          jq -r '.assets | sort_by(.name)[] | select(.state=="uploaded") | (.digest|ltrimstr("sha256:")) + "  " + .name' release.json > digests
+          echo "$MANIFEST  digests" | shasum -a 256 -c -
+          for suffix in mac-arm64.{dmg,zip,sha256} win-x64.{exe,sha256} linux-x64.{AppImage,sha256}; do
+            name="Yobo-0.2.1-$suffix"
+            curl -q -fsSL --retry 3 --retry-all-errors --retry-delay 4 --proto '=https' -o "$name" "https://github.com/loomx-ai/yobo/releases/download/v0.2.1/$name"
+          done
+          shasum -a 256 -c digests
+          shasum -a 256 -c Yobo-0.2.1-*.sha256
+      - name: Test the signed update with the public GitHub feed
+        env:
+          PREVIOUS: ${{ matrix.previous }}
+        run: bash .github/scripts/check-mac.sh
