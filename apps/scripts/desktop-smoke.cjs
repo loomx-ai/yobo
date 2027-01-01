@@ -58,6 +58,14 @@ if (!process.versions.electron) {
         assert.deepEqual(result, {
           platform: process.platform, isolated: true, authenticated: true, background: process.platform === "darwin",
         });
+        for (const locale of ["zh-CN", "zh-TW", "en"]) {
+          await window.webContents.executeJavaScript(`window.desktop.setMenuLocale(${JSON.stringify(locale)})`);
+          const labels = locale === "en" ? {} : require(`../shared/locales/${locale}.json`);
+          const [application, edit, actions] = electron.Menu.getApplicationMenu().items;
+          for (const [group, role, key] of [[application, "about", "About Yobo"], [edit, "undo", "Undo"], [actions, "minimize", "Minimize"]]) {
+            assert.equal(group.submenu.items.find(item => item.role === role)?.label, labels[key] ?? key);
+          }
+        }
         fs.writeFileSync(path.join(app.getPath("home"), "workspace-ready"), "", { flag: "wx" });
         if (process.platform === "darwin") app.quit();
         else window.close();

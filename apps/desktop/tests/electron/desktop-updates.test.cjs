@@ -59,7 +59,7 @@ async function exercise() {
     restarts.push({ version, ...context });
     publish("restarting");
   });
-  for (const channel of ["statistics", "take-device-notification-click", "take-assistant-notification-click"])
+  for (const channel of ["yobo-menu-locale", "statistics", "take-device-notification-click", "take-assistant-notification-click"])
     ipcMain.handle(channel, () => undefined);
   try {
     const [line] = await once(child.stdout, "data");
