@@ -204,13 +204,19 @@ test("settings and model controls follow authoritative state through pending req
     // Keep canonical errors in state: existing feedback changes language with
     // the workspace instead of retaining the locale from a failed request.
     assert.equal(await run("document.querySelector('.error-toast > span').textContent"), chinese["Invalid theme simplified"]);
+    await run("window.desktop = { setMenuLocale: async locale => { window.menuLocale = locale; } }; void 0");
     await update("window.snapshot.state.settings.language='en'");
+    await waitFor("window.menuLocale === 'en'");
     await waitFor("document.querySelector('.error-toast > span').textContent === 'Invalid theme.'");
     assert.equal(await run("document.querySelector('.settings-content [role=alert]').textContent"), 'Invalid theme.');
     await update("window.snapshot.state.settings.language='zh-TW'");
+    await waitFor("window.menuLocale === 'zh-TW'");
     await waitFor(`document.querySelector('.error-toast > span').textContent === '${chinese["Invalid theme traditional"]}'`);
     await update("window.snapshot.state.settings.language='zh-CN'");
+    await waitFor("window.menuLocale === 'zh-CN'");
     await waitFor(`document.querySelector('.error-toast > span').textContent === '${chinese["Invalid theme simplified"]}'`);
+
+    await run("delete window.desktop");
 
     // An unrelated fresh snapshot updates committed fields without replacing a
     // text edit that is still inside its debounce window.

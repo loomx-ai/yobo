@@ -22,8 +22,7 @@ function nativeLocale() {
   return locale;
 }
 function nativeError(message) { return translateError(message, nativeLocale()); }
-function nativeText(message) {
-  const locale = nativeLocale();
+function nativeText(message, locale = nativeLocale()) {
   return locale === "en" ? message : require(path.join(__dirname, `../shared/locales/${locale}.json`))[message] || message;
 }
 let service,
@@ -153,6 +152,18 @@ function validate(event) {
 const statistics = require(path.join(__dirname, "main/telemetry.cjs")).install({
   app, ipcMain, validate, session: () => session, host: () => service ? "child" : "background",
   locale: nativeLocale, stable: !dev && app.isPackaged && require(path.join(__dirname, "../package.json")).yoboStatistics === "stable",
+});
+const { createWindow, setApplicationMenu } = require(path.join(__dirname, "main/window.cjs"));
+let menuLocale;
+function applyMenuLocale(locale) {
+  if (menuLocale === locale) return;
+  setApplicationMenu(Menu, key => nativeText(key, locale));
+  menuLocale = locale;
+}
+ipcMain.handle("yobo-menu-locale", (event, locale) => {
+  validate(event);
+  if (!["en", "zh-CN", "zh-TW"].includes(locale)) throw Error("Invalid menu language.");
+  applyMenuLocale(locale);
 });
 ipcMain.handle("yobo-update-status", event => {
   validate(event);
@@ -343,8 +354,9 @@ if (!app.requestSingleInstanceLock()) {
         });
       }
       const repository = !dev && app.isPackaged && process.platform === "darwin" && require("../package.json").yoboUpdates;
-      window = require(path.join(__dirname, "main/window.cjs"))({
-        BrowserWindow, Menu, shell, icon, dev, nativeText, getSession: () => session, isQuitting: () => quitting || restartingForUpdate,
+      applyMenuLocale(nativeLocale());
+      window = createWindow({
+        BrowserWindow, shell, icon, dev, nativeText, getSession: () => session, isQuitting: () => quitting || restartingForUpdate,
         updatesEnabled: !!repository,
       });
       if (repository) {

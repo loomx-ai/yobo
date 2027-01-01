@@ -1,3 +1,5 @@
+import type { Locale } from "../i18n";
+
 // The preload bridge is desktop-specific. Shared HTTP code must remain usable
 // without importing Electron capabilities or touching the browser at import time.
 export function usageAction(action: string) {
@@ -15,6 +17,7 @@ export type DesktopUpdate = {
 type UpdateSession = { botId: string; address: string; draft: string };
 
 export type DesktopAPI = {
+  setMenuLocale: (locale: Locale) => Promise<void>;
   updates?: {
     resume: () => Promise<({ version: string } & Partial<UpdateSession>) | undefined>;
     subscribe: (callback: (state?: DesktopUpdate) => void) => () => void;

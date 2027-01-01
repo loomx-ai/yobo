@@ -1,6 +1,6 @@
 const path = require("node:path");
 
-module.exports = function createWindow({ BrowserWindow, Menu, shell, icon, dev, nativeText, getSession, isQuitting, updatesEnabled }) {
+function createWindow({ BrowserWindow, shell, icon, dev, nativeText, getSession, isQuitting, updatesEnabled }) {
   const mac = process.platform === "darwin";
   const window = new BrowserWindow({
     width: 1280,
@@ -42,37 +42,43 @@ module.exports = function createWindow({ BrowserWindow, Menu, shell, icon, dev, 
   window.webContents.session.setPermissionRequestHandler(
     (_webContents, _permission, callback) => callback(false),
   );
+  return window;
+}
+
+function setApplicationMenu(Menu, nativeText) {
+  const mac = process.platform === "darwin";
   Menu.setApplicationMenu(
     Menu.buildFromTemplate([
       {
         label: nativeText("Yobo"),
         submenu: [
-          { role: "about" },
+          { role: "about", label: nativeText("About Yobo") },
           { type: "separator" },
-          { role: "quit" },
+          { role: "quit", label: nativeText(mac ? "Quit Yobo" : "Quit") },
         ],
       },
       {
         label: nativeText("Edit"),
         submenu: [
-          { role: "undo" },
-          { role: "redo" },
+          { role: "undo", label: nativeText("Undo") },
+          { role: "redo", label: nativeText("Redo") },
           { type: "separator" },
-          { role: "cut" },
-          { role: "copy" },
-          { role: "paste" },
-          { role: "selectAll" },
+          { role: "cut", label: nativeText("Cut") },
+          { role: "copy", label: nativeText("Copy") },
+          { role: "paste", label: nativeText("Paste") },
+          { role: "selectAll", label: nativeText("Select All") },
         ],
       },
       {
         label: nativeText("Window"),
         submenu: [
-          { role: "minimize" },
-          ...(mac ? [{ role: "zoom" }] : []),
-          { role: "close", accelerator: "CmdOrCtrl+W" },
+          { role: "minimize", label: nativeText("Minimize") },
+          ...(mac ? [{ role: "zoom", label: nativeText("Zoom") }] : []),
+          { role: "close", label: nativeText(mac ? "Close Window" : "Close"), accelerator: "CmdOrCtrl+W" },
         ],
       },
     ]),
   );
-  return window;
-};
+}
+
+module.exports = { createWindow, setApplicationMenu };

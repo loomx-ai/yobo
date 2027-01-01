@@ -1,6 +1,7 @@
 const { contextBridge, ipcRenderer } = require("electron");
 contextBridge.exposeInMainWorld("desktop", {
   platform: process.platform,
+  setMenuLocale: (locale) => ipcRenderer.invoke("yobo-menu-locale", locale),
   updates: process.platform === "darwin" && process.argv.includes("--yobo-updates") ? {
     resume: () => ipcRenderer.invoke("yobo-update-resume"),
     download: version => ipcRenderer.invoke("yobo-update-download", version),
