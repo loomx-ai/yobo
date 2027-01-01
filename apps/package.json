@@ -3,10 +3,12 @@
   "license": "Apache-2.0",
   "homepage": "https://loomx.ai/yobo/",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.1",
   "type": "module",
   "main": "desktop/main.cjs",
-  "exports": { "./errors": "./shared/errors.cjs" },
+  "exports": {
+    "./errors": "./shared/errors.cjs"
+  },
   "engines": {
     "node": "^22.18.0 || >=24.0.0"
   },
@@ -103,7 +105,12 @@
       }
     ],
     "mac": {
-      "extraResources": [{ "from": "../dist/yobo-server", "to": "yobo-server" }],
+      "extraResources": [
+        {
+          "from": "../dist/yobo-server",
+          "to": "yobo-server"
+        }
+      ],
       "category": "public.app-category.productivity",
       "target": [
         "dir"
@@ -111,20 +118,36 @@
       "icon": "../assets/brand/yobo.icns",
       "extendInfo": {
         "NSLocalNetworkUsageDescription": "Yobo uses your local network to pair devices, sync conversations, and move conversations between paired devices.",
-        "NSBonjourServices": ["_yobo._tcp"]
+        "NSBonjourServices": [
+          "_yobo._tcp"
+        ]
       }
     },
     "linux": {
       "category": "Utility",
-      "target": ["AppImage"],
+      "target": [
+        "AppImage"
+      ],
       "executableName": "yobo",
       "icon": "../assets/brand/yobo-app-icon.png",
-      "extraResources": [{ "from": "../dist/yobo-server", "to": "yobo-server" }]
+      "extraResources": [
+        {
+          "from": "../dist/yobo-server",
+          "to": "yobo-server"
+        }
+      ]
     },
     "win": {
-      "target": ["nsis"],
+      "target": [
+        "nsis"
+      ],
       "icon": "../assets/brand/yobo-app-icon.png",
-      "extraResources": [{ "from": "../dist/yobo-server.exe", "to": "yobo-server.exe" }]
+      "extraResources": [
+        {
+          "from": "../dist/yobo-server.exe",
+          "to": "yobo-server.exe"
+        }
+      ]
     }
   },
   "description": "Your personal Bot workspace",
